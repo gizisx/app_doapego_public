@@ -11,4 +11,5 @@ class AppColors {
   static const Color laranjaEscuro = Color(0xFFD75A34);   // #D75A34
   static const Color laranja = Color(0xFFFF7A52);         // #FF7A52
   static const Color amareloClaro = Color(0xFFFFD660);
+  static const Color cinzaClaro = Color(0xFFA7A7A7);
 }

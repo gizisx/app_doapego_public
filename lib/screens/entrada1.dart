@@ -47,7 +47,7 @@ class Entrada1 extends StatelessWidget {
               style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF165A4A), // Verde escuro
+                color: AppColors.verdeEscuro1, // Verde escuro
               ),
               textAlign: TextAlign.center,
             ),
@@ -62,7 +62,7 @@ class Entrada1 extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 18,
-                  color: Colors.black54,
+                  color: AppColors.cinzaClaro,
                 ),
               ),
             ),
