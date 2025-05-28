@@ -16,8 +16,8 @@ class Entrada1 extends StatelessWidget {
             const Text(
               'DOAPEGO',
               style: TextStyle(
-                fontSize: 26,
-                fontWeight: FontWeight.bold,
+                fontSize: 24,
+                fontWeight: FontWeight.w700,
                 color: AppColors.amareloClaro, // Laranja
               ),
             ),
@@ -46,7 +46,7 @@ class Entrada1 extends StatelessWidget {
               'DOE ALEGRIA ÀS CRIANÇAS',
               style: TextStyle(
                 fontSize: 24,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w900,
                 color: AppColors.verdeEscuro1, // Verde escuro
               ),
               textAlign: TextAlign.center,
@@ -63,6 +63,7 @@ class Entrada1 extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 18,
                   color: AppColors.cinzaClaro,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
@@ -75,7 +76,7 @@ Padding(
     mainAxisAlignment: MainAxisAlignment.spaceBetween, // centraliza os botões no espaço
     children: [
       SizedBox(
-        width: 100, // largura fixa para o botão PULAR
+        width: 120, // largura fixa para o botão PULAR
         child: OutlinedButton(
           onPressed: () {},
           style: OutlinedButton.styleFrom(
@@ -83,7 +84,7 @@ Padding(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
-            padding: const EdgeInsets.symmetric(vertical: 14),
+            padding: const EdgeInsets.symmetric(vertical: 20),
           ),
           child: const Text(
             'PULAR',
@@ -93,7 +94,7 @@ Padding(
       ),
       const SizedBox(width: 20), // espaço entre os botões
       SizedBox(
-        width: 100, // mesma largura para o botão PRÓXIMO
+        width: 120, // mesma largura para o botão PRÓXIMO
         child: ElevatedButton(
           onPressed: () {},
           style: ElevatedButton.styleFrom(
@@ -101,7 +102,7 @@ Padding(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
-            padding: const EdgeInsets.symmetric(vertical: 14),
+            padding: const EdgeInsets.symmetric(vertical: 20),
           ),
           child: const Text('PRÓXIMO'),
         ),
