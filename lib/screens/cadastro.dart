@@ -14,25 +14,34 @@ class Cadastro extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+
               const Center(
+                
                 child: Text(
-                  'Doapego',
+                  'DOAPEGO',
                   style: TextStyle(
+                     fontFamily: 'Nunito',
                     fontSize: 24,
                 fontWeight: FontWeight.w900,
                 color: AppColors.amareloClaro,
                   ),
                 ),
               ),
-              const SizedBox(height: 24),
-              const Text(
-                'Cadastro',
+
+              const SizedBox(height: 50),
+              const Center(
+                child: Text(
+                'CADASTRO',
                 style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w600,
+                  fontFamily: 'Poppins',
+                  fontSize: 40,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.verdeEscuro1,
                 ),
               ),
-              const SizedBox(height: 16),
+              ),
+
+              const SizedBox(height: 25),
               const Text('Nome completo'),
               const TextField(
                 decoration: InputDecoration(
@@ -40,7 +49,8 @@ class Cadastro extends StatelessWidget {
                   hintText: 'Digite seu nome',
                 ),
               ),
-              const SizedBox(height: 12),
+
+              const SizedBox(height: 25),
               const Text('E-mail'),
               const TextField(
                 decoration: InputDecoration(
@@ -49,7 +59,9 @@ class Cadastro extends StatelessWidget {
                 ),
                 keyboardType: TextInputType.emailAddress,
               ),
-              const SizedBox(height: 12),
+
+
+              const SizedBox(height: 25),
               const Text('Senha'),
               const TextField(
                 decoration: InputDecoration(
@@ -58,7 +70,8 @@ class Cadastro extends StatelessWidget {
                 ),
                 obscureText: true,
               ),
-              const SizedBox(height: 24),
+
+              const SizedBox(height: 50),
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
@@ -69,6 +82,7 @@ class Cadastro extends StatelessWidget {
                   child: const Text('Cadastrar'),
                 ),
               ),
+              
               const SizedBox(height: 24),
               const Center(
                 child: Text('Já possui uma conta?'),

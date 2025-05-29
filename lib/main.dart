@@ -48,7 +48,7 @@ class DoapegoApp extends StatelessWidget {
           ),
         ),
       ),
-      home: const Entrada1(),
+      home: const Cadastro(),
     );
   }
 }
