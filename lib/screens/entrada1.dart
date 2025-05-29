@@ -16,7 +16,7 @@ class Entrada1 extends StatelessWidget {
             const Text(
               'DOAPEGO',
               style: TextStyle(
-                fontSize: 24,
+                fontSize: 26,
                 color: AppColors.amareloClaro,
                 fontWeight: FontWeight.w900,
                 fontFamily: 'Nunito',
@@ -47,10 +47,10 @@ class Entrada1 extends StatelessWidget {
             Text(
               'DOE ALEGRIA ÀS CRIANÇAS',
               style: TextStyle(
-                fontSize: 24,
+                fontSize: 22,
                 fontFamily: 'Poppins',
                 color: AppColors.verdeEscuro1,
-                fontWeight: FontWeight.w900, // Verde escuro
+                fontWeight: FontWeight.w600, 
               ),
               textAlign: TextAlign.center,
             ),
@@ -66,7 +66,7 @@ class Entrada1 extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 18,
                   color: AppColors.cinzaClaro,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w600,
                   fontFamily: 'Popppins',
                 ),
               ),

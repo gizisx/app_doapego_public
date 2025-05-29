@@ -21,7 +21,8 @@ class DoapegoApp extends StatelessWidget {
         textTheme: const TextTheme(
           titleLarge: TextStyle(
             fontSize: 22,
-            color: AppColors.verdeEscuro1, // verde escuro do protótipo
+            color: AppColors.verdeEscuro1,
+            fontFamily: 'Poppins', // verde escuro do protótipo
           ),
           bodyMedium: TextStyle(fontSize: 16),
         ),
