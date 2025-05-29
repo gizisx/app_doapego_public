@@ -17,8 +17,8 @@ class Entrada1 extends StatelessWidget {
               'DOAPEGO',
               style: TextStyle(
                 fontSize: 24,
-                fontWeight: FontWeight.w900,
-                color: AppColors.amareloClaro, // Laranja
+                color: AppColors.amareloClaro,
+                fontWeight: FontWeight.w900
               ),
             ),
 
@@ -46,7 +46,7 @@ class Entrada1 extends StatelessWidget {
               'DOE ALEGRIA ÀS CRIANÇAS',
               style: TextStyle(
                 fontSize: 24,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w700,
                 color: AppColors.verdeEscuro1, // Verde escuro
               ),
               textAlign: TextAlign.center,
