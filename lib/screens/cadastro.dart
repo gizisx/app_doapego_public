@@ -42,7 +42,14 @@ class Cadastro extends StatelessWidget {
               ),
 
               const SizedBox(height: 25),
-              const Text('Nome completo'),
+              const Text('Nome completo', 
+              style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.cinzaClaro,
+                ),
+              ),
               const TextField(
                 decoration: InputDecoration(
                   border: OutlineInputBorder(),
