@@ -18,7 +18,9 @@ class Entrada1 extends StatelessWidget {
               style: TextStyle(
                 fontSize: 24,
                 color: AppColors.amareloClaro,
-                fontWeight: FontWeight.w900
+                fontWeight: FontWeight.w900,
+                fontFamily: 'Nunito',
+
               ),
             ),
 
@@ -42,12 +44,13 @@ class Entrada1 extends StatelessWidget {
             const SizedBox(height: 120),
 
             // Título
-            const Text(
+            Text(
               'DOE ALEGRIA ÀS CRIANÇAS',
               style: TextStyle(
                 fontSize: 24,
-                fontWeight: FontWeight.w700,
-                color: AppColors.verdeEscuro1, // Verde escuro
+                fontFamily: 'Poppins',
+                color: AppColors.verdeEscuro1,
+                fontWeight: FontWeight.w900, // Verde escuro
               ),
               textAlign: TextAlign.center,
             ),
@@ -63,7 +66,8 @@ class Entrada1 extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 18,
                   color: AppColors.cinzaClaro,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.bold,
+                  fontFamily: 'Popppins',
                 ),
               ),
             ),
@@ -95,7 +99,8 @@ class Entrada1 extends StatelessWidget {
                         'PULAR',
                         style: TextStyle(
                           color: AppColors.vermelhoClaro,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.bold,
+                          fontFamily: 'Poppins',
                         ),
                       ),
                     ),
@@ -114,7 +119,10 @@ class Entrada1 extends StatelessWidget {
                       ),
                       child: const Text(
                         'PRÓXIMO',
-                        style: TextStyle(fontWeight: FontWeight.w900),
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontFamily: 'Poppins',
+                          ),
                       ),
                     ),
                   ),

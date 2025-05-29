@@ -92,9 +92,6 @@ flutter:
     - family: Nunito
       fonts:
         - asset: assets/fonts/Nunito-Black.ttf
-          weight: 900
-
     - family: Poppins
       fonts:
         - asset: assets/fonts/Poppins-Bold.ttf
-          weight: 700
