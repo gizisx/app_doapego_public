@@ -17,7 +17,7 @@ class DoapegoApp extends StatelessWidget {
       theme: ThemeData(
         primarySwatch: Colors.pink,
         scaffoldBackgroundColor: Colors.white,
-        fontFamily: 'Poppins',
+        fontFamily: 'Nunito',
         textTheme: const TextTheme(
           titleLarge: TextStyle(
             fontSize: 22,
@@ -46,7 +46,7 @@ class DoapegoApp extends StatelessWidget {
           ),
         ),
       ),
-    home: const Entrada1(),
+      home: const Entrada1(),
     );
   }
 }

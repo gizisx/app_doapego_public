@@ -17,12 +17,12 @@ class Entrada1 extends StatelessWidget {
               'DOAPEGO',
               style: TextStyle(
                 fontSize: 24,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w900,
                 color: AppColors.amareloClaro, // Laranja
               ),
             ),
 
-            const SizedBox(height: 150),
+            const SizedBox(height: 180),
 
             // Imagem ilustrativa (por enquanto um container cinza)
             Container(
@@ -39,7 +39,7 @@ class Entrada1 extends StatelessWidget {
               ),
             ),
 
-            const SizedBox(height: 100),
+            const SizedBox(height: 120),
 
             // Título
             const Text(
@@ -68,56 +68,68 @@ class Entrada1 extends StatelessWidget {
               ),
             ),
 
-            const SizedBox(height: 160),
+            const SizedBox(height: 90),
 
-Padding(
-  padding: const EdgeInsets.symmetric(horizontal: 50),
-  child: Row(
-    mainAxisAlignment: MainAxisAlignment.spaceBetween, // centraliza os botões no espaço
-    children: [
-      SizedBox(
-        width: 120, // largura fixa para o botão PULAR
-        child: OutlinedButton(
-          onPressed: () {},
-          style: OutlinedButton.styleFrom(
-            side: const BorderSide(color: AppColors.vermelhoClaro),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 50),
+              child: Row(
+                mainAxisAlignment:
+                    MainAxisAlignment
+                        .spaceBetween, // centraliza os botões no espaço
+                children: [
+                  SizedBox(
+                    width: 120, // largura fixa para o botão PULAR
+                    child: OutlinedButton(
+                      onPressed: () {},
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(
+                          color: AppColors.vermelhoClaro,
+                          width: 2,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                      ),
+                      child: Text(
+                        'PULAR',
+                        style: TextStyle(
+                          color: AppColors.vermelhoClaro,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 20), // espaço entre os botões
+                  SizedBox(
+                    width: 120, // mesma largura para o botão PRÓXIMO
+                    child: ElevatedButton(
+                      onPressed: () {},
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.vermelhoClaro,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                      ),
+                      child: const Text(
+                        'PRÓXIMO',
+                        style: TextStyle(fontWeight: FontWeight.w900),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-            padding: const EdgeInsets.symmetric(vertical: 20),
-          ),
-          child: const Text(
-            'PULAR',
-            style: TextStyle(color: AppColors.vermelhoClaro),
-          ),
-        ),
-      ),
-      const SizedBox(width: 20), // espaço entre os botões
-      SizedBox(
-        width: 120, // mesma largura para o botão PRÓXIMO
-        child: ElevatedButton(
-          onPressed: () {},
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.vermelhoClaro,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            padding: const EdgeInsets.symmetric(vertical: 20),
-          ),
-          child: const Text('PRÓXIMO'),
-        ),
-      ),
-    ],
-  ),
-),
 
             const Spacer(),
-            
+
             // Indicadores de página
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 _buildDot(true),
+                _buildDot(false),
                 _buildDot(false),
                 _buildDot(false),
               ],
@@ -136,7 +148,7 @@ Padding(
       height: 10,
       width: 10,
       decoration: BoxDecoration(
-        color: isActive ? Colors.teal : Colors.grey[300],
+        color: isActive ? AppColors.verdeEscuro1 : AppColors.cinza,
         shape: BoxShape.circle,
       ),
     );
