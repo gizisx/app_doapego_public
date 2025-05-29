@@ -50,7 +50,7 @@ class Entrada1 extends StatelessWidget {
                 fontSize: 24,
                 fontFamily: 'Poppins',
                 color: AppColors.verdeEscuro1,
-                fontWeight: FontWeight.bold // Verde escuro
+                fontWeight: FontWeight.w900, // Verde escuro
               ),
               textAlign: TextAlign.center,
             ),
