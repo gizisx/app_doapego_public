@@ -1,8 +1,11 @@
+import 'package:app_doapego/screens/entrada3.dart';
 import 'package:app_doapego/utils/colors.dart';
 import 'package:flutter/material.dart';
 
-class entrada2 extends StatelessWidget {
-  const entrada2({super.key});
+class Entrada2 extends StatelessWidget {
+  final int currentIndex;
+
+  const Entrada2({super.key, this.currentIndex = 1}); // recebe o índice, padrão 0
 
   @override
   Widget build(BuildContext context) {
@@ -84,7 +87,7 @@ class entrada2 extends StatelessWidget {
                   SizedBox(
                     width: 124, // largura fixa para o botão PULAR
                     child: OutlinedButton(
-                      onPressed: () {},
+                      onPressed: () {Navigator.pushReplacementNamed(context, '/entrada3');},
                       style: OutlinedButton.styleFrom(
                         side: const BorderSide(
                           color: AppColors.vermelhoEscuro1,
@@ -110,7 +113,7 @@ class entrada2 extends StatelessWidget {
                   SizedBox(
                     width: 124, // mesma largura para o botão PRÓXIMO
                     child: ElevatedButton(
-                      onPressed: () {},
+                      onPressed: () {Navigator.pushReplacementNamed(context, '/entrada3');},
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.vermelhoEscuro1,
                         shape: RoundedRectangleBorder(
@@ -135,14 +138,9 @@ class entrada2 extends StatelessWidget {
             const Spacer(),
 
             // Indicadores de página
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _buildDot(false),
-                _buildDot(true),
-                _buildDot(false),
-                _buildDot(false),
-              ],
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: List.generate(4, (index) => _buildDot(index == currentIndex)),
             ),
 
             const SizedBox(height: 32),
