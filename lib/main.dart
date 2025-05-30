@@ -1,4 +1,3 @@
-import 'package:app_doapego/screens/entrada3.dart';
 import 'package:flutter/material.dart';
 import 'package:app_doapego/utils/colors.dart';
 import 'package:app_doapego/screens/entrada1.dart';

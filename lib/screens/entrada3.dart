@@ -74,14 +74,14 @@ class Entrada3 extends StatelessWidget {
             const SizedBox(height: 100),
 
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 40),
+              padding: const EdgeInsets.symmetric(horizontal: 48),
               child: Row(
                 mainAxisAlignment:
                     MainAxisAlignment
                         .spaceBetween, // centraliza os botões no espaço
                 children: [
                   SizedBox(
-                    width: 140, // largura fixa para o botão PULAR
+                    width: 124, // largura fixa para o botão PULAR
                     child: OutlinedButton(
                       onPressed: () {},
                       style: OutlinedButton.styleFrom(
@@ -90,9 +90,9 @@ class Entrada3 extends StatelessWidget {
                           width: 2,
                         ),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(24),
+                          borderRadius: BorderRadius.circular(28),
                         ),
-                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        padding: const EdgeInsets.symmetric(vertical: 20),
                       ),
                       child: Text(
                         'PULAR',
@@ -107,15 +107,15 @@ class Entrada3 extends StatelessWidget {
                   ),
                   const SizedBox(width: 20), // espaço entre os botões
                   SizedBox(
-                    width: 140, // mesma largura para o botão PRÓXIMO
+                    width: 124, // mesma largura para o botão PRÓXIMO
                     child: ElevatedButton(
                       onPressed: () {},
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.vermelhoEscuro1,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(24),
+                          borderRadius: BorderRadius.circular(28),
                         ),
-                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        padding: const EdgeInsets.symmetric(vertical: 20),
                       ),
                       child: const Text(
                         'PRÓXIMO',
