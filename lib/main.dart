@@ -1,7 +1,11 @@
+import 'package:app_doapego/screens/entrada3.dart';
 import 'package:flutter/material.dart';
 import 'package:app_doapego/utils/colors.dart';
 import 'package:app_doapego/screens/entrada1.dart';
 import 'package:app_doapego/screens/cadastro.dart';
+import 'package:app_doapego/screens/entrada2.dart';
+import 'package:app_doapego/screens/entrada3.dart';
+
 
 
 void main() {
@@ -19,12 +23,10 @@ class DoapegoApp extends StatelessWidget {
       theme: ThemeData(
         primarySwatch: Colors.pink,
         scaffoldBackgroundColor: Colors.white,
-        fontFamily: 'Nunito',
         textTheme: const TextTheme(
           titleLarge: TextStyle(
             fontSize: 22,
             color: AppColors.verdeEscuro1,
-            fontFamily: 'Poppins', // verde escuro do protótipo
           ),
           bodyMedium: TextStyle(fontSize: 16),
         ),
@@ -48,7 +50,7 @@ class DoapegoApp extends StatelessWidget {
           ),
         ),
       ),
-      home: const Cadastro(),
+      home: const Entrada3(),
     );
   }
 }

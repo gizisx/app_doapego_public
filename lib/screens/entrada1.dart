@@ -24,7 +24,7 @@ class Entrada1 extends StatelessWidget {
               ),
             ),
 
-            const SizedBox(height: 180),
+            const SizedBox(height: 120),
 
             // Imagem ilustrativa (por enquanto um container cinza)
             Container(
@@ -41,16 +41,16 @@ class Entrada1 extends StatelessWidget {
               ),
             ),
 
-            const SizedBox(height: 120),
+            const SizedBox(height: 100),
 
             // Título
-            Text(
+            const Text(
               'DOE ALEGRIA ÀS CRIANÇAS',
               style: TextStyle(
-                fontSize: 22,
+                fontSize: 24,
                 fontFamily: 'Poppins',
-                color: AppColors.verdeEscuro1,
-                fontWeight: FontWeight.w600, 
+                color: AppColors.verdeEscuro2,
+                fontWeight: FontWeight.w800, 
               ),
               textAlign: TextAlign.center,
             ),
@@ -58,70 +58,72 @@ class Entrada1 extends StatelessWidget {
             const SizedBox(height: 12),
 
             // Subtítulo
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(horizontal: 32),
               child: Text(
                 'No Doapego, você doa brinquedos para ONGs de forma fácil e segura.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 18,
+                  fontSize: 18.0,
                   color: AppColors.cinzaClaro,
-                  fontWeight: FontWeight.w600,
-                  fontFamily: 'Popppins',
+                  fontWeight: FontWeight.w700,
+                  fontFamily: 'Poppins',
                 ),
               ),
             ),
 
-            const SizedBox(height: 90),
+            const SizedBox(height: 100),
 
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 50),
+              padding: const EdgeInsets.symmetric(horizontal: 40),
               child: Row(
                 mainAxisAlignment:
                     MainAxisAlignment
                         .spaceBetween, // centraliza os botões no espaço
                 children: [
                   SizedBox(
-                    width: 120, // largura fixa para o botão PULAR
+                    width: 140, // largura fixa para o botão PULAR
                     child: OutlinedButton(
                       onPressed: () {},
                       style: OutlinedButton.styleFrom(
                         side: const BorderSide(
-                          color: AppColors.vermelhoClaro,
+                          color: AppColors.vermelhoEscuro1,
                           width: 2,
                         ),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(24),
                         ),
-                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
                       ),
                       child: Text(
                         'PULAR',
                         style: TextStyle(
-                          color: AppColors.vermelhoClaro,
+                          color: AppColors.vermelhoEscuro1,
                           fontWeight: FontWeight.bold,
                           fontFamily: 'Poppins',
+                          fontSize: 16,
                         ),
                       ),
                     ),
                   ),
                   const SizedBox(width: 20), // espaço entre os botões
                   SizedBox(
-                    width: 120, // mesma largura para o botão PRÓXIMO
+                    width: 140, // mesma largura para o botão PRÓXIMO
                     child: ElevatedButton(
                       onPressed: () {},
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.vermelhoClaro,
+                        backgroundColor: AppColors.vermelhoEscuro1,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(24),
                         ),
-                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
                       ),
                       child: const Text(
                         'PRÓXIMO',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontFamily: 'Poppins',
+                          fontSize: 16,
                           ),
                       ),
                     ),
