@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:app_doapego/utils/colors.dart';
-import 'package:app_doapego/screens/entrada1.dart';
 import 'package:app_doapego/screens/cadastro.dart';
-import 'package:app_doapego/screens/entrada2.dart';
-import 'package:app_doapego/screens/entrada3.dart';
+import 'package:app_doapego/screens/onboarding_screens.dart';
 
 void main() {
   runApp(const DoapegoApp());
@@ -49,13 +47,11 @@ class DoapegoApp extends StatelessWidget {
       ),
 
       // Aqui definimos a tela inicial via rota
-      initialRoute: '/entrada1',
+        initialRoute: '/onboarding',
 
       // Aqui ficam todas as rotas
       routes: {
-        '/entrada1': (context) => const Entrada1(),
-        '/entrada2': (context) => const Entrada2(),
-        '/entrada3': (context) => const Entrada3(),
+        '/onboarding': (context) => const OnboardingScreen(),
         // você pode adicionar /home, /final, etc, conforme precisar
       },
     );
