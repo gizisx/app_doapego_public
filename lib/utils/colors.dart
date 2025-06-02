@@ -13,4 +13,5 @@ class AppColors {
   static const Color amareloClaro = Color(0xFFFFD660);
   static const Color cinzaClaro = Color(0xFFA7A7A7);
   static const Color cinza = Color(0xFFD9D9D9);
+  static const Color cinzaEscuro = Color(0xFF666666);
 }
