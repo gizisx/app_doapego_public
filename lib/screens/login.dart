@@ -11,167 +11,212 @@ class LoginPage extends StatelessWidget {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SizedBox(),
-              Center(
-                child: Column(
-                  children: const [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-              child: Stack(
-                children: [
-                  Align(
-                    alignment: Alignment.center,
-                    child: Text(
-                      'DOAPEGO',
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const SizedBox(height: 32),
+                const Text(
+                  'DOAPEGO',
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: 'Nunito',
+                    color: AppColors.amareloClaro,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'LOGIN',
+                  style: TextStyle(
+                    fontSize: 38,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.verdeEscuro1,
+                    fontFamily: 'Poppins',
+                  ),
+                ),
+
+                const SizedBox(height: 80),
+
+                // E-MAIL
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'E-mail',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                      fontFamily: 'Poppins',
+                      color: AppColors.cinzaEscuro,
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 8),
+                
+                TextField(
+                    decoration: InputDecoration(
+                      hintText: 'example@email.com',
+                      hintStyle: const TextStyle(
+                        color: AppColors.cinzaClaro,
+                        fontFamily: 'Poppins',
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(
+                          color: AppColors.cinzaClaro,
+                        ),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(
+                          color: AppColors.cinzaClaro,
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(
+                          color: AppColors.cinzaClaro,
+                        ),
+                      ),
+                      filled: true,
+                      fillColor: Colors.white,
+                    ),
+                    keyboardType: TextInputType.emailAddress,
+                    cursorColor: AppColors.cinzaEscuro,
+                  ),
+
+                const SizedBox(height: 40),
+
+                // SENHA
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'Senha',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                      fontFamily: 'Poppins',
+                      color: AppColors.cinzaEscuro,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                    obscureText: true,
+                    decoration: InputDecoration(
+                      hintText: '******',
+                      hintStyle: const TextStyle(
+                        color: AppColors.cinzaClaro,
+                        fontFamily: 'Poppins',
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(
+                          color: AppColors.cinzaClaro,
+                        ),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(
+                          color: AppColors.cinzaClaro,
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(
+                          color: AppColors.cinzaClaro,
+                        ),
+                      ),
+                      filled: true,
+                      fillColor: Colors.white,
+                    ),
+                    cursorColor: AppColors.cinzaEscuro,
+                  ),
+
+                const SizedBox(height: 30),
+                Align(
+                  alignment: Alignment.center,
+                  child: TextButton(
+                    onPressed: () {},
+                    child: const Text(
+                      'Esqueceu sua senha?',
                       style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'Nunito',
-                        color: AppColors.amareloClaro,
+                        fontSize: 16,
+                        fontFamily: 'Poppins',
+                        color: AppColors.cinzaEscuro2,
+                        decoration: TextDecoration.underline,
                       ),
                     ),
                   ),
-                ],
-              ),
-            ),
-                    SizedBox(height: 8),
-                    Text(
-                      'LOGIN',
+                ),
+
+                const SizedBox(height: 52),
+
+                // BOTÃO ENTRAR
+                Center(
+                  child: SizedBox(
+                    width: 160,
+                    child: ElevatedButton(
+                      onPressed: () {},
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.vermelhoEscuro1,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(38),
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        elevation: 0,
+                      ),
+                      child: const Text(
+                        'ENTRAR',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontFamily: 'Poppins',
+                          fontSize: 20,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 54),
+
+                Column(
+                  children: [
+                    const Text(
+                      'Ainda não tem uma conta?',
                       style: TextStyle(
-                        fontSize: 38,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.verdeEscuro2, 
-                        fontFamily: 'Poppins', // verde escuro
+                        color: AppColors.cinzaClaro,
+                        fontFamily: 'Poppins',
+                        fontSize: 16,
+                      ),
+                    ),
+                    const SizedBox(height: 4), // pequeno espaço entre os dois textos
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero, // remove espaço extra do botão
+                        minimumSize: Size(0, 0),  // evita altura desnecessária
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap, // reduz o espaço ao redor
+                      ),
+                      onPressed: () {
+                        Navigator.pushNamed(context, '/cadastro');
+                      },
+                      child: const Text(
+                        'Cadastrar',
+                        style: TextStyle(
+                          color: AppColors.cinzaEscuro2,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 16,
+                          decoration: TextDecoration.underline,
+                          fontFamily: 'Poppins',
+                        ),
                       ),
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 90),
-              const Text(
-                'E-mail',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  fontFamily: 'Poppins',
-                  color: AppColors.cinzaEscuro,
-                ),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                decoration: InputDecoration(
-                  hintText: 'example@email.com',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  filled: true,
-                  fillColor: Color(0xFFF6F6F6),
-                ),
-                keyboardType: TextInputType.emailAddress,
-              ),
-              const SizedBox(height: 30),
-              const Text(
-                'Senha',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  fontFamily: 'Poppins',
-                  color: AppColors.cinzaEscuro,
-                ),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                obscureText: true,
-                decoration: InputDecoration(
-                  hintText: '******',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  filled: true,
-                  fillColor: Color(0xFFF6F6F6),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Align(
-                alignment: Alignment.center,
-                child: TextButton(
-                  onPressed: () {
-                    // ação de recuperar senha
-                  },
-                  child: const Text(
-                    'Esqueceu sua senha?',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontFamily: 'Poppins',
-                      color: Color(0xFF6C6C6C),
-                      decoration: TextDecoration.underline,
-                    ),
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 20),
-
-              Center(
-                child: SizedBox(
-                  width: 200, // ou qualquer largura que quiser
-                  child: ElevatedButton(
-                    onPressed: () {
-                      // ação de login
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.vermelhoEscuro1,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(28),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 18),
-                      elevation: 0,
-                    ),
-                    child: const Text(
-                      'ENTRAR',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'Poppins',
-                        fontSize: 16,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-
-
-              const SizedBox(height: 32),
-
-              Center(
-                child: TextButton(
-                  onPressed: () {
-                    // ação de ir para cadastro
-                  },
-                  child: const Text.rich(
-                    TextSpan(
-                      text: 'Ainda não tem uma conta? ',
-                      style: TextStyle(color: Colors.grey, fontFamily: 'Poppins',fontSize: 16,),
-                      children: [
-                        TextSpan(
-                          text: 'Cadastrar',
-                          style: TextStyle(
-                            color: Colors.black87,
-                            fontWeight: FontWeight.w600,
-                            decoration: TextDecoration.underline,
-                            fontFamily: 'Poppins',
-                            fontSize: 16,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

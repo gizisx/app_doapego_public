@@ -67,7 +67,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           children: [
             // TOPO com DOAPEGO centralizado
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
               child: Stack(
                 children: [
                   Align(
