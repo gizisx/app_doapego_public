@@ -58,7 +58,14 @@ class Cadastro extends StatelessWidget {
               ),
 
               const SizedBox(height: 25),
-              const Text('E-mail'),
+              const Text('E-mail',
+              style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.cinzaClaro,
+              ),
+              ),
               const TextField(
                 decoration: InputDecoration(
                   border: OutlineInputBorder(),
@@ -69,7 +76,14 @@ class Cadastro extends StatelessWidget {
 
 
               const SizedBox(height: 25),
-              const Text('Senha'),
+              const Text('Senha',
+              style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.cinzaClaro,
+                  ),
+              ),
               const TextField(
                 decoration: InputDecoration(
                   border: OutlineInputBorder(),
@@ -78,18 +92,47 @@ class Cadastro extends StatelessWidget {
                 obscureText: true,
               ),
 
-              const SizedBox(height: 50),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () {
-                    // Aqui você pode colocar a lógica de cadastro depois
-                    print('Usuário tentou se cadastrar');
-                  },
-                  child: const Text('Cadastrar'),
+              
+               Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 100), // margem maior
+             child: Center(
+                child: SizedBox(
+                  width: 150,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      // ação de login
+                      print('Usuário tentou se cadastrar');
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.vermelhoEscuro1,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(28),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 18),
+                      elevation: 0,
+                    ),
+                    child: const Text(
+                      'CADASTRAR',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontFamily: 'Poppins',
+                        fontSize: 16,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
                 ),
               ),
-              
+               ),
+             
+
+
+
+
+
+
+
+
               const SizedBox(height: 24),
               const Center(
                 child: Text('Já possui uma conta?'),
