@@ -53,7 +53,7 @@ class DoapegoApp extends StatelessWidget {
       // Aqui ficam todas as rotas
       routes: {
         '/onboarding': (context) => const OnboardingScreen(),
-        '/login': (context) => const LoginPage(), // <- Isso aqui é essencial
+        '/login': (context) => LoginPage(), // <- Isso aqui é essencial
         // você pode adicionar /home, /final, etc, conforme precisar
         '/cadastro': (context) => const Cadastro(),
       },
