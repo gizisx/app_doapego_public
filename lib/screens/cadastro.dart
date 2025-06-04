@@ -15,8 +15,9 @@ class Cadastro extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
 
-              const Center(
-                
+             
+             // TEXTO DOAPEGO
+              const Center( 
                 child: Text(
                   'DOAPEGO',
                   style: TextStyle(
@@ -28,6 +29,8 @@ class Cadastro extends StatelessWidget {
                 ),
               ),
 
+             
+             // TEXTO CADASTRO
               const SizedBox(height: 50),
               const Center(
                 child: Text(
@@ -41,6 +44,8 @@ class Cadastro extends StatelessWidget {
               ),
               ),
 
+              
+              // 1 CAIXINHA
               const SizedBox(height: 25),
               const Text('Nome completo', 
               style: TextStyle(
@@ -57,6 +62,27 @@ class Cadastro extends StatelessWidget {
                 ),
               ),
 
+
+              // 2 CAIXINHA
+              const SizedBox(height: 25),
+              const Text('CPF',
+              style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.cinzaClaro,
+              ),
+              ),
+              const TextField(
+                decoration: InputDecoration(
+                  border: OutlineInputBorder(),
+                  hintText: '___.___.___-__',
+                ),
+                keyboardType: TextInputType.emailAddress,
+              ),
+
+
+              // 3 CAIXINHA
               const SizedBox(height: 25),
               const Text('E-mail',
               style: TextStyle(
@@ -75,6 +101,7 @@ class Cadastro extends StatelessWidget {
               ),
 
 
+              // 4 CAIXINHA
               const SizedBox(height: 25),
               const Text('Senha',
               style: TextStyle(
