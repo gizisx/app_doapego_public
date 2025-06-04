@@ -155,23 +155,61 @@ class LoginPage extends StatelessWidget {
                     child: SizedBox(
                       width: 180,
                       child: ElevatedButton(
-                        onPressed: () {
-                            final email = emailController.text.trim();
-                            final senha = senhaController.text;
+                      onPressed: () {
+                        final email = emailController.text.trim();
+                        final senha = senhaController.text;
 
-                            if (!isEmailValid(email)) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Por favor, insira um e-mail válido')),
-                              );
-                              return;
-                            }
+                        if (!isEmailValid(email)) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: const Text(
+                                'Por favor, insira um e-mail válido',
+                                style: TextStyle(
+                                  fontFamily: 'Poppins',
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              backgroundColor: AppColors.vermelhoEscuro2,
+                              behavior: SnackBarBehavior.floating,
+                              margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              duration: const Duration(seconds: 3),
+                              elevation: 10,
+                            ),
+                          );
+                          return;
+                        }
 
-                            if (senha.isEmpty) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Por favor, insira sua senha')),
-                              );
-                              return;
-                            }},
+                        if (senha.isEmpty) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: const Text(
+                                'Por favor, insira sua senha',
+                                style: TextStyle(
+                                  fontFamily: 'Poppins',
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              backgroundColor: AppColors.vermelhoEscuro2,
+                              behavior: SnackBarBehavior.floating,
+                              margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              duration: const Duration(seconds: 3),
+                              elevation: 10,
+                            ),
+                          );
+                          return;
+                        }
+
+                        // Lógica de login continua aqui...
+                      },
+
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.vermelhoEscuro1,
                           shape: RoundedRectangleBorder(
