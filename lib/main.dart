@@ -1,3 +1,4 @@
+import 'package:app_doapego/screens/configuracoes.dart';
 import 'package:flutter/material.dart';
 import 'package:app_doapego/utils/colors.dart';
 import 'package:app_doapego/screens/cadastro.dart';
@@ -56,6 +57,7 @@ class DoapegoApp extends StatelessWidget {
         '/login': (context) => LoginPage(), // <- Isso aqui é essencial
         // você pode adicionar /home, /final, etc, conforme precisar
         '/cadastro': (context) => const Cadastro(),
+        '/configuracoes': (context) => const ConfiguracoesPage(),
       },
     );
   }
