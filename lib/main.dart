@@ -4,6 +4,7 @@ import 'package:app_doapego/utils/colors.dart';
 import 'package:app_doapego/screens/cadastro.dart';
 import 'package:app_doapego/screens/onboarding_screens.dart';
 import 'package:app_doapego/screens/login.dart';
+import 'package:app_doapego/screens/termos.dart';
 
 void main() {
   runApp(const DoapegoApp());
@@ -58,6 +59,7 @@ class DoapegoApp extends StatelessWidget {
         // você pode adicionar /home, /final, etc, conforme precisar
         '/cadastro': (context) => const Cadastro(),
         '/configuracoes': (context) => const ConfiguracoesPage(),
+        '/termos': (context) => const termos(),
       },
     );
   }

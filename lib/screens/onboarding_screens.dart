@@ -39,12 +39,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (_currentIndex < _pages.length - 1) {
       _pageController.nextPage(duration: Duration(milliseconds: 300), curve: Curves.easeInOut);
     } else {
-      Navigator.pushReplacementNamed(context, '/cadastro'); // TROQUE AQUI se quiser outra tela
+      Navigator.pushReplacementNamed(context, '/termos'); // TROQUE AQUI se quiser outra tela
     }
   }
 
   void _skip() {
-    Navigator.pushReplacementNamed(context, '/cadastro'); // TROQUE AQUI também
+    Navigator.pushReplacementNamed(context, '/termos'); // TROQUE AQUI também
   }
 
   Widget _buildIndicator(bool isActive) {
