@@ -1,5 +1,6 @@
 import 'package:app_doapego/utils/colors.dart';
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 class termos extends StatelessWidget {
   const termos({super.key});
@@ -7,7 +8,7 @@ class termos extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
+      backgroundColor: Colors.white,
       appBar: AppBar(
         title: const Text(""),
         leading: const BackButton(color: Colors.black),
@@ -22,9 +23,10 @@ class termos extends StatelessWidget {
             const Text(
               'DOAPEGO',
               style: TextStyle(
-                fontSize: 22,
+                fontFamily: 'Nunito',
+                fontSize: 24,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFFFFC107),
+                color: AppColors.amareloClaro,
               ),
             ),
             const SizedBox(height: 12),
@@ -32,9 +34,10 @@ class termos extends StatelessWidget {
               'Termos e condições\nde uso',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 26,
+                fontFamily: 'Poppins',
+                fontSize: 34,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF1A4B3E),
+                color: AppColors.verdeEscuro1,
               ),
             ),
             const SizedBox(height: 24),
@@ -61,7 +64,7 @@ class termos extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 16,
                   height: 1.5, // espaçamento entre linhas
-                  color: Colors.black87,
+                 color: AppColors.cinzaEscuro,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -93,7 +96,7 @@ class termos extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Colors.pink,
+                      color: AppColors.vermelhoEscuro1,
                     ),
                   ),
                   SizedBox(height: 8),
@@ -102,7 +105,7 @@ class termos extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 16,
                       height: 1.5,
-                      color: Colors.black87,
+                      color: AppColors.cinzaEscuro,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
