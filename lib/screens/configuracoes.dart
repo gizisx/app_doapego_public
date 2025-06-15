@@ -1,8 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:app_doapego/utils/colors.dart';
 
-class ConfiguracoesPage extends StatelessWidget {
+class ConfiguracoesPage extends StatefulWidget {
   const ConfiguracoesPage({Key? key}) : super(key: key);
+
+  @override
+  State<ConfiguracoesPage> createState() => _ConfiguracoesPageState();
+}
+
+class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
+  int _selectedIndex = 2; // Perfil selecionado
+
+  void _onItemTapped(int index) {
+    // Não faz navegação ainda
+    if (index != 2) {
+      setState(() {
+        _selectedIndex = 2;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -24,46 +40,78 @@ class ConfiguracoesPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-                        const SizedBox(height: 32),
             const Center(
               child: Text(
                 'Configurações',
                 style: TextStyle(
-                  fontSize: 36,
+                  fontSize: 32,
                   fontWeight: FontWeight.bold,
                   color: AppColors.verdeEscuro1,
                   fontFamily: 'Poppins',
                 ),
               ),
             ),
-            
-            const SizedBox(height: 60),
+            const SizedBox(height: 50),
 
-            // Botão Editar Perfil
+            // Botões de configuração
             ConfiguracaoBotao(
-              icone: Icons.edit,
+              icone: Icons.manage_accounts_outlined, // Ícone para "Editar perfil"
               texto: 'Editar perfil',
               onPressed: () {
-                // ação de editar perfil
+                Navigator.pushNamed(context, '/termos');
               },
             ),
-
-            // Botão Alterar Senha
             ConfiguracaoBotao(
-              icone: Icons.vpn_key,
+              icone: Icons.vpn_key_outlined, // Ícone para "Alterar senha"
               texto: 'Alterar senha',
-              onPressed: () {
-                // ação de alterar senha
-              },
+              onPressed: () {},
             ),
-
-            // Botão Deletar Conta
             ConfiguracaoBotao(
-              icone: Icons.visibility_off,
+              icone: Icons.no_accounts_outlined, // Ícone para "Deletar conta"
               texto: 'Deletar conta',
-              onPressed: () {
-                // ação de deletar conta
-              },
+              onPressed: () {},
+            ),
+          ],
+        ),
+      ),
+
+      // Bottom NavBar
+      bottomNavigationBar: Container(
+        height: 70, // <<<<< Altura maior que o padrão (pode ajustar conforme quiser)
+        decoration: BoxDecoration(
+          color: Colors.white,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.grey.withOpacity(0.3),
+              spreadRadius: 1,
+              blurRadius: 8,
+              offset: const Offset(0, -2),
+            ),
+          ],
+        ),
+        child: BottomNavigationBar(
+          currentIndex: _selectedIndex,
+          onTap: _onItemTapped,
+          backgroundColor: Colors.white,
+          selectedItemColor: AppColors.verdeEscuro1,
+          unselectedItemColor: Colors.grey,
+          elevation: 0,
+          selectedFontSize: 16, // <<<<< Texto maior
+          unselectedFontSize: 14, // <<<<< Texto não selecionado um pouco maior também
+          iconSize: 30, // <<<<< Ícones maiores
+          type: BottomNavigationBarType.fixed,
+          items: const [
+            BottomNavigationBarItem(
+              icon: Icon(Icons.home_outlined),
+              label: 'Início',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.volunteer_activism_outlined),
+              label: 'Doações',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.person),
+              label: 'Perfil',
             ),
           ],
         ),
@@ -88,26 +136,43 @@ class ConfiguracaoBotao extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
-      child: ElevatedButton.icon(
-        onPressed: onPressed,
-        icon: Icon(icone, color: Color(0xFFD83A6A), size: 20), // Rosa escuro
-        label: Text(
-          texto,
-          style: TextStyle(
-            fontSize: 16,
-            color: Color(0xFF4A4A4A), // Cinza escuro
-            fontWeight: FontWeight.w600,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Colors.grey.shade300, width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.2),
+            blurRadius: 5,
+            offset: const Offset(0, 2),
           ),
+        ],
+      ),
+      child: TextButton(
+        style: TextButton.styleFrom(
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         ),
-        style: ElevatedButton.styleFrom(
-          minimumSize: Size(double.infinity, 50),
-          backgroundColor: Colors.white,
-          elevation: 3,
-          shadowColor: Colors.grey.withOpacity(0.3),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          alignment: Alignment.centerLeft,
+        onPressed: onPressed,
+        child: Row(
+          children: [
+            Icon(
+              icone,
+              color: Color(0xFFD83A6A),
+              size: 24,
+            ),
+            const SizedBox(width: 20),
+            Expanded(
+              child: Text(
+                texto,
+                style: const TextStyle(
+                  fontSize: 18,
+                  color: Color(0xFF4A4A4A),
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
