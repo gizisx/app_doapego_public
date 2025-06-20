@@ -9,16 +9,24 @@ class ConfiguracoesPage extends StatefulWidget {
 }
 
 class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
-  int _selectedIndex = 2; // Perfil selecionado
+int _selectedIndex = 2; // Perfil é o index 2
 
-  void _onItemTapped(int index) {
-    // Não faz navegação ainda
-    if (index != 2) {
-      setState(() {
-        _selectedIndex = 2;
-      });
-    }
+void _onItemTapped(int index) {
+  if (index == _selectedIndex) return;
+
+  setState(() {
+    _selectedIndex = index;
+  });
+
+  if (index == 0) {
+    Navigator.pushNamed(context, '/inicio');
+  } else if (index == 1) {
+    Navigator.pushNamed(context, '/fazerdoacao');
+  } else if (index == 2) {
+    // Já estamos no Perfil
   }
+}
+
 
   @override
   Widget build(BuildContext context) {
@@ -75,7 +83,7 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
         ),
       ),
 
-      // Bottom NavBar
+      // BOTTOM NAVBAR
       bottomNavigationBar: Container(
         height: 70, // <<<<< Altura maior que o padrão (pode ajustar conforme quiser)
         decoration: BoxDecoration(
@@ -100,17 +108,17 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
           unselectedFontSize: 14, // <<<<< Texto não selecionado um pouco maior também
           iconSize: 30, // <<<<< Ícones maiores
           type: BottomNavigationBarType.fixed,
-          items: const [
+          items: [
             BottomNavigationBarItem(
-              icon: Icon(Icons.home_outlined),
+              icon: Icon(_selectedIndex == 0 ? Icons.home : Icons.home_outlined),
               label: 'Início',
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.volunteer_activism_outlined),
+              icon: Icon(_selectedIndex == 1 ? Icons.volunteer_activism : Icons.volunteer_activism_outlined),
               label: 'Doações',
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.person),
+              icon: Icon(_selectedIndex == 2 ? Icons.person : Icons.person_outline),
               label: 'Perfil',
             ),
           ],
