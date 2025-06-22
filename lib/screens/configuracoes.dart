@@ -9,24 +9,23 @@ class ConfiguracoesPage extends StatefulWidget {
 }
 
 class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
-int _selectedIndex = 2; // Perfil é o index 2
+  int _selectedIndex = 2; // Perfil é o index 2
 
-void _onItemTapped(int index) {
-  if (index == _selectedIndex) return;
+  void _onItemTapped(int index) {
+    if (index == _selectedIndex) return;
 
-  setState(() {
-    _selectedIndex = index;
-  });
+    setState(() {
+      _selectedIndex = index;
+    });
 
-  if (index == 0) {
-    Navigator.pushNamed(context, '/inicio');
-  } else if (index == 1) {
-    Navigator.pushNamed(context, '/fazerdoacao');
-  } else if (index == 2) {
-    // Já estamos no Perfil
+    if (index == 0) {
+      Navigator.pushNamed(context, '/inicio');
+    } else if (index == 1) {
+      Navigator.pushNamed(context, '/doar');
+    } else if (index == 2) {
+      // Já estamos no Perfil
+    }
   }
-}
-
 
   @override
   Widget build(BuildContext context) {
@@ -63,29 +62,49 @@ void _onItemTapped(int index) {
 
             // Botões de configuração
             ConfiguracaoBotao(
-              icone: Icons.manage_accounts_outlined, // Ícone para "Editar perfil"
-              texto: 'Editar perfil',
+              icone: Icons.support_agent_outlined,
+              texto: 'FAQ & Ajuda',
+              onPressed: () {
+                Navigator.pushNamed(context, '/verdoacao');
+              },
+            ),
+            ConfiguracaoBotao(
+              icone: Icons.article_outlined,
+              texto: 'Termos e condições de uso',
               onPressed: () {
                 Navigator.pushNamed(context, '/termos');
               },
             ),
             ConfiguracaoBotao(
-              icone: Icons.vpn_key_outlined, // Ícone para "Alterar senha"
-              texto: 'Alterar senha',
+              icone: Icons.person_remove_outlined,
+              texto: 'Sair da conta',
               onPressed: () {},
             ),
             ConfiguracaoBotao(
-              icone: Icons.no_accounts_outlined, // Ícone para "Deletar conta"
+              icone: Icons.no_accounts_outlined,
               texto: 'Deletar conta',
               onPressed: () {},
+            ),
+
+            const Spacer(),
+
+            Padding(
+              padding: const EdgeInsets.only(bottom: 20.0),
+              child: Text(
+                '© Doapego, 2025',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: AppColors.cinzaClaro,
+                ),
+              ),
             ),
           ],
         ),
       ),
 
-      // BOTTOM NAVBAR
+      // Bottom Navigation Bar
       bottomNavigationBar: Container(
-        height: 70, // <<<<< Altura maior que o padrão (pode ajustar conforme quiser)
+        height: 70,
         decoration: BoxDecoration(
           color: Colors.white,
           boxShadow: [
@@ -104,9 +123,9 @@ void _onItemTapped(int index) {
           selectedItemColor: AppColors.verdeEscuro1,
           unselectedItemColor: Colors.grey,
           elevation: 0,
-          selectedFontSize: 16, // <<<<< Texto maior
-          unselectedFontSize: 14, // <<<<< Texto não selecionado um pouco maior também
-          iconSize: 30, // <<<<< Ícones maiores
+          selectedFontSize: 16,
+          unselectedFontSize: 14,
+          iconSize: 30,
           type: BottomNavigationBarType.fixed,
           items: [
             BottomNavigationBarItem(

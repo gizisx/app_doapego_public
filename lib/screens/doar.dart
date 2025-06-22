@@ -4,14 +4,14 @@ import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 import 'package:dotted_border/dotted_border.dart';
 
-class FazerDoacao extends StatefulWidget {
-  const FazerDoacao({Key? key}) : super(key: key);
+class Doar extends StatefulWidget {
+  const Doar({Key? key}) : super(key: key);
 
   @override
-  State<FazerDoacao> createState() => _CriarDoacaoPageState();
+  State<Doar> createState() => _CriarDoacaoPageState();
 }
 
-class _CriarDoacaoPageState extends State<FazerDoacao> {
+class _CriarDoacaoPageState extends State<Doar> {
   int _selectedIndex = 1;
   final TextEditingController nomeController = TextEditingController();
   String? categoriaSelecionada;
