@@ -1,5 +1,6 @@
 import 'package:app_doapego/screens/configuracoes.dart';
 import 'package:app_doapego/screens/doar.dart';
+import 'package:app_doapego/screens/editardoacao.dart';
 import 'package:app_doapego/screens/verdoacao.dart';
 import 'package:flutter/material.dart';
 import 'package:app_doapego/utils/colors.dart';
@@ -64,6 +65,7 @@ class DoapegoApp extends StatelessWidget {
         '/termos': (context) => const termos(),
         '/doar': (context) => const Doar(),
         '/verdoacao': (context) => const VerDoacao(),
+        '/editardoacao': (context) => const EditarDoacao(),
       },
     );
   }

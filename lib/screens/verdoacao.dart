@@ -23,68 +23,75 @@ class _VerDoacaoPageState extends State<VerDoacao> {
     }
   }
 
-  void _mostrarMaisFotos(BuildContext context) {
-    showDialog(
-      context: context,
-      barrierDismissible: true,
-      builder: (context) {
-        return Dialog(
-          backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.all(16),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Mais Fotos',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.cinzaEscuro,
-                    fontFamily: 'Poppins',
-                  ),
-                ),
-                const SizedBox(height: 12),
-                GridView.count(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 8,
-                  mainAxisSpacing: 8,
-                  shrinkWrap: true,
-                  children: List.generate(4, (index) {
-                    return ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: Image.network(
-                        'https://picsum.photos/id/${index + 10}/200/200',
-                        fit: BoxFit.cover,
-                      ),
-                    );
-                  }),
-                ),
-                const SizedBox(height: 12),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.laranjaClaro,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                  },
-                  child: const Text('Fechar', style: TextStyle(fontFamily: 'Poppins'),),
-                ),
-              ],
-            ),
+final List<String> maisFotosLinks = [
+  'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT9aYAUpm0tyfvqYrs63ENLR15xuCDOTdMbUIZua6bJxLAgQY0CdcSgc8RAVHhQsJ6vApg&usqp=CAU',
+  'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQJ1hLeR-ShTucI2meV7cDKBlsY0XxruIBRudhBYjNiPaVbsCGpd0HaB6ZbtKvoLaujfB0&usqp=CAU',
+  'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRrv4O1FJ9r4GpmVbItcu_B1W3B7iIIc26UkWHYOg6_7I3WgcqYeNeeWGFyXrzHTVVo6rI&usqp=CAU',
+  'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQWs3bi_57niGi73w0TNk0D-uVv5CZHms9E_UQEkgUk6wUWVqvMOGpfiki7HkZ3zyUema4&usqp=CAU',
+];
+
+void _mostrarMaisFotos(BuildContext context) {
+  showDialog(
+    context: context,
+    barrierDismissible: true,
+    builder: (context) {
+      return Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.all(16),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
           ),
-        );
-      },
-    );
-  }
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Mais Fotos',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.cinzaEscuro,
+                  fontFamily: 'Poppins',
+                ),
+              ),
+              const SizedBox(height: 12),
+              GridView.count(
+                crossAxisCount: 2,
+                crossAxisSpacing: 8,
+                mainAxisSpacing: 8,
+                shrinkWrap: true,
+                children: maisFotosLinks.map((link) {
+                  return ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Image.network(
+                      link,
+                      fit: BoxFit.cover,
+                    ),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 12),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.laranjaClaro,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+                child: const Text('Fechar', style: TextStyle(fontFamily: 'Poppins'),),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
 
   @override
   Widget build(BuildContext context) {
@@ -130,8 +137,8 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                   borderRadius: BorderRadius.circular(20),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.grey.withOpacity(0.5),
-                      blurRadius: 10,
+                      color: Colors.grey.withOpacity(0.8),
+                      blurRadius: 8,
                       offset: const Offset(0, 4),
                     ),
                   ],
@@ -215,9 +222,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                               spacing: 8,
                               runSpacing: 8,
                               children: [
-                                categoriaChip('Pelúcia'),
                                 categoriaChip('Boneca'),
-                                categoriaChip('+3 anos'),
                               ],
                             ),
                             const SizedBox(height: 24),
@@ -330,7 +335,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                             child: IconButton(
                               icon: const Icon(Icons.edit_outlined, color: Colors.white),
                               onPressed: () {
-                                Navigator.pushNamed(context, '/editarDoacao');
+                                Navigator.pushNamed(context, '/editardoacao');
                               },
                             ),
                           ),
