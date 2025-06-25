@@ -4,7 +4,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 class termos extends StatelessWidget {
   const termos({super.key});
- 
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -62,9 +62,9 @@ class termos extends StatelessWidget {
                 'Doapego tem o compromisso de proteger a privacidade dos dados pessoais de todos os usuários do nosso aplicativo.\n\n'
                 'Esta Política de Privacidade descreve como coletamos, usamos, protegemos e compartilhamos informações pessoais.',
                 style: TextStyle(
-                  fontSize: 16,
-                  height: 1.5, // espaçamento entre linhas
-                 color: AppColors.cinzaEscuro,
+                  fontSize: 20,
+                  height: 1.5,
+                  color: AppColors.cinzaEscuro,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -72,7 +72,7 @@ class termos extends StatelessWidget {
 
             const SizedBox(height: 16),
 
-            // Segunda caixa
+            // Segunda caixa (completa)
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(16),
@@ -94,16 +94,96 @@ class termos extends StatelessWidget {
                   Text(
                     'Coleta e Uso de Dados:',
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: 20,
                       fontWeight: FontWeight.bold,
                       color: AppColors.vermelhoEscuro1,
                     ),
                   ),
                   SizedBox(height: 8),
                   Text(
-                    'Coletamos informações básicas (como nome, e-mail e localização) apenas para facilitar as doações.',
+                    'Coletamos informações básicas (como nome, e-mail e localização) apenas para facilitar as doações. '
+                    'Seus dados são protegidos e não serão compartilhados com terceiros sem necessidade legal ou operacional.',
                     style: TextStyle(
-                      fontSize: 16,
+                      fontFamily: 'Poppins',
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.cinzaClaro,
+                    ),
+                  ),
+                  SizedBox(height: 16),
+                  Text(
+                    'Direitos do Usuário:',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.vermelhoEscuro1,
+                    ),
+                  ),
+                  SizedBox(height: 8),
+                  Text(
+                    'Você pode acessar, corrigir ou excluir seus dados a qualquer momento.',
+                    style: TextStyle(
+                      fontSize: 20,
+                      height: 1.5,
+                      color: AppColors.cinzaEscuro,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  SizedBox(height: 16),
+                  Text(
+                    'Uso do App:',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.vermelhoEscuro1,
+                    ),
+                  ),
+                  SizedBox(height: 8),
+                  Text(
+                    'O aplicativo é exclusivo para doações de brinquedos. '
+                    'É proibido usá-lo para fins comerciais, divulgar informações falsas ou agir de má-fé.',
+                    style: TextStyle(
+                      fontSize: 20,
+                      height: 1.5,
+                      color: AppColors.cinzaEscuro,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  SizedBox(height: 16),
+                  Text(
+                    'Responsabilidade:',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.vermelhoEscuro1,
+                    ),
+                  ),
+                  SizedBox(height: 8),
+                  Text(
+                    'O app apenas conecta doadores e recebedores. '
+                    'Não nos responsabilizamos pela qualidade dos brinquedos nem pelas interações entre os usuários.',
+                    style: TextStyle(
+                      fontSize: 20,
+                      height: 1.5,
+                      color: AppColors.cinzaEscuro,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  SizedBox(height: 16),
+                  Text(
+                    'Atualizações:',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.vermelhoEscuro1,
+                    ),
+                  ),
+                  SizedBox(height: 8),
+                  Text(
+                    'Podemos modificar esta política a qualquer momento. '
+                    'O uso contínuo do app significa que você concorda com os termos atualizados.',
+                    style: TextStyle(
+                      fontSize: 20,
                       height: 1.5,
                       color: AppColors.cinzaEscuro,
                       fontWeight: FontWeight.w500,
@@ -112,6 +192,7 @@ class termos extends StatelessWidget {
                 ],
               ),
             ),
+
             const SizedBox(height: 32),
           ],
         ),
@@ -127,7 +208,7 @@ class termos extends StatelessWidget {
             label: 'Início',
           ),
           BottomNavigationBarItem(
-            icon: FaIcon(FontAwesomeIcons.handHoldingHeart), // mão com coração
+            icon: FaIcon(FontAwesomeIcons.handHoldingHeart),
             label: 'Doações',
           ),
           BottomNavigationBarItem(
