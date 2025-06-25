@@ -186,8 +186,22 @@ Widget build(BuildContext context) {
                 ],
               ),
 
-              const SizedBox(height: 40),
+    const SizedBox(height: 16),
 
+                const Center(
+                  child: Text(
+                    'Editar doação',
+                    style: TextStyle(
+                      fontSize: 32,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.verdeEscuro1,
+                      fontFamily: 'Poppins',
+                    ),
+                  ),
+                ),
+
+            const SizedBox(height: 50),
+                
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
@@ -329,7 +343,7 @@ Widget build(BuildContext context) {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
-                            'Categoria(s) do brinquedo',
+                            'Categoria do brinquedo',
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w600,
@@ -416,24 +430,17 @@ Widget build(BuildContext context) {
                                         context: context,
                                         builder: (context) {
                                           return Dialog(
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius: BorderRadius.circular(20),
-                                            ),
-                                            child: Container(
+                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                                            child: Padding(
                                               padding: const EdgeInsets.all(20),
-                                              decoration: BoxDecoration(
-                                                color: Colors.white,
-                                                borderRadius: BorderRadius.circular(20),
-                                              ),
                                               child: Column(
                                                 mainAxisSize: MainAxisSize.min,
-                                                crossAxisAlignment: CrossAxisAlignment.center,
                                                 children: [
                                                   const Text(
                                                     'Atenção!',
                                                     style: TextStyle(
                                                       fontFamily: 'Poppins',
-                                                      fontSize: 20,
+                                                      fontSize: 22,
                                                       fontWeight: FontWeight.bold,
                                                       color: AppColors.vermelhoClaro,
                                                     ),
@@ -444,7 +451,7 @@ Widget build(BuildContext context) {
                                                     textAlign: TextAlign.center,
                                                     style: TextStyle(
                                                       fontFamily: 'Poppins',
-                                                      fontSize: 18,
+                                                      fontSize: 16,
                                                       color: AppColors.cinzaEscuro,
                                                     ),
                                                   ),
@@ -452,16 +459,15 @@ Widget build(BuildContext context) {
                                                   SizedBox(
                                                     width: double.infinity,
                                                     child: ElevatedButton(
+                                                      onPressed: () => Navigator.of(context).pop(),
                                                       style: ElevatedButton.styleFrom(
                                                         backgroundColor: AppColors.verdeClaro,
                                                         shape: RoundedRectangleBorder(
                                                           borderRadius: BorderRadius.circular(12),
                                                         ),
                                                         padding: const EdgeInsets.symmetric(vertical: 14),
+                                                        elevation: 0,
                                                       ),
-                                                      onPressed: () {
-                                                        Navigator.of(context).pop();
-                                                      },
                                                       child: const Text(
                                                         'OK',
                                                         style: TextStyle(

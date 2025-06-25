@@ -24,7 +24,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
   }
 
 final List<String> maisFotosLinks = [
-  'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT9aYAUpm0tyfvqYrs63ENLR15xuCDOTdMbUIZua6bJxLAgQY0CdcSgc8RAVHhQsJ6vApg&usqp=CAU',
+  'https://i.ebayimg.com/images/g/qvEAAOSwm15jtyYM/s-l1200.jpg',
   'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQJ1hLeR-ShTucI2meV7cDKBlsY0XxruIBRudhBYjNiPaVbsCGpd0HaB6ZbtKvoLaujfB0&usqp=CAU',
   'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRrv4O1FJ9r4GpmVbItcu_B1W3B7iIIc26UkWHYOg6_7I3WgcqYeNeeWGFyXrzHTVVo6rI&usqp=CAU',
   'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQWs3bi_57niGi73w0TNk0D-uVv5CZHms9E_UQEkgUk6wUWVqvMOGpfiki7HkZ3zyUema4&usqp=CAU',
@@ -171,7 +171,7 @@ void _mostrarMaisFotos(BuildContext context) {
                                     child: ClipRRect(
                                       borderRadius: BorderRadius.circular(8),
                                       child: Image.network(
-                                        'https://i.ebayimg.com/images/g/qvEAAOSwm15jtyYM/s-l1200.jpg',
+                                        maisFotosLinks[0],
                                         height: 200,
                                         width: 200,
                                         fit: BoxFit.cover,
@@ -180,25 +180,25 @@ void _mostrarMaisFotos(BuildContext context) {
                                   ),
 
                                   GestureDetector(
-                                    onTap: () {
-                                      _mostrarMaisFotos(context);
-                                    },
-                                    child: Container(
-                                      margin: const EdgeInsets.all(8),
-                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                      decoration: BoxDecoration(
-                                        color: Colors.black54,
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                      child: const Text(
-                                        '+4 fotos',
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontFamily: 'Poppins',
-                                        ),
+                                  onTap: () {
+                                    _mostrarMaisFotos(context);
+                                  },
+                                  child: Container(
+                                    margin: const EdgeInsets.all(8),
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: Colors.black54,
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Text(
+                                      '+${maisFotosLinks.length - 1} fotos',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontFamily: 'Poppins',
                                       ),
                                     ),
                                   ),
+                                ),
                                 ],
                               ),
                             ),

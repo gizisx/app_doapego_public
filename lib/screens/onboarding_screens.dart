@@ -149,10 +149,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
             // BOTÕES
             Padding(
-  padding: const EdgeInsets.symmetric(horizontal: 48),
-  child: _currentIndex == _pages.length - 1
+        padding: const EdgeInsets.symmetric(horizontal: 48),
+        child: _currentIndex == _pages.length - 1
       ? SizedBox(
-          width: 200,
+              width: 160,
+              height: 56,     
           child: ElevatedButton(
             onPressed: _nextPage,
             style: ElevatedButton.styleFrom(
@@ -160,7 +161,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(28),
               ),
-              padding: const EdgeInsets.symmetric(vertical: 18),
+                  padding: EdgeInsets.zero,
+                  minimumSize: Size(124, 56),   
             ),
             child: const Text(
               'COMEÇAR',
@@ -168,6 +170,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 fontWeight: FontWeight.bold,
                 fontFamily: 'Poppins',
                 fontSize: 16,
+                height: 1.2,
               ),
             ),
           ),
@@ -178,6 +181,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             // botão PULAR
             SizedBox(
               width: 124,
+              height: 56,              
               child: OutlinedButton(
                 onPressed: () {
                   _pageController.animateToPage(
@@ -191,8 +195,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(28),
                   ),
-                  padding: const EdgeInsets.symmetric(vertical: 18),
-                ),
+                  padding: EdgeInsets.zero,
+                  minimumSize: Size(124, 56),                
+                  ),
                 child: Text(
                   'PULAR',
                   style: TextStyle(
@@ -200,6 +205,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     fontWeight: FontWeight.bold,
                     fontFamily: 'Poppins',
                     fontSize: 16,
+                    height: 1.2,
                   ),
                 ),
               ),
@@ -208,6 +214,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             // botão PRÓXIMO
             SizedBox(
               width: 124,
+              height: 56,
               child: ElevatedButton(
                 onPressed: _nextPage,
                 style: ElevatedButton.styleFrom(
@@ -215,7 +222,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(28),
                   ),
-                  padding: const EdgeInsets.symmetric(vertical: 18),
+                  padding: EdgeInsets.zero,
+                  minimumSize: Size(124, 56),
                 ),
                 child: const Text(
                   'PRÓXIMO',
@@ -223,6 +231,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     fontWeight: FontWeight.bold,
                     fontFamily: 'Poppins',
                     fontSize: 16,
+                    height: 1.2,
                   ),
                 ),
               ),

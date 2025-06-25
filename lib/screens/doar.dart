@@ -191,12 +191,12 @@ class _CriarDoacaoPageState extends State<Doar> {
 
                       const SizedBox(height: 16),
 
-                      // Categoria(s) do brinquedo
+                      // Categoria do brinquedo
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
-                            'Categoria(s) do brinquedo',
+                            'Categoria do brinquedo',
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w600,
@@ -283,24 +283,17 @@ class _CriarDoacaoPageState extends State<Doar> {
                                         context: context,
                                         builder: (context) {
                                           return Dialog(
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius: BorderRadius.circular(20),
-                                            ),
-                                            child: Container(
+                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                                            child: Padding(
                                               padding: const EdgeInsets.all(20),
-                                              decoration: BoxDecoration(
-                                                color: Colors.white,
-                                                borderRadius: BorderRadius.circular(20),
-                                              ),
                                               child: Column(
                                                 mainAxisSize: MainAxisSize.min,
-                                                crossAxisAlignment: CrossAxisAlignment.center,
                                                 children: [
                                                   const Text(
                                                     'Atenção!',
                                                     style: TextStyle(
                                                       fontFamily: 'Poppins',
-                                                      fontSize: 20,
+                                                      fontSize: 22,
                                                       fontWeight: FontWeight.bold,
                                                       color: AppColors.vermelhoClaro,
                                                     ),
@@ -311,7 +304,7 @@ class _CriarDoacaoPageState extends State<Doar> {
                                                     textAlign: TextAlign.center,
                                                     style: TextStyle(
                                                       fontFamily: 'Poppins',
-                                                      fontSize: 18,
+                                                      fontSize: 16,
                                                       color: AppColors.cinzaEscuro,
                                                     ),
                                                   ),
@@ -319,16 +312,15 @@ class _CriarDoacaoPageState extends State<Doar> {
                                                   SizedBox(
                                                     width: double.infinity,
                                                     child: ElevatedButton(
+                                                      onPressed: () => Navigator.of(context).pop(),
                                                       style: ElevatedButton.styleFrom(
                                                         backgroundColor: AppColors.verdeClaro,
                                                         shape: RoundedRectangleBorder(
                                                           borderRadius: BorderRadius.circular(12),
                                                         ),
                                                         padding: const EdgeInsets.symmetric(vertical: 14),
+                                                        elevation: 0,
                                                       ),
-                                                      onPressed: () {
-                                                        Navigator.of(context).pop();
-                                                      },
                                                       child: const Text(
                                                         'OK',
                                                         style: TextStyle(
@@ -452,30 +444,92 @@ class _CriarDoacaoPageState extends State<Doar> {
                   ),
                   const SizedBox(height: 36),
                   SizedBox(
-                    width: 180,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        // ação ao clicar em DOAR
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.vermelhoEscuro1,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(38),
+                  width: 180,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      // Aqui você pode colocar o showDialog
+                      showDialog(
+                  context: context,
+                  barrierDismissible: false, // para não fechar clicando fora
+                  builder: (context) {
+                    return Dialog(
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                      backgroundColor: Colors.white,
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'Doação realizada!',
+                              style: TextStyle(
+                                fontFamily: 'Poppins',
+                                fontSize: 22,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.vermelhoClaro,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              'Sua doação foi registrada com sucesso.\nAguarde a aprovação.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontFamily: 'Poppins',
+                                fontSize: 16,
+                                color: AppColors.cinzaEscuro,
+                              ),
+                            ),
+                            const SizedBox(height: 24),
+                            SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColors.verdeClaro,
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                  padding: const EdgeInsets.symmetric(vertical: 16),
+                                  elevation: 2,
+                                ),
+                                onPressed: () {
+                                  Navigator.of(context).pop(); // fecha o pop-up
+                                  Navigator.of(context).pop(); // opcional: volta para a tela anterior
+                                },
+                                child: const Text(
+                                  'OK',
+                                  style: TextStyle(
+                                    fontFamily: 'Poppins',
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                        padding: const EdgeInsets.symmetric(vertical: 18),
-                        elevation: 2,
                       ),
-                      child: const Text(
-                        'DOAR',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontFamily: 'Poppins',
-                          fontSize: 20,
-                          color: Colors.white,
-                        ),
+                    );
+                  },
+                );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.vermelhoEscuro1,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(38),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 18),
+                      elevation: 2,
+                    ),
+                    child: const Text(
+                      'DOAR',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontFamily: 'Poppins',
+                        fontSize: 20,
+                        color: Colors.white,
                       ),
                     ),
                   ),
+                ),
                 ],
               ),
 
