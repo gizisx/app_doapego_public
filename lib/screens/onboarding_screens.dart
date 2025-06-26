@@ -30,8 +30,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     },
     {
       'icon': Icons.diversity_1,
-      'title': 'ENTREGA COMBINADA',
-      'text': 'A ONG e você podem combinar como será a entrega. O Doapego só conecta vocês!',
+      'title': 'FAÇA A DIFERENÇA!',
+      'text': 'Cadastre-se e dê um novo destino\npara seus brinquedos.',
     },
   ];
 
