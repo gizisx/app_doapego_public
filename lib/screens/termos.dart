@@ -25,7 +25,7 @@ class termos extends StatelessWidget {
               style: TextStyle(
                 fontFamily: 'Nunito',
                 fontSize: 24,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.bold,
                 color: AppColors.amareloClaro,
               ),
             ),
@@ -61,11 +61,11 @@ class termos extends StatelessWidget {
               child: const Text(
                 'Doapego tem o compromisso de proteger a privacidade dos dados pessoais de todos os usuários do nosso aplicativo.\n\n'
                 'Esta Política de Privacidade descreve como coletamos, usamos, protegemos e compartilhamos informações pessoais.',
-                style: TextStyle(
-                  fontSize: 20,
-                  height: 1.5,
-                  color: AppColors.cinzaEscuro,
-                  fontWeight: FontWeight.w500,
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w600,
+                              fontFamily: 'Poppins',
+                              color: AppColors.cinzaEscuro,
                 ),
               ),
             ),
@@ -93,9 +93,10 @@ class termos extends StatelessWidget {
                 children: [
                   Text(
                     'Coleta e Uso de Dados:',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
+             style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w700,
+                              fontFamily: 'Poppins',
                       color: AppColors.vermelhoEscuro1,
                     ),
                   ),
@@ -103,38 +104,40 @@ class termos extends StatelessWidget {
                   Text(
                     'Coletamos informações básicas (como nome, e-mail e localização) apenas para facilitar as doações. '
                     'Seus dados são protegidos e não serão compartilhados com terceiros sem necessidade legal ou operacional.',
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.cinzaClaro,
+                              style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w600,
+                              fontFamily: 'Poppins',
+                              color: AppColors.cinzaEscuro,
                     ),
                   ),
                   SizedBox(height: 16),
                   Text(
                     'Direitos do Usuário:',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
+                     style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w700,
+                              fontFamily: 'Poppins',
                       color: AppColors.vermelhoEscuro1,
                     ),
                   ),
                   SizedBox(height: 8),
                   Text(
                     'Você pode acessar, corrigir ou excluir seus dados a qualquer momento.',
-                    style: TextStyle(
-                      fontSize: 20,
-                      height: 1.5,
-                      color: AppColors.cinzaEscuro,
-                      fontWeight: FontWeight.w500,
+                       style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w600,
+                              fontFamily: 'Poppins',
+                              color: AppColors.cinzaEscuro,
                     ),
                   ),
                   SizedBox(height: 16),
                   Text(
                     'Uso do App:',
-                    style: TextStyle(
+                      style: TextStyle(
                       fontSize: 20,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w700,
+                      fontFamily: 'Poppins',
                       color: AppColors.vermelhoEscuro1,
                     ),
                   ),
@@ -142,19 +145,20 @@ class termos extends StatelessWidget {
                   Text(
                     'O aplicativo é exclusivo para doações de brinquedos. '
                     'É proibido usá-lo para fins comerciais, divulgar informações falsas ou agir de má-fé.',
-                    style: TextStyle(
-                      fontSize: 20,
-                      height: 1.5,
-                      color: AppColors.cinzaEscuro,
-                      fontWeight: FontWeight.w500,
+                          style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w600,
+                              fontFamily: 'Poppins',
+                              color: AppColors.cinzaEscuro,
                     ),
                   ),
                   SizedBox(height: 16),
                   Text(
                     'Responsabilidade:',
                     style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                      fontFamily: 'Poppins',
                       color: AppColors.vermelhoEscuro1,
                     ),
                   ),
@@ -162,19 +166,20 @@ class termos extends StatelessWidget {
                   Text(
                     'O app apenas conecta doadores e recebedores. '
                     'Não nos responsabilizamos pela qualidade dos brinquedos nem pelas interações entre os usuários.',
-                    style: TextStyle(
-                      fontSize: 20,
-                      height: 1.5,
-                      color: AppColors.cinzaEscuro,
-                      fontWeight: FontWeight.w500,
+                          style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w600,
+                              fontFamily: 'Poppins',
+                              color: AppColors.cinzaEscuro,
                     ),
                   ),
                   SizedBox(height: 16),
                   Text(
                     'Atualizações:',
                     style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w700,
+                              fontFamily: 'Poppins',
                       color: AppColors.vermelhoEscuro1,
                     ),
                   ),
@@ -182,11 +187,11 @@ class termos extends StatelessWidget {
                   Text(
                     'Podemos modificar esta política a qualquer momento. '
                     'O uso contínuo do app significa que você concorda com os termos atualizados.',
-                    style: TextStyle(
-                      fontSize: 20,
-                      height: 1.5,
-                      color: AppColors.cinzaEscuro,
-                      fontWeight: FontWeight.w500,
+                         style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w600,
+                              fontFamily: 'Poppins',
+                              color: AppColors.cinzaEscuro,
                     ),
                   ),
                 ],
