@@ -63,18 +63,31 @@ class Cadastro extends StatelessWidget {
                   color: AppColors.cinzaEscuro,
                 ),
               ),
-              TextField(
-                decoration: InputDecoration(
-                  border: OutlineInputBorder(
+              const SizedBox(height: 8),
+                  TextField(
+                    decoration: InputDecoration(
+                      hintText: 'Digite seu nome',
+                      hintStyle: const TextStyle(
+                        color: AppColors.cinzaClaro,
+                        fontFamily: 'Poppins',
+                      ),
+                      border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                         borderSide: const BorderSide(color: AppColors.cinzaClaro),
                       ),
-                  hintText: 'Digite seu nome',
-                   hintStyle: const TextStyle(
-                        color: AppColors.cinzaClaro,
-                        fontFamily: 'Poppins',
-                   ),
-                ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                      ),
+                      filled: true,
+                      fillColor: Colors.white,
+                    ),
+                    keyboardType: TextInputType.emailAddress,
+                    cursorColor: AppColors.cinzaEscuro,
               ),
 
 
@@ -112,7 +125,6 @@ class Cadastro extends StatelessWidget {
                       filled: true,
                       fillColor: Colors.white,
                     ),
-                    keyboardType: TextInputType.emailAddress,
                     cursorColor: AppColors.cinzaEscuro,
                   ),
 
@@ -127,20 +139,32 @@ class Cadastro extends StatelessWidget {
                   color: AppColors.cinzaEscuro,
               ),
               ),
-              TextField(
-                decoration: InputDecoration(
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                        borderSide: const BorderSide(color: AppColors.cinzaClaro),
-                  ),
-                  hintText: 'Digite seu e-mail',
-                  hintStyle: const TextStyle(
+              const SizedBox(height: 8),
+                  TextField(
+                    decoration: InputDecoration(
+                      hintText: 'Digite seu e-mail',
+                      hintStyle: const TextStyle(
                         color: AppColors.cinzaClaro,
                         fontFamily: 'Poppins',
-                   ),
-                ),
-                keyboardType: TextInputType.emailAddress,
-              ),
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                      ),
+                      filled: true,
+                      fillColor: Colors.white,
+                    ),
+                    keyboardType: TextInputType.emailAddress,
+                    cursorColor: AppColors.cinzaEscuro,
+                  ),
 
 
               // 4 CAIXINHA
@@ -153,21 +177,33 @@ class Cadastro extends StatelessWidget {
                   color: AppColors.cinzaEscuro,
                   ),
               ),
-              TextField(
-                decoration: InputDecoration(
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                        borderSide: const BorderSide(color: AppColors.cinzaClaro),
-                  ),
-                  hintText: 'Digite sua senha',
-                  hintStyle: const TextStyle(
+              const SizedBox(height: 8),
+                  TextField(
+                    decoration: InputDecoration(
+                      hintText: 'Digite sua senha',
+                      hintStyle: const TextStyle(
                         color: AppColors.cinzaClaro,
                         fontFamily: 'Poppins',
-                   ),
-                ),
-                obscureText: true,
-              ),
-
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                      ),
+                      filled: true,
+                      fillColor: Colors.white,
+                    ),
+                    keyboardType: TextInputType.emailAddress,
+                    cursorColor: AppColors.cinzaEscuro,
+                    obscureText: true,
+                  ),
               
                Padding(
           padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 100), // margem maior
@@ -220,10 +256,15 @@ class Cadastro extends StatelessWidget {
                   ),
                 ),
               ),
+
+              
             ],
+
+            
           ),
         ),
       ),
     );
   }
 }
+
