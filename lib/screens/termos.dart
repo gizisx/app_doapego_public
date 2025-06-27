@@ -2,30 +2,36 @@ import 'package:app_doapego/utils/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
-class termos extends StatelessWidget {
-  const termos({super.key});
+class Termos extends StatelessWidget {
+  const Termos({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text(""),
+        backgroundColor: Colors.white,
+        elevation: 0,
+        toolbarHeight: 100,        // maior altura do AppBar para mais espaço vertical
+        leadingWidth: 70,           // seta bem próxima do título
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.black),
+          icon: const Icon(
+            Icons.arrow_back_ios_new,
+            color: AppColors.cinzaEscuro3,
+            size: 24,
+          ),
           onPressed: () {
             Navigator.pop(context);
           },
         ),
-        backgroundColor: Colors.white,
-        elevation: 0,
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 24.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            const Text(
+        titleSpacing: 0,            // título grudado na seta
+        title: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+         mainAxisAlignment: MainAxisAlignment.start,
+          children: const [
+            SizedBox(height: 0),   // espaço extra acima do título
+            Text(
               'DOAPEGO',
               style: TextStyle(
                 fontFamily: 'Nunito',
@@ -34,6 +40,15 @@ class termos extends StatelessWidget {
                 color: AppColors.amareloClaro,
               ),
             ),
+          ],
+        ),
+        centerTitle: true,
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 24.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
             const SizedBox(height: 12),
             const Text(
               'Termos e condições\nde uso',
