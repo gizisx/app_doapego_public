@@ -98,3 +98,6 @@ flutter:
     - family: Poppins
       fonts:
         - asset: assets/fonts/Poppins-Bold.ttf
+        
+  assets:
+    - assets/fotos/

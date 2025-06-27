@@ -12,6 +12,8 @@ import 'package:app_doapego/screens/verificar.dart';
 import 'package:app_doapego/screens/recuperarsenha.dart';
 import 'package:app_doapego/screens/novasenha.dart';
 import 'package:app_doapego/screens/ajuda.dart';
+import 'package:app_doapego/screens/home.dart';
+
 import 'package:app_doapego/screens/minhasdoacoes.dart';
 
 void main() {
@@ -75,6 +77,7 @@ class DoapegoApp extends StatelessWidget {
         '/recuperarsenha': (context) => RecuperacaoSenhaPage(),
         '/novasenha': (context) => NovaSenhaPage(),
         '/ajuda': (context) => AjudaPage(),
+        '/home': (context) => Home(),
         '/minhasdoacoes': (context) => MinhasDoacoesPage(),
       },
     );

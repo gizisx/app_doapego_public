@@ -38,7 +38,7 @@ class _CriarDoacaoPageState extends State<Doar> {
       _selectedIndex = index;
     });
     if (index == 0) {
-      Navigator.pushNamed(context, '/inicio');
+      Navigator.pushNamed(context, '/home');
     } else if (index == 2) {
       Navigator.pushNamed(context, '/configuracoes');
     }

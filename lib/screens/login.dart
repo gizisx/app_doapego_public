@@ -210,7 +210,7 @@ class LoginPage extends StatelessWidget {
                           }
 
                           // Aqui navega para a página de configurações
-                          Navigator.pushNamed(context, '/configuracoes');
+                          Navigator.pushNamed(context, '/Home');
                         },
 
                         style: ElevatedButton.styleFrom(
