@@ -61,10 +61,10 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
                   ),
                 ),
               ),
-              SizedBox(height: 20),  // Espaço abaixo do "DOAPEGO" para o próximo conteúdo
+              SizedBox(height: 5),  // Espaço abaixo do "DOAPEGO" para o próximo conteúdo
 
               // TEXTO VERIFICAR
-              const SizedBox(height: 50),
+              const SizedBox(height: 10),
               const Center(
                 child: Text(
                   'VERIFICAR E-MAIL',
@@ -88,7 +88,7 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
                   color: AppColors.cinzaEscuro2,
                 ),
               ),
-              SizedBox(height: 30),
+              SizedBox(height: 10),
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
@@ -103,7 +103,7 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
               ),
               SizedBox(height: 8),
 
-              // Caixa de entrada do código - Atualizada conforme seu pedido
+              // Caixa de entrada do código
               TextField(
                 controller: _codigoController,
                 decoration: InputDecoration(
@@ -130,17 +130,19 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
                 keyboardType: TextInputType.text,
                 cursorColor: AppColors.cinzaEscuro,
               ),
-              SizedBox(height: 30),
+              SizedBox(height: 100),  // Espaçamento aumentado entre o campo de código e o botão
+
+              // Botão com largura reduzida e estilo ajustado
               SizedBox(
-                width: double.infinity,
+                width: 200,  // Largura do botão reduzida
                 child: ElevatedButton(
                   onPressed: _continuar,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.vermelhoEscuro1, // Cor do botão
-                    padding: const EdgeInsets.symmetric(vertical: 18),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(38), // Borda arredondada maior
                     ),
+                    padding: const EdgeInsets.symmetric(vertical: 18),
                     elevation: 0, // Sem elevação no botão
                   ),
                   child: const Text(
@@ -154,22 +156,29 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
                   ),
                 ),
               ),
-              // Adicionando o Spacer para empurrar os próximos widgets para o fundo
-              const Spacer(),
+
+              // Em vez de usar Spacer(), usamos SizedBox para controlar a distância
+              SizedBox(height: 250),  // Ajuste o tamanho para o espaço acima dos textos
 
               // Texto de "O código não chegou?" e o botão "Reenviar código" na parte inferior
               Text(
                 'O código não chegou?',
-                style: TextStyle(fontSize: 14, color: Colors.black54),
+                style: TextStyle(
+                  color: AppColors.cinzaClaro,
+                  fontFamily: 'Poppins',
+                  fontSize: 14,
+                ),
               ),
               TextButton(
                 onPressed: _reenviarCodigo,
                 child: Text(
                   'Reenviar código',
                   style: TextStyle(
+                    color: AppColors.cinzaEscuro2,
+                    fontWeight: FontWeight.w600,
                     fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF007BFF),
+                    decoration: TextDecoration.underline,
+                    fontFamily: 'Poppins',
                   ),
                 ),
               ),
