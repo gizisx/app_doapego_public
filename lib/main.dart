@@ -8,6 +8,7 @@ import 'package:app_doapego/screens/cadastro.dart';
 import 'package:app_doapego/screens/onboarding_screens.dart';
 import 'package:app_doapego/screens/login.dart';
 import 'package:app_doapego/screens/termos.dart';
+import 'package:app_doapego/screens/verificar.dart';
 
 void main() {
   runApp(const DoapegoApp());
@@ -62,10 +63,11 @@ class DoapegoApp extends StatelessWidget {
         // você pode adicionar /home, /final, etc, conforme precisar
         '/cadastro': (context) => Cadastro(),
         '/configuracoes': (context) => const ConfiguracoesPage(),
-        '/termos': (context) => const termos(),
+        '/termos': (context) => const Termos(),
         '/doar': (context) => const Doar(),
         '/verdoacao': (context) => const VerDoacao(),
         '/editardoacao': (context) => const EditarDoacao(),
+        '/verificar': (context) => VerificacaoEmailPage(),
       },
     );
   }

@@ -136,7 +136,9 @@ class LoginPage extends StatelessWidget {
                   Align(
                     alignment: Alignment.center,
                     child: TextButton(
-                      onPressed: () {},
+                      onPressed: () {
+                        Navigator.pushNamed(context, '/verificar');
+                      },
                       child: const Text(
                         'Esqueceu sua senha?',
                         style: TextStyle(
