@@ -9,6 +9,8 @@ import 'package:app_doapego/screens/onboarding_screens.dart';
 import 'package:app_doapego/screens/login.dart';
 import 'package:app_doapego/screens/termos.dart';
 import 'package:app_doapego/screens/verificar.dart';
+import 'package:app_doapego/screens/home.dart';
+
 
 void main() {
   runApp(const DoapegoApp());
@@ -68,6 +70,7 @@ class DoapegoApp extends StatelessWidget {
         '/verdoacao': (context) => const VerDoacao(),
         '/editardoacao': (context) => const EditarDoacao(),
         '/verificar': (context) => VerificacaoEmailPage(),
+        '/home': (context) => Home(),
       },
     );
   }

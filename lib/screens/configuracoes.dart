@@ -19,7 +19,7 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
     });
 
     if (index == 0) {
-      Navigator.pushNamed(context, '/inicio');
+      Navigator.pushNamed(context, '/home');
     } else if (index == 1) {
       Navigator.pushNamed(context, '/doar');
     } else if (index == 2) {
