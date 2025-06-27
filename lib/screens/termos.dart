@@ -21,7 +21,7 @@ class _TermosState extends State<Termos> {
         Navigator.pushReplacementNamed(context, '/home');
         break;
       case 1:
-        Navigator.pushReplacementNamed(context, '/doacoes');
+        Navigator.pushReplacementNamed(context, '/minhasdoacoes'); // Atualizado aqui
         break;
       case 2:
         Navigator.pushReplacementNamed(context, '/perfil');
@@ -83,8 +83,6 @@ class _TermosState extends State<Termos> {
               ),
             ),
             const SizedBox(height: 24),
-
-            // Primeiro box
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(16),
@@ -111,10 +109,7 @@ class _TermosState extends State<Termos> {
                 ),
               ),
             ),
-
             const SizedBox(height: 16),
-
-            // Segundo box
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(16),
