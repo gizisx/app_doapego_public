@@ -256,6 +256,30 @@ class Cadastro extends StatelessWidget {
                           );
                           return;
                         }
+
+                          if (senha.length < 8) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: const Text(
+                                  'A senha deve ter pelo menos 8 caracteres',
+                                  style: TextStyle(
+                                    fontFamily: 'Poppins',
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                backgroundColor: AppColors.cinzaEscuro,
+                                behavior: SnackBarBehavior.floating,
+                                margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                duration: const Duration(seconds: 3),
+                                elevation: 10,
+                              ),
+                            );
+                            return;
+                          }
                         // ação de cadastro
                         print('Usuário tentou se cadastrar');
                       },
