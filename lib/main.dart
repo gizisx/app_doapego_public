@@ -9,6 +9,9 @@ import 'package:app_doapego/screens/onboarding_screens.dart';
 import 'package:app_doapego/screens/login.dart';
 import 'package:app_doapego/screens/termos.dart';
 import 'package:app_doapego/screens/verificar.dart';
+import 'package:app_doapego/screens/recuperarsenha.dart';
+import 'package:app_doapego/screens/novasenha.dart';
+import 'package:app_doapego/screens/ajuda.dart';
 import 'package:app_doapego/screens/home.dart';
 
 
@@ -70,6 +73,9 @@ class DoapegoApp extends StatelessWidget {
         '/verdoacao': (context) => const VerDoacao(),
         '/editardoacao': (context) => const EditarDoacao(),
         '/verificar': (context) => VerificacaoEmailPage(),
+        '/recuperarsenha': (context) => RecuperacaoSenhaPage(),
+        '/novasenha': (context) => NovaSenhaPage(),
+        '/ajuda': (context) => AjudaPage(),
         '/home': (context) => Home(),
       },
     );

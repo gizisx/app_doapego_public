@@ -65,7 +65,7 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
               icone: Icons.support_agent_outlined,
               texto: 'FAQ & Ajuda',
               onPressed: () {
-                Navigator.pushNamed(context, '/verdoacao');
+                Navigator.pushNamed(context, '/ajuda');
               },
             ),
             ConfiguracaoBotao(
