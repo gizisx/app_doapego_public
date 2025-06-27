@@ -3,7 +3,15 @@ import 'package:app_doapego/utils/colors.dart';
 import 'package:flutter/material.dart';
 
 class Cadastro extends StatelessWidget {
-  const Cadastro({super.key});
+   Cadastro({super.key});
+
+   final emailController = TextEditingController();
+
+      bool isEmailValid(String email) {
+        return RegExp(r"^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$").hasMatch(email);
+      }
+
+      final senhaController = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
@@ -50,15 +58,22 @@ class Cadastro extends StatelessWidget {
               const Text('Nome completo', 
               style: TextStyle(
                   fontFamily: 'Poppins',
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.cinzaClaro,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.cinzaEscuro,
                 ),
               ),
-              const TextField(
+              TextField(
                 decoration: InputDecoration(
-                  border: OutlineInputBorder(),
+                  border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                      ),
                   hintText: 'Digite seu nome',
+                   hintStyle: const TextStyle(
+                        color: AppColors.cinzaClaro,
+                        fontFamily: 'Poppins',
+                   ),
                 ),
               ),
 
@@ -68,18 +83,38 @@ class Cadastro extends StatelessWidget {
               const Text('CPF',
               style: TextStyle(
                   fontFamily: 'Poppins',
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.cinzaClaro,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.cinzaEscuro,
               ),
               ),
-              const TextField(
-                decoration: InputDecoration(
-                  border: OutlineInputBorder(),
-                  hintText: '___.___.___-__',
-                ),
-                keyboardType: TextInputType.emailAddress,
-              ),
+  
+              const SizedBox(height: 8),
+                  TextField(
+                    decoration: InputDecoration(
+                      hintText: '___.___.___-__',
+                      hintStyle: const TextStyle(
+                        color: AppColors.cinzaClaro,
+                        fontFamily: 'Poppins',
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                      ),
+                      filled: true,
+                      fillColor: Colors.white,
+                    ),
+                    keyboardType: TextInputType.emailAddress,
+                    cursorColor: AppColors.cinzaEscuro,
+                  ),
 
 
               // 3 CAIXINHA
@@ -87,15 +122,22 @@ class Cadastro extends StatelessWidget {
               const Text('E-mail',
               style: TextStyle(
                   fontFamily: 'Poppins',
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.cinzaClaro,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.cinzaEscuro,
               ),
               ),
-              const TextField(
+              TextField(
                 decoration: InputDecoration(
-                  border: OutlineInputBorder(),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                        borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                  ),
                   hintText: 'Digite seu e-mail',
+                  hintStyle: const TextStyle(
+                        color: AppColors.cinzaClaro,
+                        fontFamily: 'Poppins',
+                   ),
                 ),
                 keyboardType: TextInputType.emailAddress,
               ),
@@ -106,15 +148,22 @@ class Cadastro extends StatelessWidget {
               const Text('Senha',
               style: TextStyle(
                   fontFamily: 'Poppins',
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.cinzaClaro,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.cinzaEscuro,
                   ),
               ),
-              const TextField(
+              TextField(
                 decoration: InputDecoration(
-                  border: OutlineInputBorder(),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                        borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                  ),
                   hintText: 'Digite sua senha',
+                  hintStyle: const TextStyle(
+                        color: AppColors.cinzaClaro,
+                        fontFamily: 'Poppins',
+                   ),
                 ),
                 obscureText: true,
               ),
@@ -153,21 +202,14 @@ class Cadastro extends StatelessWidget {
                ),
              
 
-
-
-
-
-
-
-
-              const SizedBox(height: 24),
+              const SizedBox(height: 5),
               const Center(
                 child: Text('Já possui uma conta?'),
               ),
               Center(
                 child: GestureDetector(
                   onTap: () {
-                    Navigator.pushNamed(context, '/login'); // ajuste se necessário
+                    Navigator.pushNamed(context, '/login');
                   },
                   child: const Text(
                     'Entrar',

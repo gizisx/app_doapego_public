@@ -60,7 +60,7 @@ class DoapegoApp extends StatelessWidget {
         '/onboarding': (context) => const OnboardingScreen(),
         '/login': (context) => LoginPage(), // <- Isso aqui é essencial
         // você pode adicionar /home, /final, etc, conforme precisar
-        '/cadastro': (context) => const Cadastro(),
+        '/cadastro': (context) => Cadastro(),
         '/configuracoes': (context) => const ConfiguracoesPage(),
         '/termos': (context) => const termos(),
         '/doar': (context) => const Doar(),
