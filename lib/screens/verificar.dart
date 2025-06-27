@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:app_doapego/utils/colors.dart';
 
 void main() {
   runApp(VerificacaoEmailApp());
@@ -10,7 +11,7 @@ class VerificacaoEmailApp extends StatelessWidget {
     return MaterialApp(
       title: 'DOAPEGO',
       debugShowCheckedModeBanner: false,
-      home: VerificacaoEmailPage(),
+      home: VerificacaoEmailPage(), // Aqui a tela de verificação de e-mail
     );
   }
 }
@@ -44,47 +45,90 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              SizedBox(height: 40),
-              Text(
-                'DOAPEGO',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFFD5A100),
+              // TEXTO DOAPEGO
+              const Align(
+                alignment: Alignment.topCenter,  // Alinha o texto ao centro
+                child: Padding(
+                  padding: EdgeInsets.only(top: 40.0),  // Espaçamento acima para centralizar
+                  child: Text(
+                    'DOAPEGO',
+                    style: TextStyle(
+                      fontFamily: 'Nunito',
+                      fontSize: 24,
+                      fontWeight: FontWeight.w900,
+                      color: AppColors.amareloClaro,  // Cor do "DOAPEGO"
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(height: 20),  // Espaço abaixo do "DOAPEGO" para o próximo conteúdo
+
+              // TEXTO VERIFICAR
+              const SizedBox(height: 50),
+              const Center(
+                child: Text(
+                  'VERIFICAR E-MAIL',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 40,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.verdeEscuro1,
+                  ),
                 ),
               ),
               SizedBox(height: 20),
-              Text(
-                'VERIFICAR E-MAIL',
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF004B3F),
-                ),
-              ),
-              SizedBox(height: 20),
+
               Text(
                 'Informe o código de verificação\nque enviamos para o e-mail\nexemplo@email.com',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 15, color: Colors.black87),
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                  fontFamily: 'Poppins',
+                  color: AppColors.cinzaEscuro2,
+                ),
               ),
               SizedBox(height: 30),
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
                   'Código',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.cinzaEscuro,
+                  ),
                 ),
               ),
               SizedBox(height: 8),
+
+              // Caixa de entrada do código - Atualizada conforme seu pedido
               TextField(
                 controller: _codigoController,
                 decoration: InputDecoration(
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
+                  hintText: 'AB93CS',  // Texto de dica para o código
+                  hintStyle: const TextStyle(
+                    color: AppColors.cinzaClaro,
+                    fontFamily: 'Poppins',
                   ),
-                  hintText: 'AB93CS',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                  ),
+                  filled: true,
+                  fillColor: Colors.white,
                 ),
+                keyboardType: TextInputType.text,
+                cursorColor: AppColors.cinzaEscuro,
               ),
               SizedBox(height: 30),
               SizedBox(
@@ -92,19 +136,28 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
                 child: ElevatedButton(
                   onPressed: _continuar,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Color(0xFFB80000),
-                    padding: EdgeInsets.symmetric(vertical: 15),
+                    backgroundColor: AppColors.vermelhoEscuro1, // Cor do botão
+                    padding: const EdgeInsets.symmetric(vertical: 18),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30),
+                      borderRadius: BorderRadius.circular(38), // Borda arredondada maior
                     ),
+                    elevation: 0, // Sem elevação no botão
                   ),
-                  child: Text(
-                    'CONTINUAR',
-                    style: TextStyle(fontSize: 18),
+                  child: const Text(
+                    'CONTINUAR',  // Texto do botão
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontFamily: 'Poppins',
+                      fontSize: 20,
+                      color: Colors.white,  // Cor do texto no botão
+                    ),
                   ),
                 ),
               ),
-              SizedBox(height: 20),
+              // Adicionando o Spacer para empurrar os próximos widgets para o fundo
+              const Spacer(),
+
+              // Texto de "O código não chegou?" e o botão "Reenviar código" na parte inferior
               Text(
                 'O código não chegou?',
                 style: TextStyle(fontSize: 14, color: Colors.black54),
