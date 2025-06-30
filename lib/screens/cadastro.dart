@@ -280,6 +280,8 @@ class Cadastro extends StatelessWidget {
                             );
                             return;
                           }
+                          Navigator.pushNamed(context, '/home');
+                          
                         // ação de cadastro
                         print('Usuário tentou se cadastrar');
                       },
