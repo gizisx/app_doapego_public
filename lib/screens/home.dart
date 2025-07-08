@@ -31,7 +31,11 @@ class _HomeState extends State<Home> {
   void _onItemTapped(int index) {
     setState(() {
       _selectedIndex = index;
-      // Aqui você pode adicionar navegação condicional
+      if (index == 2) {
+        Navigator.pushNamed(context, '/');
+      } else if (index == 1) {
+        Navigator.pushNamed(context, '/doar');
+      }
     });
   }
 
@@ -44,12 +48,47 @@ class _HomeState extends State<Home> {
         imagem: 'assets/fotos/brinquedo.jpg',
       ),
       Ong(
-        nome: 'Criança Esperança e Pros...',
+        nome: 'Criança Esperança e Prosperidade',
         local: 'Balneário Camboriú, SC',
         imagem: 'assets/fotos/brinquedo.jpg',
       ),
       Ong(
-        nome: 'Pequenos Sonhos',
+        nome: 'Ong 4',
+        local: 'Recife, PE',
+        imagem: 'assets/fotos/brinquedo.jpg',
+      ),
+      Ong(
+        nome: 'Ong 5',
+        local: 'Recife, PE',
+        imagem: 'assets/fotos/brinquedo.jpg',
+      ),
+      Ong(
+        nome: 'Ong 6',
+        local: 'Recife, PE',
+        imagem: 'assets/fotos/brinquedo.jpg',
+      ),
+      Ong(
+        nome: 'Ong 7',
+        local: 'Recife, PE',
+        imagem: 'assets/fotos/brinquedo.jpg',
+      ),
+      Ong(
+        nome: 'Ong 8',
+        local: 'Recife, PE',
+        imagem: 'assets/fotos/brinquedo.jpg',
+      ),
+      Ong(
+        nome: 'Ong 9',
+        local: 'Recife, PE',
+        imagem: 'assets/fotos/brinquedo.jpg',
+      ),
+      Ong(
+        nome: 'Ong 10',
+        local: 'Recife, PE',
+        imagem: 'assets/fotos/brinquedo.jpg',
+      ),
+      Ong(
+        nome: 'Ong 11',
         local: 'Recife, PE',
         imagem: 'assets/fotos/brinquedo.jpg',
       ),
@@ -61,85 +100,122 @@ class _HomeState extends State<Home> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Center(
-                child: Text(
-                  'DOAPEGO',
-                  style: TextStyle(
-                    fontFamily: 'Nunito',
-                    fontSize: 24,
-                    fontWeight: FontWeight.w900,
-                    color: AppColors.amareloClaro,
+        child: CustomScrollView(
+          slivers: [
+            // some qnd rola
+            SliverAppBar(
+              automaticallyImplyLeading: false,
+              backgroundColor: Colors.white,
+              elevation: 0,
+              pinned: false,
+              floating: false,
+              expandedHeight: 170,
+              flexibleSpace: FlexibleSpaceBar(
+                background: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: const [
+                      Center(
+                        child: Text(
+                          'DOAPEGO',
+                          style: TextStyle(
+                            fontFamily: 'Nunito',
+                            fontSize: 24,
+                            fontWeight: FontWeight.w900,
+                            color: AppColors.amareloClaro,
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: 30),
+                      Center(
+                        child: Text(
+                          'Boas-vindas!',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 32,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.verdeEscuro1,
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: 10),
+                      Center(
+                        child: Text(
+                          'Doe brinquedos e transforme infâncias!',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 16,
+                            color: AppColors.cinzaClaro,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-              const SizedBox(height: 30),
-              const Center(
-                child: Text(
-                  'Boas-vindas!',
-                  style: TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 32,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.verdeEscuro1,
+            ),
+            // barra de pesquisa fixa
+            SliverAppBar(
+              automaticallyImplyLeading: false,
+              backgroundColor: Colors.white,
+              elevation: 0,
+              pinned: true,
+              toolbarHeight: 70,
+              flexibleSpace: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: TextField(
+                    decoration: InputDecoration(
+                      hintText: 'Pesquisar ONGs...',
+                      hintStyle: const TextStyle(
+                        color: AppColors.cinzaClaro,
+                        fontFamily: 'Poppins',
+                      ),
+                      prefixIcon: const Icon(Icons.search, color: AppColors.cinzaClaro),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: const BorderSide(color: AppColors.cinzaClaro, width: 2),
+                      ),
+                      filled: true,
+                      fillColor: Colors.white,
+                    ),
+                    cursorColor: AppColors.cinzaEscuro,
                   ),
                 ),
               ),
-              const SizedBox(height: 10),
-              const Center(
-                child: Text(
-                  'Doe brinquedos e transforme infâncias!',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 16,
-                    color: AppColors.cinzaEscuro,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              TextField(
-                decoration: InputDecoration(
-                  hintText: 'Pesquisar ONGs...',
-                  hintStyle: const TextStyle(
-                    color: AppColors.cinzaClaro,
-                    fontFamily: 'Poppins',
-                  ),
-                  prefixIcon: const Icon(Icons.search, color: AppColors.cinzaClaro),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: const BorderSide(color: AppColors.cinzaClaro),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: const BorderSide(color: AppColors.cinzaClaro),
-                  ),
-                  filled: true,
-                  fillColor: Colors.white,
-                ),
-                cursorColor: AppColors.cinzaEscuro,
-              ),
-              const SizedBox(height: 20),
-              Expanded(
+            ),
+            // lista de ONGs
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+              sliver: SliverToBoxAdapter(
                 child: FutureBuilder<List<Ong>>(
                   future: _ongsFuture,
                   builder: (context, snapshot) {
                     if (snapshot.connectionState == ConnectionState.waiting) {
-                      return const Center(child: CircularProgressIndicator());
+                      return const Center(
+                        child: CircularProgressIndicator(
+                          color: AppColors.cinzaClaro,
+                        ),
+                      );
                     } else if (snapshot.hasError) {
                       return const Center(child: Text('Erro ao carregar ONGs'));
                     } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
                       return const Center(child: Text('Nenhuma ONG encontrada'));
                     } else {
                       final ongs = snapshot.data!;
-                      return ListView.builder(
-                        itemCount: ongs.length,
-                        itemBuilder: (context, index) {
-                          final ong = ongs[index];
+                      return Column(
+                        children: ongs.map((ong) {
                           return Container(
                             margin: const EdgeInsets.only(bottom: 16),
                             padding: const EdgeInsets.all(12),
@@ -164,15 +240,18 @@ class _HomeState extends State<Home> {
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text(
-                                        ong.nome,
-                                        style: const TextStyle(
-                                          fontFamily: 'Poppins',
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 16,
-                                          color: AppColors.cinzaEscuro,
+                                      Padding(
+                                        padding: const EdgeInsets.only(top: 4, bottom: 4),
+                                        child: Text(
+                                          ong.nome,
+                                          style: const TextStyle(
+                                            fontFamily: 'Poppins',
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 16,
+                                            color: AppColors.cinzaEscuro,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
                                         ),
-                                        overflow: TextOverflow.ellipsis,
                                       ),
                                       const SizedBox(height: 4),
                                       Row(
@@ -191,6 +270,7 @@ class _HomeState extends State<Home> {
                                       ),
                                       const SizedBox(height: 8),
                                       Row(
+                                        mainAxisAlignment: MainAxisAlignment.end,
                                         children: [
                                           ElevatedButton(
                                             onPressed: () {},
@@ -235,14 +315,18 @@ class _HomeState extends State<Home> {
                               ],
                             ),
                           );
-                        },
+                        }).toList(),
                       );
                     }
                   },
                 ),
               ),
-            ],
-          ),
+            ),
+            // Adicione este SliverPadding extra para espaço no final:
+            SliverPadding(
+              padding: const EdgeInsets.only(bottom: 24),
+            ),
+          ],
         ),
       ),
       bottomNavigationBar: Container(
