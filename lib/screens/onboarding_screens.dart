@@ -37,21 +37,28 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   void _nextPage() {
     if (_currentIndex < _pages.length - 1) {
-      _pageController.nextPage(duration: Duration(milliseconds: 300), curve: Curves.easeInOut);
+      _pageController.nextPage(
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
     } else {
-      Navigator.pushReplacementNamed(context, '/cadastro'); // TROQUE AQUI se quiser outra tela
+      Navigator.pushReplacementNamed(context, '/cadastro');
     }
   }
 
   void _skip() {
-    Navigator.pushReplacementNamed(context, '/cadastro'); // TROQUE AQUI também
+    _pageController.animateToPage(
+      _pages.length - 1,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
+    );
   }
 
   Widget _buildIndicator(bool isActive) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 4),
-      width: isActive ? 12 : 8,
-      height: isActive ? 12 : 8,
+      margin: const EdgeInsets.symmetric(horizontal: 8),
+      width: isActive ? 16 : 8,
+      height: isActive ? 16 : 8,
       decoration: BoxDecoration(
         color: isActive ? AppColors.verdeEscuro1 : AppColors.cinza,
         shape: BoxShape.circle,
@@ -61,32 +68,29 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final buttonWidth = screenWidth * 0.32;
+    final startButtonWidth = screenWidth * 0.48;
+
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: [
-            // TOPO com DOAPEGO centralizado
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-              child: Stack(
-                children: [
-                  Align(
-                    alignment: Alignment.center,
-                    child: Text(
-                      'DOAPEGO',
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'Nunito',
-                        color: AppColors.amareloClaro,
-                      ),
-                    ),
+              child: Center(
+                child: Text(
+                  'DOAPEGO',
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: 'Nunito',
+                    color: AppColors.amareloClaro,
                   ),
-                ],
+                ),
               ),
             ),
 
-            // CONTEÚDO do PageView
             Expanded(
               child: PageView.builder(
                 controller: _pageController,
@@ -114,7 +118,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           color: Colors.grey[400],
                         ),
                       ),
-                      const SizedBox(height: 70),
+                      const SizedBox(height: 72),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 32),
                         child: Text(
@@ -128,14 +132,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 16),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 32),
                         child: Text(
                           page['text'],
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: 18,
+                            fontSize: 16,
                             color: AppColors.cinzaClaro,
                             fontFamily: 'Poppins',
                           ),
@@ -147,103 +151,93 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
             ),
 
-            // BOTÕES
             Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 48),
-        child: _currentIndex == _pages.length - 1
-      ? SizedBox(
-              width: 160,
-              height: 56,     
-          child: ElevatedButton(
-            onPressed: _nextPage,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.vermelhoEscuro1,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(28),
-              ),
-                  padding: EdgeInsets.zero,
-                  minimumSize: Size(124, 56),   
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: _currentIndex == _pages.length - 1
+                  ? Center(
+                      child: SizedBox(
+                        width: startButtonWidth,
+                        height: 56,
+                        child: ElevatedButton(
+                          onPressed: _nextPage,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.vermelhoEscuro1,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(32),
+                            ),
+                            minimumSize: const Size.fromHeight(56),
+                            padding: EdgeInsets.zero,
+                          ),
+                          child: const Text(
+                            'COMEÇAR',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontFamily: 'Poppins',
+                              fontSize: 16,
+                            ),
+                          ),
+                        ),
+                      ),
+                    )
+                  : Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        SizedBox(
+                          width: buttonWidth,
+                          height: 56,
+                          child: OutlinedButton(
+                            onPressed: _skip,
+                            style: OutlinedButton.styleFrom(
+                              side: const BorderSide(
+                                  color: AppColors.vermelhoEscuro1, width: 2),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(32),
+                              ),
+                              minimumSize: const Size.fromHeight(56),
+                              padding: EdgeInsets.zero,
+                            ),
+                            child: const Text(
+                              'PULAR',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.vermelhoEscuro1,
+                                fontFamily: 'Poppins',
+                                fontSize: 16,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        SizedBox(
+                          width: buttonWidth,
+                          height: 56,
+                          child: ElevatedButton(
+                            onPressed: _nextPage,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.vermelhoEscuro1,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(32),
+                              ),
+                              minimumSize: const Size.fromHeight(56),
+                              padding: EdgeInsets.zero,
+                            ),
+                            child: const Text(
+                              'PRÓXIMO',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                                fontFamily: 'Poppins',
+                                fontSize: 16,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
             ),
-            child: const Text(
-              'COMEÇAR',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontFamily: 'Poppins',
-                fontSize: 16,
-                height: 1.2,
-              ),
-            ),
-          ),
-        )
-      : Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            // botão PULAR
-            SizedBox(
-              width: 124,
-              height: 56,              
-              child: OutlinedButton(
-                onPressed: () {
-                  _pageController.animateToPage(
-                    _pages.length - 1,
-                    duration: Duration(milliseconds: 300),
-                    curve: Curves.easeInOut,
-                  );
-                },
-                style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: AppColors.vermelhoEscuro1, width: 2),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(28),
-                  ),
-                  padding: EdgeInsets.zero,
-                  minimumSize: Size(124, 56),                
-                  ),
-                child: Text(
-                  'PULAR',
-                  style: TextStyle(
-                    color: AppColors.vermelhoEscuro1,
-                    fontWeight: FontWeight.bold,
-                    fontFamily: 'Poppins',
-                    fontSize: 16,
-                    height: 1.2,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 20),
-            // botão PRÓXIMO
-            SizedBox(
-              width: 124,
-              height: 56,
-              child: ElevatedButton(
-                onPressed: _nextPage,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.vermelhoEscuro1,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(28),
-                  ),
-                  padding: EdgeInsets.zero,
-                  minimumSize: Size(124, 56),
-                ),
-                child: const Text(
-                  'PRÓXIMO',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontFamily: 'Poppins',
-                    fontSize: 16,
-                    height: 1.2,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-),
-
 
             const SizedBox(height: 40),
 
-            // Bolinhas (indicadores)
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: List.generate(
@@ -252,7 +246,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
             ),
 
-            const SizedBox(height: 35),
+            const SizedBox(height: 40),
           ],
         ),
       ),
