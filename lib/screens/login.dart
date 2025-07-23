@@ -134,7 +134,7 @@ class _LoginPageState extends State<LoginPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    const SizedBox(height: 32),
+                    const SizedBox(height: 24),
                     const Text(
                       'DOAPEGO',
                       style: TextStyle(
@@ -314,9 +314,8 @@ class _LoginPageState extends State<LoginPage> {
                     const SizedBox(height: 32),
                     // Botão ENTRAR
                     FractionallySizedBox(
-                      widthFactor: 0.8,
+                      widthFactor: 0.6,
                       child: SizedBox(
-                        height: 56,
                         child: ElevatedButton(
                           onPressed: _loading ? null : _handleLogin,
                           style: ElevatedButton.styleFrom(
@@ -340,7 +339,9 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                       ),
                     ),
-                    const Spacer(flex: 1),
+                    const Spacer(flex: 1),                    
+                    const SizedBox(height: 32),
+
                     const Text(
                       'Ainda não tem uma conta?',
                       style: TextStyle(

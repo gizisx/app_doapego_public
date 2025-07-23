@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart'; 
+import 'package:flutter/material.dart';
 import 'package:app_doapego/utils/colors.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -14,22 +14,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   final List<Map<String, dynamic>> _pages = [
     {
-      'icon': Icons.toys,
+      'asset': 'assets/fotos/doe.png',
       'title': 'DOE ALEGRIA ÀS CRIANÇAS',
       'text': 'No Doapego, você doa brinquedos para ONGs de forma fácil e segura.',
     },
     {
-      'icon': Icons.volunteer_activism,
+      'asset': 'assets/fotos/escolha.png',
       'title': 'ESCOLHA A ONG IDEAL',
       'text': 'Encontre uma ONG próxima ou que seja mais fácil para você doar.',
     },
     {
-      'icon': Icons.child_friendly,
+      'asset': 'assets/fotos/entrega.png',
       'title': 'ENTREGA COMBINADA',
       'text': 'A ONG e você podem combinar como será a entrega. O Doapego só conecta vocês!',
     },
     {
-      'icon': Icons.diversity_1,
+      'asset': 'assets/fotos/faca.png',
       'title': 'FAÇA A DIFERENÇA!',
       'text': 'Cadastre-se e dê um novo destino\npara seus brinquedos.',
     },
@@ -69,6 +69,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
+    // Utilizando porcentagens para width e height do container da imagem
+    final imageContainerWidth = screenWidth * 0.65;
+    final imageContainerHeight = screenHeight * 0.25;
+    
     final buttonWidth = screenWidth * 0.32;
     final startButtonWidth = screenWidth * 0.48;
 
@@ -90,7 +95,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
               ),
             ),
-
             Expanded(
               child: PageView.builder(
                 controller: _pageController,
@@ -106,16 +110,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Container(
-                        height: 200,
-                        width: 200,
+                        width: imageContainerWidth,
+                        height: imageContainerHeight,
                         decoration: BoxDecoration(
                           color: Colors.grey[200],
                           borderRadius: BorderRadius.circular(16),
                         ),
-                        child: Icon(
-                          page['icon'],
-                          size: 80,
-                          color: Colors.grey[400],
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(16),
+                          child: Image.asset(
+                            page['asset'],
+                            fit: BoxFit.cover,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 72),
@@ -150,7 +156,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 },
               ),
             ),
-
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24),
               child: _currentIndex == _pages.length - 1
@@ -235,9 +240,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       ],
                     ),
             ),
-
             const SizedBox(height: 40),
-
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: List.generate(
@@ -245,7 +248,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 (index) => _buildIndicator(index == _currentIndex),
               ),
             ),
-
             const SizedBox(height: 40),
           ],
         ),
