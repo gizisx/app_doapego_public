@@ -1,7 +1,9 @@
+import 'package:app_doapego/screens/home.dart';
 import 'package:flutter/material.dart';
 import 'package:app_doapego/utils/colors.dart';
 import 'package:image_picker/image_picker.dart';
-import 'dart:io';
+import 'dart:io'; // Apenas para iOS, Android, Desktop
+import 'package:flutter/foundation.dart' show Uint8List, kIsWeb; // Import para checar se é web
 import 'package:dotted_border/dotted_border.dart';
 
 class Doar extends StatefulWidget {
@@ -12,11 +14,18 @@ class Doar extends StatefulWidget {
 }
 
 class _CriarDoacaoPageState extends State<Doar> {
+  final _formKey = GlobalKey<FormState>();
+
   int _selectedIndex = 1;
   final TextEditingController nomeController = TextEditingController();
-  String? categoriaSelecionada;
   String? ongSelecionada = 'Brinquedos do Bem';
-  File? _imagemSelecionada;
+
+  // Alterado para armazenar os bytes da imagem para compatibilidade web
+  Uint8List? _imagemBytes;
+
+  // Variáveis para armazenar mensagens de erro dos campos sem validator do Form
+  String? imagemErro;
+  bool _showCategoriaError = false;
 
   List<String> categorias = [];
   List<String> todasCategorias = ['Boneca', '+10 anos', '+2 anos', 'Pelúcia', 'Carro'];
@@ -26,9 +35,21 @@ class _CriarDoacaoPageState extends State<Doar> {
     final ImagePicker picker = ImagePicker();
     final XFile? imagem = await picker.pickImage(source: ImageSource.gallery);
     if (imagem != null) {
-      setState(() {
-        _imagemSelecionada = File(imagem.path);
-      });
+      if (kIsWeb) {
+        // Para web, leia a imagem como bytes
+        final bytes = await imagem.readAsBytes();
+        setState(() {
+          _imagemBytes = bytes;
+          imagemErro = null; // limpa erro ao selecionar imagem
+        });
+      } else {
+        // Para mobile/desktop, use File
+        setState(() {
+          // Não precisamos mais zerar _imagemBytes, apenas sobrescrevê-lo
+          _imagemBytes = File(imagem.path).readAsBytesSync(); // Lê os bytes do arquivo
+          imagemErro = null;
+        });
+      }
     }
   }
 
@@ -37,29 +58,125 @@ class _CriarDoacaoPageState extends State<Doar> {
     setState(() {
       _selectedIndex = index;
     });
-    if (index == 0) {
+        if (index == 0) {
       Navigator.pushNamed(context, '/home');
     } else if (index == 2) {
       Navigator.pushNamed(context, '/configuracoes');
     }
   }
 
+  void _validarEEnviar() {
+    // 1. Ativa a exibição dos erros customizados antes de validar
+    setState(() {
+      _showCategoriaError = true; // Ativa a exibição do erro da categoria
+      imagemErro = _imagemBytes != null ? null : 'Por favor, selecione uma imagem.'; // Define o erro da imagem
+    });
+
+    // 2. Valida os TextFormField (nome do brinquedo, ONG)
+    final isFormValid = _formKey.currentState?.validate() ?? false;
+
+    // 3. Valida a categoria (se está vazia ou não)
+    final isCategoriaSelected = categorias.isNotEmpty;
+
+    // 4. Valida a imagem (se _imagemBytes não é nulo)
+    final isImageSelected = _imagemBytes != null;
+
+    // Verifica todas as condições para prosseguir com a doação
+    if (isFormValid && isCategoriaSelected && isImageSelected) {
+      // Todas as validações passaram!
+      // AQUI é onde você colocaria a lógica para salvar/enviar os dados da doação para o backend.
+      // Exemplo: _enviarDadosParaServidor();
+
+      showDialog(
+        context: context,
+        barrierDismissible: false, 
+        builder: (context) {
+          return Dialog(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            backgroundColor: Colors.white,
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Doação realizada!',
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.verdeClaro,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Sua doação foi registrada com sucesso.\nAguarde a aprovação.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 16,
+                      color: AppColors.cinzaEscuro,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.verdeClaro,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        elevation: 2,
+                      ),
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                        Navigator.of(context).pushAndRemoveUntil(
+                          MaterialPageRoute(builder: (context) => Home()),
+                          (Route<dynamic> route) => false,
+                        );
+                      },
+                      child: const Text(
+                        'OK',
+                        style: TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      );
+    } else {
+    }
+  } 
+
   @override
   Widget build(BuildContext context) {
+    final OutlineInputBorder defaultOutlineInputBorder = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: AppColors.cinzaClaro), 
+    );
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               const SizedBox(height: 16),
 
               Stack(
                 children: [
-                  // Ícone de voltar (seta)
-                  Positioned(
-                    left: 0,
+                  Align(
+                    alignment: Alignment.centerLeft,
                     child: IconButton(
                       icon: const Icon(
                         Icons.arrow_back_ios_new,
@@ -71,12 +188,10 @@ class _CriarDoacaoPageState extends State<Doar> {
                       },
                     ),
                   ),
-
-                  // Título DOAPEGO centralizado
-                  Center(
+                  const Center(
                     child: Text(
                       'DOAPEGO',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
                         fontFamily: 'Nunito',
@@ -89,60 +204,76 @@ class _CriarDoacaoPageState extends State<Doar> {
 
               const SizedBox(height: 40),
 
-              // Caixa branca com formulário
-              Container(
-                margin: const EdgeInsets.symmetric(horizontal: 20),
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.grey.withOpacity(0.5),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: SingleChildScrollView(
+              Form(
+                key: _formKey,
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.grey.withOpacity(0.5),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    mainAxisSize: MainAxisSize.min,
                     children: [
-                    Center(
+                      Center(
                         child: GestureDetector(
                           onTap: _selecionarImagem,
-                          child: DottedBorder(
-                            color: Colors.grey.shade400,
-                            dashPattern: [6, 3], // Tamanho dos traços e espaços
-                            borderType: BorderType.RRect,
-                            radius: const Radius.circular(12),
-                            strokeWidth: 2.5,
-                            child: Container(
-                              width: 180,
-                              height: 180,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: _imagemSelecionada != null
-                                  ? ClipRRect(
-                                      borderRadius: BorderRadius.circular(12),
-                                      child: Image.file(
-                                        _imagemSelecionada!,
-                                        fit: BoxFit.cover,
-                                      ),
-                                    )
-                                  : Icon(
+                          child: _imagemBytes != null // Verifica se a imagem foi selecionada
+                              ? Container( // Se sim, usa um Container com borda sólida
+                                  width: 176,
+                                  height: 176,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(16),
+                                    border: Border.all(color: AppColors.verdeClaro, width: 4),
+                                  ),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(12),
+                                    child: Image.memory(
+                                      _imagemBytes!,
+                                      fit: BoxFit.cover,
+                                    ),
+                                  ),
+                                )
+                              : DottedBorder( // Se não, usa o DottedBorder
+                                  color: Colors.grey.shade400,
+                                  dashPattern: const [8, 4],
+                                  borderType: BorderType.RRect,
+                                  radius: const Radius.circular(16),
+                                  strokeWidth: 2,
+                                  child: Container(
+                                    width: 176,
+                                    height: 176,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    child: Icon(
                                       Icons.add_a_photo_outlined,
                                       size: 40,
                                       color: Colors.grey.shade400,
                                     ),
-                            ),
-                          ),
+                                  ),
+                                ),
                         ),
                       ),
-                      
+                      if (imagemErro != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text(
+                            imagemErro!,
+                            style: const TextStyle(color: Colors.red, fontSize: 16),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+
                       const SizedBox(height: 24),
 
                       // Nome do brinquedo
@@ -152,14 +283,14 @@ class _CriarDoacaoPageState extends State<Doar> {
                           const Text(
                             'Nome do brinquedo',
                             style: TextStyle(
-                              fontSize: 18,
+                              fontSize: 16,
                               fontWeight: FontWeight.w600,
                               fontFamily: 'Poppins',
                               color: AppColors.cinzaEscuro,
                             ),
                           ),
                           const SizedBox(height: 8),
-                          TextField(
+                          TextFormField(
                             controller: nomeController,
                             decoration: InputDecoration(
                               hintText: 'Ex. Boneca loira',
@@ -167,24 +298,24 @@ class _CriarDoacaoPageState extends State<Doar> {
                                 color: AppColors.cinzaClaro,
                                 fontFamily: 'Poppins',
                               ),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8),
-                                borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                              errorStyle: const TextStyle(
+                                color: Colors.red,
+                                fontSize: 16.0,
                               ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8),
-                                borderSide: const BorderSide(color: AppColors.cinzaClaro),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8),
-                                borderSide: const BorderSide(color: AppColors.cinzaClaro),
-                              ),
+                              border: defaultOutlineInputBorder, 
+                              enabledBorder: defaultOutlineInputBorder, 
+                              focusedBorder: defaultOutlineInputBorder,
                               filled: true,
                               fillColor: Colors.white,
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                             ),
-                            keyboardType: TextInputType.emailAddress,
                             cursorColor: AppColors.cinzaEscuro,
+                            validator: (value) {
+                              if (value == null || value.trim().isEmpty) {
+                                return 'Por favor, insira o nome do brinquedo.';
+                              }
+                              return null;
+                            },
                           ),
                         ],
                       ),
@@ -198,7 +329,7 @@ class _CriarDoacaoPageState extends State<Doar> {
                           const Text(
                             'Categoria do brinquedo',
                             style: TextStyle(
-                              fontSize: 18,
+                              fontSize: 16,
                               fontWeight: FontWeight.w600,
                               fontFamily: 'Poppins',
                               color: AppColors.cinzaEscuro,
@@ -206,7 +337,7 @@ class _CriarDoacaoPageState extends State<Doar> {
                           ),
                           const SizedBox(height: 8),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                             decoration: BoxDecoration(
                               color: Colors.white,
                               border: Border.all(color: AppColors.cinzaClaro),
@@ -214,59 +345,59 @@ class _CriarDoacaoPageState extends State<Doar> {
                             ),
                             child: Row(
                               children: [
-                                // Chips das categorias selecionadas
                                 Expanded(
                                   child: SingleChildScrollView(
                                     scrollDirection: Axis.horizontal,
                                     child: Row(
-                                      children: categorias
-                                          .map(
-                                            (categoria) => Container(
-                                              margin: const EdgeInsets.only(right: 8),
-                                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                                              decoration: BoxDecoration(
-                                                color: Colors.white,
-                                                borderRadius: BorderRadius.circular(10),
-                                                border: Border.all(color: AppColors.laranjaClaro),
+                                      children: categorias.map((categoria) {
+                                        return Container(
+                                          margin: const EdgeInsets.only(right: 8),
+                                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white,
+                                            borderRadius: BorderRadius.circular(8),
+                                            border: Border.all(color: AppColors.laranjaClaro),
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Text(
+                                                categoria,
+                                                style: const TextStyle(
+                                                  fontFamily: 'Poppins',
+                                                  color: AppColors.laranjaClaro,
+                                                ),
                                               ),
-                                              child: Row(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  Text(
-                                                    categoria,
-                                                    style: const TextStyle(
-                                                      fontFamily: 'Poppins',
-                                                      color: AppColors.laranjaClaro,
-                                                    ),
-                                                  ),
-                                                  const SizedBox(width: 4),
-                                                  GestureDetector(
-                                                    onTap: () {
-                                                      setState(() {
-                                                        categorias.remove(categoria);
-                                                      });
-                                                    },
-                                                    child: const Icon(
-                                                      Icons.close,
-                                                      size: 16,
-                                                      color: AppColors.laranjaClaro,
-                                                    ),
-                                                  ),
-                                                ],
+                                              const SizedBox(width: 4),
+                                              GestureDetector(
+                                                onTap: () {
+                                                  setState(() {
+                                                    categorias.remove(categoria);
+                                                    if (categorias.isEmpty && _showCategoriaError) {
+                                                      _showCategoriaError = true;
+                                                    }
+                                                  });
+                                                },
+                                                child: const Icon(
+                                                  Icons.close,
+                                                  size: 16,
+                                                  color: AppColors.laranjaClaro,
+                                                ),
                                               ),
-                                            ),
-                                          )
-                                          .toList(),
+                                            ],
+                                          ),
+                                        );
+                                      }).toList(),
                                     ),
                                   ),
                                 ),
-                                // Dropdown para adicionar categoria
                                 DropdownButton<String>(
-                                  icon: const Icon(Icons.arrow_drop_down, color: AppColors.cinzaClaro),
-                                  underline: const SizedBox.shrink(), // remove underline
-                                  hint: const SizedBox.shrink(), // sem texto
+                                  icon: const Icon(Icons.arrow_drop_down, color: AppColors.cinzaClaro, size: 24),
+                                  underline: const SizedBox.shrink(),
+                                  hint: const SizedBox.shrink(),
+                                  value: categorias.isEmpty ? null : null, 
                                   items: todasCategorias
-                                      .where((cat) => !categorias.contains(cat)) // só mostra as que ainda não foram escolhidas
+                                      .where((cat) => !categorias.contains(cat))
                                       .map((categoria) {
                                     return DropdownMenuItem<String>(
                                       value: categoria,
@@ -277,128 +408,122 @@ class _CriarDoacaoPageState extends State<Doar> {
                                     );
                                   }).toList(),
                                   onChanged: (value) {
-                                  if (value != null) {
-                                    if (categorias.length >= 1) {
-                                      showDialog(
-                                        context: context,
-                                        builder: (context) {
-                                          return Dialog(
-                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                                            child: Padding(
-                                              padding: const EdgeInsets.all(20),
-                                              child: Column(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  const Text(
-                                                    'Atenção!',
-                                                    style: TextStyle(
-                                                      fontFamily: 'Poppins',
-                                                      fontSize: 22,
-                                                      fontWeight: FontWeight.bold,
-                                                      color: AppColors.vermelhoClaro,
+                                    if (value != null) {
+                                      if (categorias.length >= 1) {
+                                        showDialog(
+                                          context: context,
+                                          builder: (context) {
+                                            return Dialog(
+                                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                                              child: Padding(
+                                                padding: const EdgeInsets.all(24),
+                                                child: Column(
+                                                  mainAxisSize: MainAxisSize.min,
+                                                  children: [
+                                                    const Text(
+                                                      'Atenção!',
+                                                      style: TextStyle(
+                                                        fontFamily: 'Poppins',
+                                                        fontSize: 24,
+                                                        fontWeight: FontWeight.bold,
+                                                        color: AppColors.vermelhoClaro,
+                                                      ),
                                                     ),
-                                                  ),
-                                                  const SizedBox(height: 12),
-                                                  const Text(
-                                                    'Você só pode escolher uma categoria!',
-                                                    textAlign: TextAlign.center,
-                                                    style: TextStyle(
-                                                      fontFamily: 'Poppins',
-                                                      fontSize: 16,
-                                                      color: AppColors.cinzaEscuro,
+                                                    const SizedBox(height: 16),
+                                                    const Text(
+                                                      'Você só pode escolher uma categoria!',
+                                                      textAlign: TextAlign.center,
+                                                      style: TextStyle(
+                                                        fontFamily: 'Poppins',
+                                                        fontSize: 16,
+                                                        color: AppColors.cinzaEscuro,
+                                                      ),
                                                     ),
-                                                  ),
-                                                  const SizedBox(height: 20),
-                                                  SizedBox(
-                                                    width: double.infinity,
-                                                    child: ElevatedButton(
+                                                    const SizedBox(height: 24),
+                                                    ElevatedButton(
                                                       onPressed: () => Navigator.of(context).pop(),
                                                       style: ElevatedButton.styleFrom(
                                                         backgroundColor: AppColors.verdeClaro,
                                                         shape: RoundedRectangleBorder(
-                                                          borderRadius: BorderRadius.circular(12),
+                                                          borderRadius: BorderRadius.circular(16),
                                                         ),
-                                                        padding: const EdgeInsets.symmetric(vertical: 14),
-                                                        elevation: 0,
+                                                        padding: const EdgeInsets.symmetric(vertical: 16),
                                                       ),
                                                       child: const Text(
                                                         'OK',
                                                         style: TextStyle(
                                                           fontFamily: 'Poppins',
                                                           fontSize: 16,
-                                                          color: Colors.white,
                                                           fontWeight: FontWeight.bold,
+                                                          color: Colors.white,
                                                         ),
                                                       ),
                                                     ),
-                                                  ),
-                                                ],
+                                                  ],
+                                                ),
                                               ),
-                                            ),
-                                          );
-                                        },
-                                      );
-                                    } else {
-                                      setState(() {
-                                        categorias.add(value);
-                                      });
+                                            );
+                                          },
+                                        );
+                                      } else {
+                                        setState(() {
+                                          categorias.add(value);
+                                          _showCategoriaError = false;
+                                        });
+                                      }
                                     }
-                                  }
-                                },
-
+                                  },
                                 ),
-
                               ],
                             ),
                           ),
+                          if (categorias.isEmpty && _showCategoriaError)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: Padding(
+                                  padding: const EdgeInsets.only(left: 16.0),
+                                  child: const Text(
+                                    'Por favor, selecione uma categoria.',
+                                    style: TextStyle(color: Colors.red, fontSize: 16),
+                                  ),
+                                ),
+                              ),
+                            ),
                         ],
                       ),
 
                       const SizedBox(height: 16),
 
-                      // Dropdown de ONGs (parte atualizada)
+                      // ONG
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Align(
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              'Qual ONG deseja doar?',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w600,
-                                fontFamily: 'Poppins',
-                                color: AppColors.cinzaEscuro,
-                              ),
+                          const Text(
+                            'Qual ONG deseja doar?',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              fontFamily: 'Poppins',
+                              color: AppColors.cinzaEscuro,
                             ),
                           ),
                           const SizedBox(height: 8),
                           DropdownButtonFormField<String>(
                             value: ongSelecionada,
-                            decoration: InputDecoration(// Adicionei o tamanho da fonte
+                            decoration: InputDecoration(
                               filled: true,
                               fillColor: Colors.white,
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8),
-                                borderSide: const BorderSide(color: AppColors.cinzaClaro),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8),
-                                borderSide: const BorderSide(color: AppColors.cinzaClaro),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8),
-                                borderSide: const BorderSide(color: AppColors.cinzaClaro),
-                              ),
-                              contentPadding: const EdgeInsets.symmetric( // Adicionei padding interno
-                                horizontal: 16,
-                                vertical: 14,
-                              ),
+                              border: defaultOutlineInputBorder,
+                              enabledBorder: defaultOutlineInputBorder,
+                              focusedBorder: defaultOutlineInputBorder,
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                             ),
                             style: const TextStyle(
                               color: AppColors.cinzaEscuro,
                               fontFamily: 'Poppins',
-                              fontSize: 16, // Tamanho igual ao hint
+                              fontSize: 16,
                             ),
                             items: ongs.map((String ong) {
                               return DropdownMenuItem<String>(
@@ -406,9 +531,9 @@ class _CriarDoacaoPageState extends State<Doar> {
                                 child: Text(
                                   ong,
                                   style: const TextStyle(
-                                  color: AppColors.cinzaClaro, 
+                                    color: AppColors.cinzaClaro,
                                     fontFamily: 'Poppins',
-                                    fontSize: 16, // Garantindo consistência
+                                    fontSize: 16,
                                   ),
                                 ),
                               );
@@ -418,119 +543,57 @@ class _CriarDoacaoPageState extends State<Doar> {
                                 ongSelecionada = value;
                               });
                             },
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Por favor, selecione uma ONG.';
+                              }
+                              return null;
+                            },
                           ),
                         ],
                       ),
-
-                      const SizedBox(height: 24),
                     ],
                   ),
                 ),
               ),
 
-              const SizedBox(height: 30),
+              const SizedBox(height: 32),
 
-              // Texto de incentivo e botão DOAR
-              Column(
-                children: [
-                  Text(
-                    'Cada brinquedo doado é um sorriso garantido.\nVocê faz a diferença!',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: AppColors.cinzaClaro,
-                      fontFamily: 'Poppins',
-                      fontSize: 14,
+              Text(
+                'Cada brinquedo doado é um sorriso garantido.\nVocê faz a diferença!',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: AppColors.cinzaClaro,
+                  fontFamily: 'Poppins',
+                  fontSize: 16,
+                ),
+              ),
+
+              const SizedBox(height: 24),
+
+              const SizedBox(height: 40), 
+              SizedBox(
+                width: MediaQuery.of(context).size.width * 0.76,
+                child: ElevatedButton(
+                  onPressed: _validarEEnviar, 
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.vermelhoEscuro1,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(40),
                     ),
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    elevation: 2,
                   ),
-                  const SizedBox(height: 36),
-                  SizedBox(
-                  width: 180,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      // Aqui você pode colocar o showDialog
-                      showDialog(
-                  context: context,
-                  barrierDismissible: false, // para não fechar clicando fora
-                  builder: (context) {
-                    return Dialog(
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                      backgroundColor: Colors.white,
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              'Doação realizada!',
-                              style: TextStyle(
-                                fontFamily: 'Poppins',
-                                fontSize: 22,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.vermelhoClaro,
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              'Sua doação foi registrada com sucesso.\nAguarde a aprovação.',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontFamily: 'Poppins',
-                                fontSize: 16,
-                                color: AppColors.cinzaEscuro,
-                              ),
-                            ),
-                            const SizedBox(height: 24),
-                            SizedBox(
-                              width: double.infinity,
-                              child: ElevatedButton(
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.verdeClaro,
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                  padding: const EdgeInsets.symmetric(vertical: 16),
-                                  elevation: 2,
-                                ),
-                                onPressed: () {
-                                  Navigator.of(context).pop(); // fecha o pop-up
-                                  Navigator.of(context).pop(); // opcional: volta para a tela anterior
-                                },
-                                child: const Text(
-                                  'OK',
-                                  style: TextStyle(
-                                    fontFamily: 'Poppins',
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.vermelhoEscuro1,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(38),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 18),
-                      elevation: 2,
-                    ),
-                    child: const Text(
-                      'DOAR',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'Poppins',
-                        fontSize: 20,
-                        color: Colors.white,
-                      ),
+                  child: const Text(
+                    'DOAR',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontFamily: 'Poppins',
+                      fontSize: 24,
+                      color: Colors.white,
                     ),
                   ),
                 ),
-                ],
               ),
 
               const SizedBox(height: 40),
@@ -539,7 +602,7 @@ class _CriarDoacaoPageState extends State<Doar> {
         ),
       ),
       bottomNavigationBar: Container(
-        height: 70,
+        height: 76,
         decoration: BoxDecoration(
           color: Colors.white,
           boxShadow: [
@@ -560,19 +623,25 @@ class _CriarDoacaoPageState extends State<Doar> {
           elevation: 0,
           selectedFontSize: 16,
           unselectedFontSize: 14,
-          iconSize: 30,
+          iconSize: 32,
           type: BottomNavigationBarType.fixed,
           items: [
             BottomNavigationBarItem(
-              icon: Icon(_selectedIndex == 0 ? Icons.home : Icons.home_outlined),
+              icon: Icon(
+                _selectedIndex == 0 ? Icons.home : Icons.home_outlined,
+              ),
               label: 'Início',
             ),
             BottomNavigationBarItem(
-              icon: Icon(_selectedIndex == 1 ? Icons.volunteer_activism : Icons.volunteer_activism_outlined),
+              icon: Icon(
+                _selectedIndex == 1 ? Icons.volunteer_activism : Icons.volunteer_activism_outlined,
+              ),
               label: 'Doações',
             ),
             BottomNavigationBarItem(
-              icon: Icon(_selectedIndex == 2 ? Icons.person : Icons.person_outline),
+              icon: Icon(
+                _selectedIndex == 2 ? Icons.person : Icons.person_outline,
+              ),
               label: 'Perfil',
             ),
           ],
