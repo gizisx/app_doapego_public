@@ -1,6 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:app_doapego/utils/colors.dart';
 
+class DonationData {
+  final String title;
+  final String ong;
+  final String status;
+  final String donationDate;
+  final List<String> imageUrls;
+  final List<String> categories;
+
+  DonationData({
+    required this.title,
+    required this.ong,
+    required this.status,
+    required this.donationDate,
+    required this.imageUrls,
+    required this.categories,
+  });
+}
+
 class VerDoacao extends StatefulWidget {
   const VerDoacao({Key? key}) : super(key: key);
 
@@ -10,6 +28,38 @@ class VerDoacao extends StatefulWidget {
 
 class _VerDoacaoPageState extends State<VerDoacao> {
   int _selectedIndex = 1;
+  late Future<DonationData> _donationData;
+
+  final List<String> maisFotosLinks = [
+    'https://i.ebayimg.com/images/g/qvEAAOSwm15jtyYM/s-l1200.jpg',
+    'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQJ1hLeR-ShTucI2meV7cDKBlsY0XxruIBRudhBYjNiPaVbsCGpd0HaB6ZbtKvoLaujfB0&usqp=CAU',
+    'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRrv4O1FJ9r4GpmVbItcu_B1W3B7iIIc26UkWHYOg6_7I3WgcqYeNeeWGFyXrzHTVVo6rI&usqp=CAU',
+    'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQWs3bi_57niGi73w0TNk0D-uVv5CZHms9E_UQEkgUk6wUWVqvMOGpfiki7HkZ3zyUema4&usqp=CAU',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _donationData = _fetchDonationData();
+  }
+
+  Future<DonationData> _fetchDonationData() async {
+    await Future.delayed(const Duration(seconds: 2));
+
+    // --- DESCOMENTE UMA DAS LINHAS ABAIXO PARA SIMULAR DIFERENTES CENÁRIOS DE ERRO ---
+    // throw Exception('Erro de conexão: Verifique sua internet.');
+    // throw Exception('Doação não encontrada. Pode ter sido removida ou o link está incorreto.');
+    // throw Exception('Ocorreu um erro inesperado ao carregar a doação. Tente novamente mais tarde.');
+
+    return DonationData(
+      title: '"Pelúcia de cabra"',
+      ong: 'Criança esperança e prosperidade',
+      status: 'Aguardando aprovação',
+      donationDate: '22/03/2021',
+      imageUrls: maisFotosLinks,
+      categories: ['Boneca'],
+    );
+  }
 
   void _onItemTapped(int index) {
     if (index == _selectedIndex) return;
@@ -23,348 +73,447 @@ class _VerDoacaoPageState extends State<VerDoacao> {
     }
   }
 
-final List<String> maisFotosLinks = [
-  'https://i.ebayimg.com/images/g/qvEAAOSwm15jtyYM/s-l1200.jpg',
-  'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQJ1hLeR-ShTucI2meV7cDKBlsY0XxruIBRudhBYjNiPaVbsCGpd0HaB6ZbtKvoLaujfB0&usqp=CAU',
-  'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRrv4O1FJ9r4GpmVbItcu_B1W3B7iIIc26UkWHYOg6_7I3WgcqYeNeeWGFyXrzHTVVo6rI&usqp=CAU',
-  'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQWs3bi_57niGi73w0TNk0D-uVv5CZHms9E_UQEkgUk6wUWVqvMOGpfiki7HkZ3zyUema4&usqp=CAU',
-];
+  void _mostrarMaisFotos(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final dialogPadding = screenWidth * 0.04;
+    final borderRadius = 20.0;
+    final spacing = 8.0;
 
-void _mostrarMaisFotos(BuildContext context) {
-  showDialog(
-    context: context,
-    barrierDismissible: true,
-    builder: (context) {
-      return Dialog(
-        backgroundColor: Colors.transparent,
-        insetPadding: const EdgeInsets.all(16),
-        child: Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'Mais Fotos',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.cinzaEscuro,
-                  fontFamily: 'Poppins',
-                ),
-              ),
-              const SizedBox(height: 12),
-              GridView.count(
-                crossAxisCount: 2,
-                crossAxisSpacing: 8,
-                mainAxisSpacing: 8,
-                shrinkWrap: true,
-                children: maisFotosLinks.map((link) {
-                  return ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Image.network(
-                      link,
-                      fit: BoxFit.cover,
-                    ),
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 12),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.laranjaClaro,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (context) {
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: EdgeInsets.all(dialogPadding),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(borderRadius),
+            ),
+            padding: EdgeInsets.all(spacing * 2),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Mais Fotos',
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.cinzaEscuro,
+                    fontFamily: 'Poppins',
                   ),
                 ),
-                onPressed: () {
-                  Navigator.of(context).pop();
-                },
-                child: const Text('Fechar', style: TextStyle(fontFamily: 'Poppins'),),
-              ),
-            ],
+                SizedBox(height: spacing + 4),
+                GridView.count(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: spacing,
+                  mainAxisSpacing: spacing,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  children: maisFotosLinks.map((link) {
+                    return ClipRRect(
+                      borderRadius: BorderRadius.circular(spacing),
+                      child: Image.network(
+                        link,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Container(
+                            height: 100,
+                            width: 100,
+                            color: Colors.grey[200],
+                            child: const Center(
+                              child: Icon(Icons.broken_image, color: Colors.grey, size: 48),
+                            ),
+                          );
+                        },
+                      ),
+                    );
+                  }).toList(),
+                ),
+                SizedBox(height: spacing + 4),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.laranjaClaro,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(spacing + 4),
+                    ),
+                  ),
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  child: const Text('Fechar', style: TextStyle(fontFamily: 'Poppins', color: Colors.white),),
+                ),
+              ],
+            ),
           ),
-        ),
-      );
-    },
-  );
-}
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final screenHeight = MediaQuery.of(context).size.height;
+    final screenWidth = MediaQuery.of(context).size.width;
+
+    // --- AJUSTES DE RESPONSIVIDADE PARA ESPAÇAMENTO ---
+    final horizontalPadding = (screenWidth * 0.04).clamp(16.0, 48.0);
+    // Ajustes nos espaçamentos verticais para serem mais compactos, mas ainda responsivos
+    final verticalSpacingLarge = (screenHeight * 0.04).clamp(24.0, 56.0); // Levemente reduzido e com max menor
+    final verticalSpacingMedium = (screenHeight * 0.015).clamp(12.0, 24.0); // Mais compacto
+    final verticalSpacingSmall = (screenHeight * 0.005).clamp(4.0, 8.0); // Bem compacto
+
+    // Removido imageSize e clampedImageSize daqui para um ajuste mais dinâmico com FittedBox
+    // final imageSize = screenWidth * 0.5;
+    // final clampedImageSize = imageSize.clamp(150.0, 300.0);
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16), 
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SizedBox(height: 25), 
-              Stack(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Seção fixa no topo (seta e logo)
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+              child: Column(
                 children: [
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: IconButton(
-                      icon: const Icon(Icons.arrow_back_ios_new, color: AppColors.cinzaEscuro3),
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
-                    ),
-                  ),
-                  Center(
-                    child: Text(
-                      'DOAPEGO',
-                      style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'Nunito',
-                        color: AppColors.amareloClaro,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 100), 
-
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.grey.withOpacity(0.8),
-                      blurRadius: 8,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Stack(
-                  children: [
-                    Center(
-                      child: SingleChildScrollView(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Transform.translate(
-                              offset: const Offset(0, -1),
-                              child: Stack(
-                                alignment: Alignment.bottomLeft,
-                                children: [
-                                  Container(
-                                    decoration: BoxDecoration(
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: const Color.fromARGB(255, 79, 79, 79).withOpacity(0.50),
-                                          blurRadius: 0,
-                                          offset: const Offset(6, 6),
-                                        ),
-                                      ],
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(8),
-                                      child: Image.network(
-                                        maisFotosLinks[0],
-                                        height: 200,
-                                        width: 200,
-                                        fit: BoxFit.cover,
-                                      ),
-                                    ),
-                                  ),
-
-                                  GestureDetector(
-                                  onTap: () {
-                                    _mostrarMaisFotos(context);
-                                  },
-                                  child: Container(
-                                    margin: const EdgeInsets.all(8),
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                    decoration: BoxDecoration(
-                                      color: Colors.black54,
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: Text(
-                                      '+${maisFotosLinks.length - 1} fotos',
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontFamily: 'Poppins',
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                ],
-                              ),
-                            ),
-
-                            const SizedBox(height: 35),
-
-                            const Text(
-                              '"Pelúcia de cabra"',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 24,
-                                fontWeight: FontWeight.bold,
-                                fontFamily: 'Poppins',
-                                color: AppColors.cinzaEscuro,
-                              ),
-                            ),
-                            const SizedBox(height: 18),
-
-                            Wrap(
-                              alignment: WrapAlignment.center,
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: [
-                                categoriaChip('Boneca'),
-                              ],
-                            ),
-                            const SizedBox(height: 24),
-
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Icon(Icons.child_care, color: AppColors.verdeEscuro1),
-                                const SizedBox(width: 6),
-                                Expanded(
-                                  child: RichText(
-                                    text: const TextSpan(
-                                      style: TextStyle(
-                                        fontSize: 18,
-                                        fontFamily: 'Poppins',
-                                        color: AppColors.cinzaEscuro,
-                                      ),
-                                      children: [
-                                        TextSpan(
-                                          text: 'ONG: ',
-                                          style: TextStyle(color: AppColors.verdeEscuro1),
-                                        ),
-                                        TextSpan(
-                                          text: 'Criança esperança e prosperidade',
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Container(
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(6),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.grey.withOpacity(0.6),
-                                        blurRadius: 2,
-                                        offset: const Offset(0, 2),
-                                      ),
-                                    ],
-                                  ),
-                                  child: IconButton(
-                                    icon: Icon(Icons.open_in_new, color: AppColors.verdeEscuro1),
-                                    onPressed: () {
-                                      // Ação do botão
-                                    },
-                                  ),
-                                ),
-                              ],
-                            ),
-
-                            const SizedBox(height: 14),
-
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Icon(Icons.info_outline, color: AppColors.vermelhoEscuro1),
-                                const SizedBox(width: 6),
-                                Expanded(
-                                  child: RichText(
-                                    text: const TextSpan(
-                                      style: TextStyle(
-                                        fontSize: 18,
-                                        fontFamily: 'Poppins',
-                                        color: AppColors.cinzaEscuro,
-                                      ),
-                                      children: [
-                                        TextSpan(
-                                          text: 'Status: ',
-                                          style: TextStyle(color: AppColors.vermelhoEscuro1),
-                                        ),
-                                        TextSpan(
-                                          text: 'Aguardando aprovação',
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-
-                            const SizedBox(height: 30),
-
-                            const Text(
-                              'Doação feita em: 22/03/2021',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontFamily: 'Poppins',
-                                color: AppColors.cinzaClaro,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                          ],
+                  SizedBox(height: verticalSpacingLarge),
+                  Stack(
+                    children: [
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: IconButton(
+                          icon: const Icon(Icons.arrow_back_ios_new, color: AppColors.cinzaEscuro3),
+                          onPressed: () {
+                            Navigator.pop(context);
+                          },
                         ),
                       ),
-                    ),
+                      Center(
+                        child: Text(
+                          'DOAPEGO',
+                          style: TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                            fontFamily: 'Nunito',
+                            color: AppColors.amareloClaro,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: verticalSpacingLarge * 1.5),
+                ],
+              ),
+            ),
 
-                    Positioned(
-                      top: 0,
-                      right: 0,
+            // Conteúdo principal rolável (o quadrado da doação)
+            Expanded(
+              child: FutureBuilder<DonationData>(
+                future: _donationData,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return Center(
+                      child: CircularProgressIndicator(
+                        color: AppColors.laranjaClaro,
+                      ),
+                    );
+                  } else if (snapshot.hasError) {
+                    return SingleChildScrollView(
+                      padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
                       child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          Container(
-                            decoration: BoxDecoration(
-                              color: AppColors.laranjaClaro,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: IconButton(
-                              icon: const Icon(Icons.edit_outlined, color: Colors.white),
-                              onPressed: () {
-                                Navigator.pushNamed(context, '/editardoacao');
-                              },
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Container(
-                            decoration: BoxDecoration(
-                              color: AppColors.cinzaClaro,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: IconButton(
-                              icon: const Icon(Icons.delete_outline, color: Colors.white),
-                              onPressed: () {
-                                // Confirmar antes de deletar
-                              },
+                          SizedBox(height: verticalSpacingLarge),
+                          Icon(Icons.error_outline, color: AppColors.vermelhoEscuro1, size: 48),
+                          SizedBox(height: verticalSpacingMedium),
+                          Text(
+                            'Ops! ${snapshot.error}',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 18,
+                              color: AppColors.cinzaEscuro,
+                              fontFamily: 'Poppins',
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
+                          SizedBox(height: verticalSpacingMedium),
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.laranjaClaro,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                            ),
+                            onPressed: () {
+                              setState(() {
+                                _donationData = _fetchDonationData();
+                              });
+                            },
+                            child: const Text(
+                              'Tentar Novamente',
+                              style: TextStyle(fontFamily: 'Poppins', color: Colors.white, fontSize: 16),
+                            ),
+                          ),
+                          SizedBox(height: verticalSpacingLarge * 2),
                         ],
                       ),
-                    ),
-                  ],
-                ),
+                    );
+                  } else if (snapshot.hasData) {
+                    final donation = snapshot.data!;
+                    return SingleChildScrollView(
+                      padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+                      child: Column(
+                        children: [
+                          SizedBox(height: verticalSpacingMedium),
+                          Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 600),
+                              child: Container(
+                                padding: EdgeInsets.all(horizontalPadding * 1.25),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(16),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.grey.withOpacity(0.8),
+                                      blurRadius: 8,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                  ],
+                                ),
+                                child: Column( // Alterado de Stack para Column para melhor fluxo
+                                  mainAxisSize: MainAxisSize.min,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Stack(
+                                      clipBehavior: Clip.none,
+                                      children: [
+                                        // Imagem
+                                        Align(
+                                          alignment: Alignment.topCenter,
+                                          child: Container(
+                                            width: screenWidth * 0.4,
+                                            height: screenWidth * 0.4,
+                                            decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.circular(8),
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: const Color.fromARGB(255, 79, 79, 79).withOpacity(0.50),
+                                                  blurRadius: 0,
+                                                  offset: const Offset(6, 6),
+                                                ),
+                                              ],
+                                            ),
+                                            child: ClipRRect(
+                                              borderRadius: BorderRadius.circular(8),
+                                              child: Image.network(
+                                                donation.imageUrls[0],
+                                                fit: BoxFit.cover,
+                                                errorBuilder: (context, error, stackTrace) {
+                                                  return Container(
+                                                    color: Colors.grey[200],
+                                                    child: Center(
+                                                      child: Icon(Icons.broken_image, color: AppColors.cinzaClaro, size: 40),
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+
+                                        // Botões no canto superior direito do quadrado
+                                        Positioned(
+                                          top: 0,
+                                          right: 0,
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.end,
+                                            children: [
+                                              Container(
+                                                margin: const EdgeInsets.only(top: 4, right: 4),
+                                                decoration: BoxDecoration(
+                                                  color: AppColors.laranjaClaro,
+                                                  borderRadius: BorderRadius.circular(8),
+                                                ),
+                                                child: IconButton(
+                                                  icon: const Icon(Icons.edit_outlined, color: Colors.white, size: 20),
+                                                  onPressed: () {
+                                                    Navigator.pushNamed(context, '/editardoacao');
+                                                  },
+                                                ),
+                                              ),
+                                              const SizedBox(height: 4),
+                                              Container(
+                                                margin: const EdgeInsets.only(right: 4),
+                                                decoration: BoxDecoration(
+                                                  color: AppColors.cinzaClaro,
+                                                  borderRadius: BorderRadius.circular(8),
+                                                ),
+                                                child: IconButton(
+                                                  icon: const Icon(Icons.delete_outline, color: Colors.white, size: 20),
+                                                  onPressed: () {
+                                                    // Confirmar antes de deletar
+                                                  },
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+
+                                        // Botão de "+fotos" no canto inferior esquerdo da imagem
+                                        Positioned(
+                                          top: screenWidth * 0.4 - 32,
+                                          left: (screenWidth - (screenWidth * 0.6)) / 2 + 12,
+                                          child: GestureDetector(
+                                            onTap: () {
+                                              _mostrarMaisFotos(context);
+                                            },
+                                            child: Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                              decoration: BoxDecoration(
+                                                color: Colors.black54,
+                                                borderRadius: BorderRadius.circular(6),
+                                              ),
+                                              child: Text(
+                                                '+${donation.imageUrls.length - 1} fotos',
+                                                style: const TextStyle(
+                                                  color: Colors.white,
+                                                  fontFamily: 'Poppins',
+                                                  fontSize: 12,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+
+
+                                    // ESPAÇAMENTO AJUSTADO AQUI
+                                    SizedBox(height: verticalSpacingMedium),
+
+                                    Text(
+                                      donation.title,
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontSize: 24,
+                                        fontWeight: FontWeight.bold,
+                                        fontFamily: 'Poppins',
+                                        color: AppColors.cinzaEscuro,
+                                      ),
+                                    ),
+                                    // ESPAÇAMENTO AJUSTADO AQUI
+                                    SizedBox(height: verticalSpacingSmall),
+
+                                    Wrap(
+                                      alignment: WrapAlignment.center,
+                                      spacing: 8,
+                                      runSpacing: 8,
+                                      children: donation.categories.map((cat) => categoriaChip(cat)).toList(),
+                                    ),
+                                    // ESPAÇAMENTO AJUSTADO AQUI
+                                    SizedBox(height: verticalSpacingMedium),
+
+                                    Row(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Icon(Icons.child_care, color: AppColors.verdeEscuro1, size: 24),
+                                        SizedBox(width: horizontalPadding / 4),
+                                        Expanded(
+                                          child: RichText(
+                                            text: TextSpan(
+                                              style: TextStyle(
+                                                fontSize: 16,
+                                                fontFamily: 'Poppins',
+                                                color: AppColors.cinzaEscuro,
+                                              ),
+                                              children: [
+                                                TextSpan(
+                                                  text: 'ONG: ',
+                                                  style: TextStyle(color: AppColors.verdeEscuro1),
+                                                ),
+                                                TextSpan(
+                                                  text: donation.ong,
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                        SizedBox(width: horizontalPadding / 2),
+                                        // A coluna de botões foi movida para fora deste Row para ficar ao lado da imagem
+                                      ],
+                                    ),
+
+                                    // ESPAÇAMENTO AJUSTADO AQUI (entre ONG e Status)
+                                    SizedBox(height: verticalSpacingSmall),
+
+                                    Row(
+                                      crossAxisAlignment: CrossAxisAlignment.center,
+                                      children: [
+                                        Icon(Icons.info_outline, color: AppColors.vermelhoEscuro1, size: 24),
+                                        SizedBox(width: horizontalPadding / 4),
+                                        Expanded(
+                                          child: RichText(
+                                            text: TextSpan(
+                                              style: TextStyle(
+                                                fontSize: 16,
+                                                fontFamily: 'Poppins',
+                                                color: AppColors.cinzaEscuro,
+                                              ),
+                                              children: [
+                                                TextSpan(
+                                                  text: 'Status: ',
+                                                  style: TextStyle(color: AppColors.vermelhoEscuro1),
+                                                ),
+                                                TextSpan(
+                                                  text: donation.status,
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+
+                                    // ESPAÇAMENTO AJUSTADO AQUI
+                                    SizedBox(height: verticalSpacingMedium),
+
+                                    Text(
+                                      'Doação feita em: ${donation.donationDate}',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontFamily: 'Poppins',
+                                        color: AppColors.cinzaClaro,
+                                      ),
+                                    ),
+                                    SizedBox(height: verticalSpacingSmall / 4),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                          SizedBox(height: verticalSpacingLarge * 2),
+                        ],
+                      ),
+                    );
+                  }
+                  return Container();
+                },
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
 
       bottomNavigationBar: Container(
-        height: 70,
+        height: 76,
         decoration: BoxDecoration(
           color: Colors.white,
           boxShadow: [
@@ -385,19 +534,25 @@ void _mostrarMaisFotos(BuildContext context) {
           elevation: 0,
           selectedFontSize: 16,
           unselectedFontSize: 14,
-          iconSize: 30,
+          iconSize: 32,
           type: BottomNavigationBarType.fixed,
           items: [
             BottomNavigationBarItem(
-              icon: Icon(_selectedIndex == 0 ? Icons.home : Icons.home_outlined),
+              icon: Icon(
+                _selectedIndex == 0 ? Icons.home : Icons.home_outlined,
+              ),
               label: 'Início',
             ),
             BottomNavigationBarItem(
-              icon: Icon(_selectedIndex == 1 ? Icons.volunteer_activism : Icons.volunteer_activism_outlined),
+              icon: Icon(
+                _selectedIndex == 1 ? Icons.volunteer_activism : Icons.volunteer_activism_outlined,
+              ),
               label: 'Doações',
             ),
             BottomNavigationBarItem(
-              icon: Icon(_selectedIndex == 2 ? Icons.person : Icons.person_outline),
+              icon: Icon(
+                _selectedIndex == 2 ? Icons.person : Icons.person_outline,
+              ),
               label: 'Perfil',
             ),
           ],
@@ -406,14 +561,13 @@ void _mostrarMaisFotos(BuildContext context) {
     );
   }
 
-  // Função para criar chips de categoria
   Widget categoriaChip(String texto) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
         color: Colors.white,
         border: Border.all(color: AppColors.laranjaClaro),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
         texto,
