@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:app_doapego/utils/colors.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'dart:io' show File;
 import 'package:image_picker/image_picker.dart';
-import 'dart:io';
 
 class EditarDoacao extends StatefulWidget {
   const EditarDoacao({Key? key}) : super(key: key);
@@ -14,27 +15,59 @@ class _EditarDoacaoState extends State<EditarDoacao> {
   int _selectedIndex = 1;
   final TextEditingController nomeController = TextEditingController(text: 'Pelúcia de cabra');
   List<String> categorias = ['Boneca'];
-  String? ongSelecionada = 'Brinquedos do Bem';
-  List<File> imagensSelecionadas = [];
+  List<String> todasCategorias = ['Boneca', '+10 anos', '+2 anos', 'Pelúcia', 'Carro', 'Livro', 'Quebra-cabeça'];
+  String? nomeErro;
+  String? categoriaErro;
+  String? imagemErro;
 
-  List<String> todasCategorias = ['Boneca', '+10 anos', '+2 anos', 'Pelúcia', 'Carro'];
-  List<String> ongs = ['Brinquedos do Bem', 'ONG Alegria', 'Criança Feliz'];
 
-  List<dynamic> maisFotosLinks = [
-    'https://i.ebayimg.com/images/g/qvEAAOSwm15jtyYM/s-l1200.jpg',
-    'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQJ1hLeR-ShTucI2meV7cDKBlsY0XxruIBRudhBYjNiPaVbsCGpd0HaB6ZbtKvoLaujfB0&usqp=CAU',
-    'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRrv4O1FJ9r4GpmVbItcu_B1W3B7iIIc26UkWHYOg6_7I3WgcqYeNeeWGFyXrzHTVVo6rI&usqp=CAU',
-    'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQWs3bi_57niGi73w0TNk0D-uVv5CZHms9E_UQEkgUk6wUWVqvMOGpfiki7HkZ3zyUema4&usqp=CAU',
-  ];
+  // _mainImage pode ser String (URL) ou XFile (selecionado localmente/web)
+  dynamic _mainImage;
+  // maisFotosLinks pode conter String (URL) ou XFile (selecionado localmente/web)
+  List<dynamic> maisFotosLinks = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _mainImage = 'https://i.ebayimg.com/images/g/qvEAAOSwm15jtyYM/s-l1200.jpg';
+    maisFotosLinks = [
+      'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQJ1hLeR-ShTucI2meV7cDKBlsY0XxruIBRudhBYyNiPaVbsCGpd0HaB6ZbtKvoLaujfB0&usqp=CAU',
+      'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRrv4O1FJ9r4GpmVbItcu_B1W3B7iIIc26UkWHYOg6_7I3WgcqYeNeeWGFyXrzHTVVo6rI&usqp=CAU',
+      'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQWs3bi_57niGi73w0TNk0D-uVv5CZHms9E_UQEkgUk6wUWVqvMOGpfiki7HkZ3zyUema4&usqp=CAU',
+    ];
+  }
 
   final ImagePicker _picker = ImagePicker();
 
-  Future<void> _trocarFoto(int index) async {
+  Future<void> _selecionarImagemPrincipal() async {
     final XFile? pickedFile = await _picker.pickImage(source: ImageSource.gallery);
-
     if (pickedFile != null) {
       setState(() {
-        maisFotosLinks[index] = File(pickedFile.path);
+        _mainImage = pickedFile; // Armazena o XFile diretamente
+      });
+    }
+  }
+
+  Future<void> _adicionarMaisFotos(StateSetter dialogSetState) async {
+    final List<XFile>? pickedFiles = await _picker.pickMultiImage();
+    if (pickedFiles != null && pickedFiles.isNotEmpty) {
+      dialogSetState(() { // Usa o setState do diálogo
+        maisFotosLinks.addAll(pickedFiles); // Adiciona os XFiles diretamente
+      });
+    }
+  }
+
+  void _removerFotoNaLista(StateSetter dialogSetState, int index) {
+    dialogSetState(() { // Usa o setState do diálogo
+      maisFotosLinks.removeAt(index);
+    });
+  }
+
+  Future<void> _trocarFotoNaLista(StateSetter dialogSetState, int index) async {
+    final XFile? pickedFile = await _picker.pickImage(source: ImageSource.gallery);
+    if (pickedFile != null) {
+      dialogSetState(() { // Usa o setState do diálogo
+        maisFotosLinks[index] = pickedFile; // Atualiza com o novo XFile
       });
     }
   }
@@ -44,98 +77,175 @@ class _EditarDoacaoState extends State<EditarDoacao> {
       context: context,
       barrierDismissible: true,
       builder: (context) {
+        final screenWidth = MediaQuery.of(context).size.width;
         return Dialog(
           backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.all(16),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Mais Fotos',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.vermelhoClaro,
-                    fontFamily: 'Poppins',
-                  ),
+          insetPadding: EdgeInsets.all(screenWidth * 0.04),
+          child: StatefulBuilder( // Use StatefulBuilder para atualizar o estado dentro do diálogo
+            builder: (BuildContext context, StateSetter dialogSetState) {
+              return Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(24),
                 ),
-                const SizedBox(height: 12),
-                GridView.builder(
-                  shrinkWrap: true,
-                  itemCount: maisFotosLinks.length,
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 8,
-                    mainAxisSpacing: 8,
-                  ),
-                  itemBuilder: (context, index) {
-                    final foto = maisFotosLinks[index];
-                    return Stack(
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: foto is String
-                              ? Image.network(
-                                  foto,
-                                  fit: BoxFit.cover,
-                                  width: double.infinity,
-                                  height: double.infinity,
-                                )
-                              : Image.file(
-                                  foto,
-                                  fit: BoxFit.cover,
-                                  width: double.infinity,
-                                  height: double.infinity,
+                padding: EdgeInsets.all(screenWidth * 0.04),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min, // Garante que a coluna ocupe o mínimo de espaço
+                  children: [
+                    Text(
+                      'Mais Fotos',
+                      style: TextStyle(
+                        fontSize: screenWidth * 0.06,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.vermelhoClaro,
+                        fontFamily: 'Poppins',
+                      ),
+                    ),
+                    SizedBox(height: screenWidth * 0.08),
+                    maisFotosLinks.isEmpty
+                        ? Column(
+                            children: [
+                              const Text('Nenhuma foto adicional.', style: TextStyle(fontFamily: 'Poppins', color: AppColors.cinzaEscuro)),
+                              SizedBox(height: screenWidth * 0.03),
+                              ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColors.verdeClaro,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
                                 ),
-                        ),
-                        Positioned(
-                          top: 4,
-                          right: 4,
-                          child: GestureDetector(
-                            onTap: () => _trocarFoto(index),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: AppColors.laranjaClaro,
-                                borderRadius: BorderRadius.circular(8),
+                                onPressed: () => _adicionarMaisFotos(dialogSetState), // Passa o dialogSetState
+                                child: Text('Adicionar Fotos', style: TextStyle(fontFamily: 'Poppins', fontSize: screenWidth * 0.04)),
                               ),
-                              padding: const EdgeInsets.all(6),
-                              child: const Icon(
-                                Icons.edit,
-                                size: 20,
-                                color: Colors.white,
+                            ],
+                          )
+                        : Flexible( // Use Flexible para que o GridView se ajuste ao espaço disponível
+                            child: GridView.builder(
+                              shrinkWrap: true, // Importante para o GridView ocupar apenas o espaço necessário
+                              physics: const NeverScrollableScrollPhysics(), // Impede o scroll do GridView, se o pai já for scrollable
+                              itemCount: maisFotosLinks.length + 1,
+                              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                crossAxisSpacing: screenWidth * 0.02,
+                                mainAxisSpacing: screenWidth * 0.02,
+                                childAspectRatio: 1.0, // Garante que as células da grade sejam quadradas
                               ),
+                              itemBuilder: (context, index) {
+                                if (index == maisFotosLinks.length) {
+                                  // Card para adicionar fotos novas
+                                  return GestureDetector(
+                                    onTap: () => _adicionarMaisFotos(dialogSetState), // Passa o dialogSetState
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        color: Colors.grey[200],
+                                        borderRadius: BorderRadius.circular(8),
+                                        border: Border.all(color: AppColors.cinzaClaro, width: 1),
+                                      ),
+                                      child: Column(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Icon(Icons.add_a_photo, size: screenWidth * 0.1, color: AppColors.cinzaClaro),
+                                          Text('Adicionar', style: TextStyle(fontSize: screenWidth * 0.035, color: AppColors.cinzaClaro)),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                }
+
+                                final foto = maisFotosLinks[index];
+
+                                return Stack(
+                                  children: [
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(8),
+                                      child: _buildImage(foto, double.infinity),
+                                    ),
+                                    Positioned(
+                                      top: screenWidth * 0.01,
+                                      right: screenWidth * 0.01,
+                                      child: GestureDetector(
+                                        onTap: () => _trocarFotoNaLista(dialogSetState, index), // Passa o dialogSetState
+                                        child: Container(
+                                          decoration: BoxDecoration(
+                                            color: AppColors.laranjaClaro,
+                                            borderRadius: BorderRadius.circular(8),
+                                          ),
+                                          padding: EdgeInsets.all(screenWidth * 0.015),
+                                          child: Icon(
+                                            Icons.edit,
+                                            size: screenWidth * 0.05,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    Positioned(
+                                      bottom: screenWidth * 0.01,
+                                      left: screenWidth * 0.01,
+                                      child: GestureDetector(
+                                        onTap: () => _removerFotoNaLista(dialogSetState, index), // Passa o dialogSetState
+                                        child: Container(
+                                          decoration: BoxDecoration(
+                                            color: Colors.red.withOpacity(0.8),
+                                            borderRadius: BorderRadius.circular(8),
+                                          ),
+                                          padding: EdgeInsets.all(screenWidth * 0.015),
+                                          child: Icon(
+                                            Icons.delete,
+                                            size: screenWidth * 0.05,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              },
                             ),
                           ),
+                    SizedBox(height: screenWidth * 0.03),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.verdeClaro,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
                         ),
-                      ],
-                    );
-                  },
-                ),
-                const SizedBox(height: 12),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.verdeClaro,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      ),
+                      onPressed: () {
+                        // Quando o diálogo é fechado, o setState do widget pai é chamado para refletir as mudanças
+                        setState(() {});
+                        Navigator.of(context).pop();
+                      },
+                      child: Text('Fechar', style: TextStyle(fontFamily: 'Poppins', fontSize: screenWidth * 0.04)),
                     ),
-                  ),
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                  },
-                  child: const Text('Fechar', style: TextStyle(fontFamily: 'Poppins')),
+                  ],
                 ),
-              ],
-            ),
+              );
+            },
           ),
         );
       },
     );
+  }
+
+  // Função _buildImage para lidar com diferentes tipos de imagem
+  Widget _buildImage(dynamic foto, double size) {
+    if (foto == null) {
+      return Container(color: Colors.grey, width: size, height: size);
+    }
+    if (foto is String) {
+      // URL remota
+      return Image.network(foto, width: size, height: size, fit: BoxFit.cover);
+    } else if (foto is XFile) {
+      // Para web, XFile.path é uma blob URL, para mobile é um caminho de arquivo
+      return kIsWeb
+          ? Image.network(foto.path, width: size, height: size, fit: BoxFit.cover)
+          : Image.file(File(foto.path), width: size, height: size, fit: BoxFit.cover);
+    } else if (foto is File) {
+      // Caso seja um File (comum em mobile após seleção)
+      return Image.file(foto, width: size, height: size, fit: BoxFit.cover);
+    }
+    return Container(color: Colors.grey, width: size, height: size);
   }
 
   void _onItemTapped(int index) {
@@ -151,431 +261,512 @@ class _EditarDoacaoState extends State<EditarDoacao> {
   }
 
   @override
-Widget build(BuildContext context) {
-  return Scaffold(
-    backgroundColor: Colors.white,
-    body: SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              const SizedBox(height: 25),
-              Stack(
-                children: [
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: IconButton(
-                      icon: const Icon(Icons.arrow_back_ios_new, color: AppColors.cinzaEscuro3),
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
-                    ),
-                  ),
-                  Center(
-                    child: Text(
-                      'DOAPEGO',
-                      style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'Nunito',
-                        color: AppColors.amareloClaro,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+    final screenWidth = MediaQuery.of(context).size.width;
+            final screenHeight = MediaQuery.of(context).size.height;
+            final horizontalPadding = screenWidth * 0.04;
+            final verticalSpacing = screenHeight * 0.02;
+            final buttonWidth = screenWidth * 0.5;
+final maxContentWidth = screenWidth < 600 ? screenWidth * 0.95 : 550.0;
 
-    const SizedBox(height: 16),
-
-                const Center(
-                  child: Text(
-                    'Editar doação',
-                    style: TextStyle(
-                      fontSize: 32,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.verdeEscuro1,
-                      fontFamily: 'Poppins',
-                    ),
-                  ),
-                ),
-
-            const SizedBox(height: 50),
-                
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.8),
-                        blurRadius: 8,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // Imagem principal com botão de editar para trocar foto 0
-                      Center(
-                        child: Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            Container(
-                              decoration: BoxDecoration(
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: const Color.fromARGB(255, 79, 79, 79).withOpacity(0.50),
-                                    blurRadius: 0,
-                                    offset: const Offset(6, 6),
-                                  ),
-                                ],
-                                borderRadius: BorderRadius.circular(8), // Mantém o arredondado para combinar
-                              ),
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(8),
-                                child: maisFotosLinks.isNotEmpty
-                                    ? (maisFotosLinks[0] is String
-                                        ? Image.network(
-                                            maisFotosLinks[0],
-                                            height: 200,
-                                            width: 200,
-                                            fit: BoxFit.cover,
-                                          )
-                                        : Image.file(
-                                            maisFotosLinks[0],
-                                            height: 200,
-                                            width: 200,
-                                            fit: BoxFit.cover,
-                                          ))
-                                    : Container(
-                                        height: 200,
-                                        width: 200,
-                                        color: Colors.grey[300],
-                                        child: const Icon(Icons.image_not_supported, size: 50),
-                                      ),
-                              ),
-                            ),
-                            Positioned(
-                              top: -8,
-                              left: -8,
-                              child: GestureDetector(
-                                onTap: () => _trocarFoto(0),
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    color: AppColors.laranjaClaro,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  padding: const EdgeInsets.all(6),
-                                  child: const Icon(Icons.edit, size: 20, color: Colors.white),
-                                ),
-                              ),
-                            ),
-                            Positioned(
-                              bottom: 8,
-                              left: 8,
-                              child: GestureDetector(
-                                onTap: () => _mostrarMaisFotosEditar(context),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                  decoration: BoxDecoration(
-                                    color: Colors.black54,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Text(
-                                    '+${maisFotosLinks.length - 1} fotos',
-                                    style: const TextStyle(
-                                      fontFamily: 'Poppins',
-                                      color: Colors.white,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      const SizedBox(height: 24),
-                      const Text(
-                        'Nome do brinquedo',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
-                          fontFamily: 'Poppins',
-                          color: AppColors.cinzaEscuro,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-
-                      TextField(
-                        controller: nomeController,
-                        style: const TextStyle(
-                          color: AppColors.cinzaClaro,
-                          fontSize: 16,
-                          fontFamily: 'Poppins',
-                        ),
-                        decoration: InputDecoration(
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: AppColors.cinzaClaro),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: AppColors.cinzaClaro),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: AppColors.cinzaClaro),
-                          ),
-                          filled: true,
-                          fillColor: Colors.white,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                        ),
-                        cursorColor: AppColors.cinzaEscuro,
-                      ),
-
-                      const SizedBox(height: 16),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+            return SingleChildScrollView(
+              padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: ConstrainedBox(
+  constraints: BoxConstraints(maxWidth: maxContentWidth),
+  child: Column(
+    children: [
+                      SizedBox(height: verticalSpacing * 2),
+                      Stack(
                         children: [
-                          const Text(
-                            'Categoria do brinquedo',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w600,
-                              fontFamily: 'Poppins',
-                              color: AppColors.cinzaEscuro,
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: IconButton(
+                              icon: Icon(Icons.arrow_back_ios_new, color: AppColors.cinzaEscuro3, size: screenWidth * 0.06),
+                              onPressed: () {
+                                Navigator.pop(context);
+                              },
                             ),
                           ),
-                          const SizedBox(height: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              border: Border.all(color: AppColors.cinzaClaro),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Row(
-                              children: [
-                                // Chips das categorias selecionadas
-                                Expanded(
-                                  child: SingleChildScrollView(
-                                    scrollDirection: Axis.horizontal,
-                                    child: Row(
-                                      children: categorias
-                                          .map(
-                                            (categoria) => Container(
-                                              margin: const EdgeInsets.only(right: 8),
-                                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                                              decoration: BoxDecoration(
-                                                color: Colors.white,
-                                                borderRadius: BorderRadius.circular(10),
-                                                border: Border.all(color: AppColors.laranjaClaro),
-                                              ),
-                                              child: Row(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  Text(
-                                                    categoria,
-                                                    style: const TextStyle(
-                                                      fontFamily: 'Poppins',
-                                                      color: AppColors.laranjaClaro,
-                                                    ),
-                                                  ),
-                                                  const SizedBox(width: 4),
-                                                  GestureDetector(
-                                                    onTap: () {
-                                                      setState(() {
-                                                        categorias.remove(categoria);
-                                                      });
-                                                    },
-                                                    child: const Icon(
-                                                      Icons.close,
-                                                      size: 16,
-                                                      color: AppColors.laranjaClaro,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          )
-                                          .toList(),
-                                    ),
-                                  ),
-                                ),
-                                // Dropdown para adicionar categoria
-                                DropdownButton<String>(
-                                  icon: const Icon(Icons.arrow_drop_down, color: AppColors.cinzaClaro),
-                                  underline: const SizedBox.shrink(), // remove underline
-                                  hint: const SizedBox.shrink(), // sem texto
-                                  items: todasCategorias
-                                      .where((cat) => !categorias.contains(cat)) // só mostra as que ainda não foram escolhidas
-                                      .map((categoria) {
-                                    return DropdownMenuItem<String>(
-                                      value: categoria,
-                                      child: Text(
-                                        categoria,
-                                        style: const TextStyle(fontFamily: 'Poppins'),
-                                      ),
-                                    );
-                                  }).toList(),
-                                  onChanged: (value) {
-                                  if (value != null) {
-                                    if (categorias.length >= 1) {
-                                      showDialog(
-                                        context: context,
-                                        builder: (context) {
-                                          return Dialog(
-                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                                            child: Padding(
-                                              padding: const EdgeInsets.all(20),
-                                              child: Column(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  const Text(
-                                                    'Atenção!',
-                                                    style: TextStyle(
-                                                      fontFamily: 'Poppins',
-                                                      fontSize: 22,
-                                                      fontWeight: FontWeight.bold,
-                                                      color: AppColors.vermelhoClaro,
-                                                    ),
-                                                  ),
-                                                  const SizedBox(height: 12),
-                                                  const Text(
-                                                    'Você só pode escolher uma categoria!',
-                                                    textAlign: TextAlign.center,
-                                                    style: TextStyle(
-                                                      fontFamily: 'Poppins',
-                                                      fontSize: 16,
-                                                      color: AppColors.cinzaEscuro,
-                                                    ),
-                                                  ),
-                                                  const SizedBox(height: 20),
-                                                  SizedBox(
-                                                    width: double.infinity,
-                                                    child: ElevatedButton(
-                                                      onPressed: () => Navigator.of(context).pop(),
-                                                      style: ElevatedButton.styleFrom(
-                                                        backgroundColor: AppColors.verdeClaro,
-                                                        shape: RoundedRectangleBorder(
-                                                          borderRadius: BorderRadius.circular(12),
-                                                        ),
-                                                        padding: const EdgeInsets.symmetric(vertical: 14),
-                                                        elevation: 0,
-                                                      ),
-                                                      child: const Text(
-                                                        'OK',
-                                                        style: TextStyle(
-                                                          fontFamily: 'Poppins',
-                                                          fontSize: 16,
-                                                          color: Colors.white,
-                                                          fontWeight: FontWeight.bold,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          );
-                                        },
-                                      );
-                                    } else {
-                                      setState(() {
-                                        categorias.add(value);
-                                      });
-                                    }
-                                  }
-                                },
-                                ),
-
-                              ],
+                          Center(
+                            child: Text(
+                              'DOAPEGO',
+                              style: TextStyle(
+                                fontSize: screenWidth * 0.07,
+                                fontWeight: FontWeight.bold,
+                                fontFamily: 'Nunito',
+                                color: AppColors.amareloClaro,
+                              ),
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 16),
-                     
+                      SizedBox(height: verticalSpacing * 1.5),
+                      Center(
+                        child: Text(
+                          'Editar doação',
+                          style: TextStyle(
+                            fontSize: screenWidth * 0.08,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.verdeEscuro1,
+                            fontFamily: 'Poppins',
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: verticalSpacing * 3),
+
+                      // Card branco
+                      Container(
+                        padding: EdgeInsets.all(horizontalPadding),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.grey.withOpacity(0.8),
+                              blurRadius: 8,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Center(
+                              child: Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  Container(
+                                    decoration: BoxDecoration(
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: const Color.fromARGB(255, 79, 79, 79).withOpacity(0.50),
+                                          blurRadius: 0,
+                                          offset: Offset(screenWidth * 0.015, screenWidth * 0.015),
+                                        ),
+                                      ],
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(8),
+                                      child: _mainImage != null
+                                          ? _buildImage(_mainImage, screenWidth * 0.5)
+                                          : Container(
+                                                // Fallback para quando não há imagem principal
+                                                color: Colors.grey[200],
+                                                width: screenWidth * 0.5,
+                                                height: screenWidth * 0.5,
+                                                child: Icon(Icons.image, size: screenWidth * 0.2, color: AppColors.cinzaClaro),
+                                              ),
+                                    ),
+                                  ),
+                                  Positioned(
+                                    top: -screenWidth * 0.02,
+                                    left: -screenWidth * 0.02,
+                                    child: GestureDetector(
+                                      onTap: _selecionarImagemPrincipal,
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          color: AppColors.laranjaClaro,
+                                          borderRadius: BorderRadius.circular(8),
+                                        ),
+                                        padding: EdgeInsets.all(screenWidth * 0.015),
+                                        child: Icon(Icons.edit, size: screenWidth * 0.05, color: Colors.white),
+                                      ),
+                                    ),
+                                  ),
+                                  Positioned(
+                                    bottom: screenWidth * 0.02,
+                                    left: screenWidth * 0.02,
+                                    child: GestureDetector(
+                                      onTap: () => _mostrarMaisFotosEditar(context),
+                                      child: Container(
+                                        padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.025, vertical: screenWidth * 0.01),
+                                        decoration: BoxDecoration(
+                                          color: Colors.black54,
+                                          borderRadius: BorderRadius.circular(8),
+                                        ),
+                                        child: Text(
+                                          '+${maisFotosLinks.length} fotos',
+                                          style: TextStyle(
+                                            fontFamily: 'Poppins',
+                                            color: Colors.white,
+                                            fontSize: screenWidth * 0.035,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (imagemErro != null)
+                            Padding(
+                              padding: EdgeInsets.only(top: 8),
+                              child: Text(
+                                imagemErro!,
+                                style: TextStyle(color: Colors.red, fontSize: screenWidth * 0.035),
+                              ),
+                            ),
+
+                            SizedBox(height: verticalSpacing * 2),
+
+                            Text(
+                              'Nome do brinquedo',
+                              style: TextStyle(
+                                fontSize: screenWidth * 0.045,
+                                fontWeight: FontWeight.w600,
+                                fontFamily: 'Poppins',
+                                color: AppColors.cinzaEscuro,
+                              ),
+                            ),
+                            SizedBox(height: verticalSpacing * 0.5),
+                            TextField(
+                              controller: nomeController,
+                              style: TextStyle(
+                                color: AppColors.cinzaClaro,
+                                fontSize: screenWidth * 0.04,
+                                fontFamily: 'Poppins',
+                              ),
+                              decoration: InputDecoration(
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                  borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                  borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                  borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                                ),
+                                filled: true,
+                                fillColor: Colors.white,
+                                contentPadding: EdgeInsets.symmetric(horizontal: horizontalPadding, vertical: verticalSpacing * 0.75),
+                              ),
+                              cursorColor: AppColors.cinzaEscuro,
+                            ),
+                            if (nomeErro != null)
+                              Padding(
+                                padding: EdgeInsets.only(top: 4),
+                                child: Text(
+                                  nomeErro!,
+                                  style: TextStyle(color: Colors.red, fontSize: screenWidth * 0.035),
+                                ),
+                              ),
+
+                            SizedBox(height: verticalSpacing),
+
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Categoria do brinquedo',
+                                  style: TextStyle(
+                                    fontSize: screenWidth * 0.045,
+                                    fontWeight: FontWeight.w600,
+                                    fontFamily: 'Poppins',
+                                    color: AppColors.cinzaEscuro,
+                                  ),
+                                ),
+                                SizedBox(height: verticalSpacing * 0.5),
+                                Container(
+                                  padding: EdgeInsets.symmetric(horizontal: horizontalPadding * 0.75, vertical: verticalSpacing * 0.5),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    border: Border.all(color: AppColors.cinzaClaro),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: SingleChildScrollView(
+                                          scrollDirection: Axis.horizontal,
+                                          child: Row(
+                                            children: categorias
+                                                .map(
+                                                  (categoria) => Container(
+                                                    margin: EdgeInsets.only(right: screenWidth * 0.02),
+                                                    padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.03, vertical: screenWidth * 0.015),
+                                                    decoration: BoxDecoration(
+                                                      color: Colors.white,
+                                                      borderRadius: BorderRadius.circular(10),
+                                                      border: Border.all(color: AppColors.laranjaClaro),
+                                                    ),
+                                                    child: Row(
+                                                      mainAxisSize: MainAxisSize.min,
+                                                      children: [
+                                                        Text(
+                                                          categoria,
+                                                          style: TextStyle(
+                                                            fontFamily: 'Poppins',
+                                                            color: AppColors.laranjaClaro,
+                                                            fontSize: screenWidth * 0.035,
+                                                          ),
+                                                        ),
+                                                        SizedBox(width: screenWidth * 0.01),
+                                                        GestureDetector(
+                                                          onTap: () {
+                                                            setState(() {
+                                                              categorias.remove(categoria);
+                                                            });
+                                                          },
+                                                          child: Icon(
+                                                            Icons.close,
+                                                            size: screenWidth * 0.04,
+                                                            color: AppColors.laranjaClaro,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                )
+                                                .toList(),
+                                          ),
+                                        ),
+                                      ),
+                                      DropdownButton<String>(
+                                        icon: Icon(Icons.arrow_drop_down, color: AppColors.cinzaClaro, size: screenWidth * 0.06),
+                                        underline: const SizedBox.shrink(),
+                                        hint: categorias.isEmpty // Mostra um hint se não houver categorias selecionadas
+                                            ? Text(
+                                                'Selecione uma categoria',
+                                                style: TextStyle(fontFamily: 'Poppins', fontSize: screenWidth * 0.04, color: AppColors.cinzaClaro),
+                                              )
+                                            : null,
+                                        value: null, // Definir como null para sempre mostrar o hint/primeiro item selecionável
+                                        items: todasCategorias
+                                            .where((cat) => !categorias.contains(cat))
+                                            .map((categoria) {
+                                              return DropdownMenuItem<String>(
+                                                value: categoria,
+                                                child: Text(
+                                                  categoria,
+                                                  style: TextStyle(fontFamily: 'Poppins', fontSize: screenWidth * 0.04),
+                                                ),
+                                              );
+                                            }).toList(),
+                                        onChanged: (value) {
+                                          if (value != null) {
+                                            if (categorias.isNotEmpty) {
+                                              showDialog(
+                                                context: context,
+                                                builder: (context) {
+                                                  return Dialog(
+                                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                                                    child: Padding(
+                                                      padding: EdgeInsets.all(horizontalPadding),
+                                                      child: Column(
+                                                        mainAxisSize: MainAxisSize.min,
+                                                        children: [
+                                                          Text(
+                                                            'Só pode escolher uma categoria',
+                                                            style: TextStyle(
+                                                              fontSize: screenWidth * 0.045,
+                                                              fontWeight: FontWeight.bold,
+                                                              fontFamily: 'Poppins',
+                                                              color: AppColors.verdeEscuro1,
+                                                            ),
+                                                          ),
+                                                          SizedBox(height: verticalSpacing),
+                                                          ElevatedButton(
+                                                            style: ElevatedButton.styleFrom(
+                                                              backgroundColor: AppColors.verdeClaro,
+                                                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                                            ),
+                                                            onPressed: () => Navigator.pop(context),
+                                                            child: Text('OK', style: TextStyle(fontFamily: 'Poppins')),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  );
+                                                },
+                                              );
+                                            } else {
+                                              setState(() {
+                                                categorias.add(value);
+                                              });
+                                            }
+                                          }
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                            if (categoriaErro != null)
+                              Padding(
+                                padding: EdgeInsets.only(top: 4),
+                                child: Text(
+                                  categoriaErro!,
+                                  style: TextStyle(color: Colors.red, fontSize: screenWidth * 0.035),
+                                ),
+                              ),
+
+                            SizedBox(height: verticalSpacing * 2),
+                          ],
+                        ),
+                      ),
+
+                      // Botão ALTERAR fora do card, cor rosa
+                      SizedBox(height: verticalSpacing * 3),
+                      SizedBox(
+                        width: buttonWidth,
+                        height: screenHeight * 0.07,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.vermelhoEscuro1,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(40)),
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              nomeErro = null;
+                              categoriaErro = null;
+                              imagemErro = null;
+
+                              // Nome do brinquedo
+                              String nome = nomeController.text.trim();
+                              if (nome.isEmpty) {
+                                nomeErro = 'O nome do brinquedo é obrigatório.';
+                              } else if (nome.length < 3) {
+                                nomeErro = 'O nome é muito curto.';
+                              } else if (nome.length > 50) {
+                                nomeErro = 'O nome é muito longo.';
+                              } else if (RegExp(r'^[0-9]+$').hasMatch(nome)) {
+                                nomeErro = 'Use letras no nome do brinquedo.';
+                              }
+
+                              // Categoria
+                              if (categorias.isEmpty) {
+                                categoriaErro = 'Selecione uma categoria.';
+                              }
+
+                              // Imagem principal
+                              if (_mainImage == null) {
+                                imagemErro = 'Adicione uma imagem principal.';
+                              }
+
+                              if (nomeErro == null && categoriaErro == null && imagemErro == null) {
+                                // Aqui você pode chamar a função de salvar, ex:
+                                // salvarDoacao();
+                                showDialog(
+                            context: context,
+                            builder: (BuildContext context) {
+                              return Dialog(
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                                child: Padding(
+                                  padding: EdgeInsets.all(screenWidth * 0.05),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(Icons.check_circle_outline, size: screenWidth * 0.15, color: AppColors.verdeClaro),
+                                      SizedBox(height: screenWidth * 0.04),
+                                      Text(
+                                        'Doação atualizada com sucesso!',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontFamily: 'Poppins',
+                                          fontSize: screenWidth * 0.045,
+                                          fontWeight: FontWeight.bold,
+                                          color: AppColors.verdeEscuro1,
+                                        ),
+                                      ),
+                                      SizedBox(height: screenWidth * 0.05),
+                                      ElevatedButton(
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: AppColors.verdeClaro,
+                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                        ),
+                                        onPressed: () {
+                                          Navigator.of(context).pop();
+                                        },
+                                        child: Text('OK', style: TextStyle(fontFamily: 'Poppins')),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
+                          );
+                              }
+                            });
+                          },
+
+                          child: Text(
+                            'ALTERAR',
+                            style: TextStyle(
+                              fontFamily: 'Poppins',
+                              color: Colors.white,
+                              fontSize: screenWidth * 0.05,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: verticalSpacing * 3),
                     ],
                   ),
                 ),
-                const SizedBox(height: 24),
-                SizedBox(
-                  width: 180,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      // ação para alterar
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.vermelhoEscuro1,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(38),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 18),
-                      elevation: 2,
-                    ),
-                    child: const Text(
-                      'ALTERAR',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'Poppins',
-                        fontSize: 20,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 30),
-             ],
-          ),
+              ),
+            );
+          },
         ),
       ),
-    ),
-    bottomNavigationBar: Container(
-      height: 70,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.3),
-            spreadRadius: 1,
-            blurRadius: 8,
-            offset: const Offset(0, -2),
-          ),
-        ],
+      bottomNavigationBar: Container(
+        height: 76,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.grey.withOpacity(0.3),
+              spreadRadius: 1,
+              blurRadius: 8,
+              offset: const Offset(0, -2),
+            ),
+          ],
+        ),
+        child: BottomNavigationBar(
+          currentIndex: _selectedIndex,
+          onTap: _onItemTapped,
+          backgroundColor: Colors.white,
+          selectedItemColor: AppColors.verdeEscuro1,
+          unselectedItemColor: Colors.grey,
+          elevation: 0,
+          selectedFontSize: 16,
+          unselectedFontSize: 14,
+          iconSize: 32,
+          type: BottomNavigationBarType.fixed,
+          items: [
+            BottomNavigationBarItem(
+              icon: Icon(
+                _selectedIndex == 0 ? Icons.home : Icons.home_outlined,
+              ),
+              label: 'Início',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(
+                _selectedIndex == 1 ? Icons.volunteer_activism : Icons.volunteer_activism_outlined,
+              ),
+              label: 'Doações',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(
+                _selectedIndex == 2 ? Icons.person : Icons.person_outline,
+              ),
+              label: 'Perfil',
+            ),
+          ],
+        ),
       ),
-      child: BottomNavigationBar(
-        currentIndex: _selectedIndex,
-        onTap: _onItemTapped,
-        backgroundColor: Colors.white,
-        selectedItemColor: AppColors.verdeEscuro1,
-        unselectedItemColor: Colors.grey,
-        elevation: 0,
-        selectedFontSize: 16,
-        unselectedFontSize: 14,
-        iconSize: 30,
-        type: BottomNavigationBarType.fixed,
-        items: [
-          BottomNavigationBarItem(
-            icon: Icon(_selectedIndex == 0 ? Icons.home : Icons.home_outlined),
-            label: 'Início',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(_selectedIndex == 1 ? Icons.volunteer_activism : Icons.volunteer_activism_outlined),
-            label: 'Doações',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(_selectedIndex == 2 ? Icons.person : Icons.person_outline),
-            label: 'Perfil',
-          ),
-        ],
-      ),
-    ),
-  );
-}
+    );
+  }
 }
