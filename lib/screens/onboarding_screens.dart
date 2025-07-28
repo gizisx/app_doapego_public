@@ -162,7 +162,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ? Center(
                       child: SizedBox(
                         width: startButtonWidth,
-                        height: 56,
+                        height: 48,
                         child: ElevatedButton(
                           onPressed: _nextPage,
                           style: ElevatedButton.styleFrom(
@@ -189,7 +189,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       children: [
                         SizedBox(
                           width: buttonWidth,
-                          height: 56,
+                          height: 48,
                           child: OutlinedButton(
                             onPressed: _skip,
                             style: OutlinedButton.styleFrom(
@@ -215,7 +215,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         const SizedBox(width: 16),
                         SizedBox(
                           width: buttonWidth,
-                          height: 56,
+                          height: 48,
                           child: ElevatedButton(
                             onPressed: _nextPage,
                             style: ElevatedButton.styleFrom(

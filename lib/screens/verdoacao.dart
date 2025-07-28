@@ -152,6 +152,33 @@ class _VerDoacaoPageState extends State<VerDoacao> {
     );
   }
 
+  bool _doacaoRemovida = false;
+
+void _confirmarRemocaoDoacao() {
+  showDialog(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Remover Doação'),
+      content: const Text('Tem certeza que deseja remover esta doação? Essa ação não poderá ser desfeita.'),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(), // cancela
+          child: const Text('Cancelar'),
+        ),
+        TextButton(
+          onPressed: () {
+            Navigator.of(context).pop(); // fecha o dialog
+            setState(() {
+              _doacaoRemovida = true; // esconde conteúdo
+            });
+          },
+          child: const Text('Remover', style: TextStyle(color: Colors.red)),
+        ),
+      ],
+    ),
+  );
+}
+
   @override
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
@@ -209,11 +236,29 @@ class _VerDoacaoPageState extends State<VerDoacao> {
               ),
             ),
 
+
             // Conteúdo principal rolável (o quadrado da doação)
             Expanded(
               child: FutureBuilder<DonationData>(
                 future: _donationData,
                 builder: (context, snapshot) {
+                  if (_doacaoRemovida) {
+                    return Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: const [
+                          Icon(Icons.delete_forever, size: 48, color: Colors.redAccent),
+                          SizedBox(height: 16),
+                          Text(
+                            'Doação removida com sucesso.',
+                            style: TextStyle(fontSize: 18, fontFamily: 'Poppins'),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     return Center(
                       child: CircularProgressIndicator(
@@ -357,9 +402,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                 ),
                                                 child: IconButton(
                                                   icon: const Icon(Icons.delete_outline, color: Colors.white, size: 20),
-                                                  onPressed: () {
-                                                    // Confirmar antes de deletar
-                                                  },
+                                                  onPressed: _confirmarRemocaoDoacao,
                                                 ),
                                               ),
                                             ],

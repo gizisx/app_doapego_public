@@ -162,6 +162,9 @@ class _CriarDoacaoPageState extends State<Doar> {
       borderRadius: BorderRadius.circular(8),
       borderSide: const BorderSide(color: AppColors.cinzaClaro), 
     );
+    final screenWidget = MediaQuery.of(context).size.width;
+        final buttonWidth = screenWidget * 0.56;
+
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -232,7 +235,7 @@ class _CriarDoacaoPageState extends State<Doar> {
                                   decoration: BoxDecoration(
                                     color: Colors.white,
                                     borderRadius: BorderRadius.circular(16),
-                                    border: Border.all(color: AppColors.verdeClaro, width: 4),
+                                    border: Border.all(color: AppColors.verdeClaro, width: 2),
                                   ),
                                   child: ClipRRect(
                                     borderRadius: BorderRadius.circular(12),
@@ -569,12 +572,11 @@ class _CriarDoacaoPageState extends State<Doar> {
                 ),
               ),
 
-              const SizedBox(height: 24),
-
-              const SizedBox(height: 40), 
+              const SizedBox(height: 56), 
               SizedBox(
-                width: MediaQuery.of(context).size.width * 0.76,
-                child: ElevatedButton(
+                  width: buttonWidth,
+                  height: 48,                
+                  child: ElevatedButton(
                   onPressed: _validarEEnviar, 
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.vermelhoEscuro1,

@@ -272,41 +272,45 @@ class _EditarDoacaoState extends State<EditarDoacao> {
             final horizontalPadding = screenWidth * 0.04;
             final verticalSpacing = screenHeight * 0.02;
             final buttonWidth = screenWidth * 0.5;
-final maxContentWidth = screenWidth < 600 ? screenWidth * 0.95 : 550.0;
+            final maxContentWidth = screenWidth < 600 ? screenWidth * 0.95 : 550.0;
 
             return SingleChildScrollView(
               padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
               child: Align(
                 alignment: Alignment.topCenter,
                 child: ConstrainedBox(
-  constraints: BoxConstraints(maxWidth: maxContentWidth),
-  child: Column(
-    children: [
+                  constraints: BoxConstraints(maxWidth: maxContentWidth),
+                  child: Column(
+                    children: [
                       SizedBox(height: verticalSpacing * 2),
                       Stack(
-                        children: [
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: IconButton(
-                              icon: Icon(Icons.arrow_back_ios_new, color: AppColors.cinzaEscuro3, size: screenWidth * 0.06),
-                              onPressed: () {
-                                Navigator.pop(context);
-                              },
-                            ),
-                          ),
-                          Center(
-                            child: Text(
-                              'DOAPEGO',
-                              style: TextStyle(
-                                fontSize: screenWidth * 0.07,
-                                fontWeight: FontWeight.bold,
-                                fontFamily: 'Nunito',
-                                color: AppColors.amareloClaro,
-                              ),
-                            ),
-                          ),
-                        ],
+                children: [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: IconButton(
+                      icon: const Icon(
+                        Icons.arrow_back_ios_new,
+                        color: AppColors.cinzaEscuro3,
+                        size: 24,
                       ),
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                    ),
+                  ),
+                  const Center(
+                    child: Text(
+                      'DOAPEGO',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        fontFamily: 'Nunito',
+                        color: AppColors.amareloClaro,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
                       SizedBox(height: verticalSpacing * 1.5),
                       Center(
                         child: Text(
