@@ -1,7 +1,7 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:app_doapego/utils/colors.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-
 
 class Ong {
   final String nome;
@@ -32,7 +32,7 @@ class _HomeState extends State<Home> {
     setState(() {
       _selectedIndex = index;
       if (index == 2) {
-        Navigator.pushNamed(context, '/');
+        Navigator.pushNamed(context, '/configuracoes');
       } else if (index == 1) {
         Navigator.pushNamed(context, '/doar');
       }
@@ -40,59 +40,34 @@ class _HomeState extends State<Home> {
   }
 
   Future<List<Ong>> carregarOngs() async {
-    await Future.delayed(const Duration(seconds: 2));
-    return [
-      Ong(
-        nome: 'Mundo Encantado',
-        local: 'Barueri, SP',
-        imagem: 'assets/fotos/brinquedo.jpg',
-      ),
-      Ong(
-        nome: 'Criança Esperança e Prosperidade',
-        local: 'Balneário Camboriú, SC',
-        imagem: 'assets/fotos/brinquedo.jpg',
-      ),
-      Ong(
-        nome: 'Ong 4',
-        local: 'Recife, PE',
-        imagem: 'assets/fotos/brinquedo.jpg',
-      ),
-      Ong(
-        nome: 'Ong 5',
-        local: 'Recife, PE',
-        imagem: 'assets/fotos/brinquedo.jpg',
-      ),
-      Ong(
-        nome: 'Ong 6',
-        local: 'Recife, PE',
-        imagem: 'assets/fotos/brinquedo.jpg',
-      ),
-      Ong(
-        nome: 'Ong 7',
-        local: 'Recife, PE',
-        imagem: 'assets/fotos/brinquedo.jpg',
-      ),
-      Ong(
-        nome: 'Ong 8',
-        local: 'Recife, PE',
-        imagem: 'assets/fotos/brinquedo.jpg',
-      ),
-      Ong(
-        nome: 'Ong 9',
-        local: 'Recife, PE',
-        imagem: 'assets/fotos/brinquedo.jpg',
-      ),
-      Ong(
-        nome: 'Ong 10',
-        local: 'Recife, PE',
-        imagem: 'assets/fotos/brinquedo.jpg',
-      ),
-      Ong(
-        nome: 'Ong 11',
-        local: 'Recife, PE',
-        imagem: 'assets/fotos/brinquedo.jpg',
-      ),
-    ];
+    final url = Uri.parse('https://exemplo.com/api/ongs'); // trocar aqui depois
+
+    try {
+      final response = await http.get(url);
+
+      if (response.statusCode == 200) {
+        final List<dynamic> data = json.decode(response.body);
+
+        return data.map((item) => Ong(
+          nome: item['nome'],
+          local: item['local'],
+          imagem: item['imagem'],
+        )).toList();
+      } else {
+        throw Exception('Erro ao carregar ONGs do servidor');
+      }
+    } catch (e) {
+      print('Erro na requisição: $e');
+      // Fallback com dados locais
+      return [
+        Ong(nome: 'Ong Simulada 1', local: 'São Paulo, SP', imagem: 'assets/fotos/brinquedo.jpg'),
+        Ong(nome: 'Ong Simulada 2', local: 'Rio de Janeiro, RJ', imagem: 'assets/fotos/brinquedo.jpg'),
+        Ong(nome: 'Teste 1', local: 'Rio de Janeiro, RJ', imagem: 'assets/fotos/brinquedo.jpg'),
+        Ong(nome: 'Ong Simulada 1', local: 'São Paulo, SP', imagem: 'assets/fotos/brinquedo.jpg'),
+        Ong(nome: 'Ong Simulada 2', local: 'Rio de Janeiro, RJ', imagem: 'assets/fotos/brinquedo.jpg'),
+        Ong(nome: 'Teste 1', local: 'Rio de Janeiro, RJ', imagem: 'assets/fotos/brinquedo.jpg'),
+      ];
+    }
   }
 
   @override
@@ -102,14 +77,14 @@ class _HomeState extends State<Home> {
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
-            // some qnd rola
+            // Cabeçalho principal
             SliverAppBar(
               automaticallyImplyLeading: false,
               backgroundColor: Colors.white,
               elevation: 0,
               pinned: false,
               floating: false,
-              expandedHeight: 170,
+              expandedHeight: 200,
               flexibleSpace: FlexibleSpaceBar(
                 background: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16),
@@ -127,7 +102,7 @@ class _HomeState extends State<Home> {
                           ),
                         ),
                       ),
-                      SizedBox(height: 30),
+                      SizedBox(height: 32),
                       Center(
                         child: Text(
                           'Boas-vindas!',
@@ -139,7 +114,7 @@ class _HomeState extends State<Home> {
                           ),
                         ),
                       ),
-                      SizedBox(height: 10),
+                      SizedBox(height: 8),
                       Center(
                         child: Text(
                           'Doe brinquedos e transforme infâncias!',
@@ -156,13 +131,13 @@ class _HomeState extends State<Home> {
                 ),
               ),
             ),
-            // barra de pesquisa fixa
+            // Barra de pesquisa
             SliverAppBar(
               automaticallyImplyLeading: false,
               backgroundColor: Colors.white,
               elevation: 0,
               pinned: true,
-              toolbarHeight: 70,
+              toolbarHeight: 72,
               flexibleSpace: Padding(
                 padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
                 child: Align(
@@ -195,7 +170,7 @@ class _HomeState extends State<Home> {
                 ),
               ),
             ),
-            // lista de ONGs
+            // Lista de ONGs
             SliverPadding(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
               sliver: SliverToBoxAdapter(
@@ -204,9 +179,7 @@ class _HomeState extends State<Home> {
                   builder: (context, snapshot) {
                     if (snapshot.connectionState == ConnectionState.waiting) {
                       return const Center(
-                        child: CircularProgressIndicator(
-                          color: AppColors.cinzaClaro,
-                        ),
+                        child: CircularProgressIndicator(color: AppColors.cinzaClaro),
                       );
                     } else if (snapshot.hasError) {
                       return const Center(child: Text('Erro ao carregar ONGs'));
@@ -217,11 +190,11 @@ class _HomeState extends State<Home> {
                       return Column(
                         children: ongs.map((ong) {
                           return Container(
-                            margin: const EdgeInsets.only(bottom: 16),
-                            padding: const EdgeInsets.all(12),
+                            margin: const EdgeInsets.only(bottom: 24),
+                            padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
                               color: Colors.white,
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(8),
                               border: Border.all(color: Colors.grey.shade300),
                             ),
                             child: Row(
@@ -235,13 +208,13 @@ class _HomeState extends State<Home> {
                                     fit: BoxFit.cover,
                                   ),
                                 ),
-                                const SizedBox(width: 12),
+                                const SizedBox(width: 16),
                                 Expanded(
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Padding(
-                                        padding: const EdgeInsets.only(top: 4, bottom: 4),
+                                        padding: const EdgeInsets.symmetric(vertical: 4),
                                         child: Text(
                                           ong.nome,
                                           style: const TextStyle(
@@ -253,7 +226,6 @@ class _HomeState extends State<Home> {
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                       ),
-                                      const SizedBox(height: 4),
                                       Row(
                                         children: [
                                           const Icon(Icons.location_on, size: 16, color: AppColors.verdeEscuro1),
@@ -262,8 +234,9 @@ class _HomeState extends State<Home> {
                                             ong.local,
                                             style: const TextStyle(
                                               fontFamily: 'Poppins',
-                                              fontSize: 14,
+                                              fontSize: 12,
                                               color: AppColors.cinzaClaro,
+                                              
                                             ),
                                           ),
                                         ],
@@ -273,7 +246,8 @@ class _HomeState extends State<Home> {
                                         mainAxisAlignment: MainAxisAlignment.end,
                                         children: [
                                           ElevatedButton(
-                                            onPressed: () {},
+                                            onPressed: () 
+                                            => Navigator.pushNamed(context, '/doar'),
                                             style: ElevatedButton.styleFrom(
                                               backgroundColor: AppColors.vermelhoEscuro1,
                                               shape: RoundedRectangleBorder(
@@ -290,7 +264,8 @@ class _HomeState extends State<Home> {
                                           ),
                                           const SizedBox(width: 8),
                                           ElevatedButton(
-                                            onPressed: () {},
+                                            onPressed: () 
+                                            => Navigator.pushNamed(context, '/'),
                                             style: ElevatedButton.styleFrom(
                                               backgroundColor: Colors.white,
                                               foregroundColor: AppColors.vermelhoEscuro1,
@@ -322,10 +297,7 @@ class _HomeState extends State<Home> {
                 ),
               ),
             ),
-            // Adicione este SliverPadding extra para espaço no final:
-            SliverPadding(
-              padding: const EdgeInsets.only(bottom: 24),
-            ),
+            SliverPadding(padding: const EdgeInsets.only(bottom: 24)),
           ],
         ),
       ),
@@ -350,7 +322,7 @@ class _HomeState extends State<Home> {
           unselectedItemColor: Colors.grey,
           elevation: 0,
           selectedFontSize: 16,
-          unselectedFontSize: 14,
+          unselectedFontSize: 12,
           iconSize: 30,
           type: BottomNavigationBarType.fixed,
           items: [
