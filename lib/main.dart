@@ -78,7 +78,7 @@ class DoapegoApp extends StatelessWidget {
         '/novasenha': (context) => NovaSenhaPage(),
         '/ajuda': (context) => AjudaPage(),
         '/home': (context) => Home(),
-        '/minhasdoacoes': (context) => MinhasDoacoesPage(),
+        '/minhasdoacoes': (context) => MinhasDoacoes(),
       },
     );
   }
