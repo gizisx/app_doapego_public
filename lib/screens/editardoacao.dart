@@ -267,11 +267,11 @@ class _EditarDoacaoState extends State<EditarDoacao> {
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
-    final screenWidth = MediaQuery.of(context).size.width;
+            final screenWidth = MediaQuery.of(context).size.width;
             final screenHeight = MediaQuery.of(context).size.height;
             final horizontalPadding = screenWidth * 0.04;
             final verticalSpacing = screenHeight * 0.02;
-            final buttonWidth = screenWidth * 0.5;
+            final buttonWidth = screenWidth * 0.4;
             final maxContentWidth = screenWidth < 600 ? screenWidth * 0.95 : 550.0;
 
             return SingleChildScrollView(
@@ -625,7 +625,7 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                       SizedBox(height: verticalSpacing * 3),
                       SizedBox(
                         width: buttonWidth,
-                        height: screenHeight * 0.07,
+                        height: 48,
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.vermelhoEscuro1,
