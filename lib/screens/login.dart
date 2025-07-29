@@ -117,6 +117,9 @@ class _LoginPageState extends State<LoginPage> {
     const borderRadiusValue = 8.0;
     final screenWidth = MediaQuery.of(context).size.width;
     final buttonWidth = screenWidth * 0.4;
+    final screenHeight = MediaQuery.of(context).size.height;
+    final isSmallScreen = screenWidth < 400;
+
 
     return Scaffold(
       resizeToAvoidBottomInset: true,
@@ -136,7 +139,7 @@ class _LoginPageState extends State<LoginPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    const SizedBox(height: 24),
+                    SizedBox(height: screenHeight * 0.03),   
                     const Text(
                       'DOAPEGO',
                       style: TextStyle(
@@ -146,7 +149,7 @@ class _LoginPageState extends State<LoginPage> {
                         color: AppColors.amareloClaro,
                       ),
                     ),
-                    const SizedBox(height: 104),
+                    SizedBox(height: screenHeight * 0.10),                    
                     const Text(
                       'LOGIN',
                       style: TextStyle(
@@ -156,7 +159,7 @@ class _LoginPageState extends State<LoginPage> {
                         color: AppColors.verdeEscuro1,
                       ),
                     ),
-                    const SizedBox(height: 64),
+                    SizedBox(height: screenHeight * 0.06),
                     // Campo E-mail
                     Align(
                       alignment: Alignment.centerLeft,

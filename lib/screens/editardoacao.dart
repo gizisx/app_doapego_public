@@ -73,86 +73,197 @@ class _EditarDoacaoState extends State<EditarDoacao> {
   }
 
   void _mostrarMaisFotosEditar(BuildContext context) {
-    showDialog(
-      context: context,
-      barrierDismissible: true,
-      builder: (context) {
-        final screenWidth = MediaQuery.of(context).size.width;
-        return Dialog(
-          backgroundColor: Colors.transparent,
-          insetPadding: EdgeInsets.all(screenWidth * 0.04),
-          child: StatefulBuilder( // Use StatefulBuilder para atualizar o estado dentro do diálogo
-            builder: (BuildContext context, StateSetter dialogSetState) {
-              return Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(24),
-                ),
-                padding: EdgeInsets.all(screenWidth * 0.04),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min, // Garante que a coluna ocupe o mínimo de espaço
-                  children: [
-                    Text(
-                      'Mais Fotos',
-                      style: TextStyle(
-                        fontSize: screenWidth * 0.06,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.vermelhoClaro,
-                        fontFamily: 'Poppins',
-                      ),
+  showDialog(
+    context: context,
+    barrierDismissible: true,
+    builder: (context) {
+      final screenWidth = MediaQuery.of(context).size.width;
+
+      return Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: EdgeInsets.all(screenWidth * 0.04),
+        child: StatefulBuilder(
+          builder: (BuildContext context, StateSetter dialogSetState) {
+            // Quantidade total de fotos (main + adicionais)
+            final int totalFotos = (_mainImage != null ? 1 : 0) + maisFotosLinks.length;
+
+            return Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(24),
+              ),
+              padding: EdgeInsets.all(screenWidth * 0.04),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Mais Fotos',
+                    style: TextStyle(
+                      fontSize: screenWidth * 0.06,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.vermelhoClaro,
+                      fontFamily: 'Poppins',
                     ),
-                    SizedBox(height: screenWidth * 0.08),
-                    maisFotosLinks.isEmpty
-                        ? Column(
-                            children: [
-                              const Text('Nenhuma foto adicional.', style: TextStyle(fontFamily: 'Poppins', color: AppColors.cinzaEscuro)),
-                              SizedBox(height: screenWidth * 0.03),
-                              ElevatedButton(
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.verdeClaro,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
+                  ),
+                  SizedBox(height: screenWidth * 0.06),
+
+                  totalFotos == 0
+                      ? Column(
+                          children: [
+                            const Text(
+                              'Nenhuma foto disponível.',
+                              style: TextStyle(
+                                fontFamily: 'Poppins',
+                                color: AppColors.cinzaEscuro,
+                              ),
+                            ),
+                            SizedBox(height: screenWidth * 0.03),
+                            ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.verdeClaro,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
-                                onPressed: () => _adicionarMaisFotos(dialogSetState), // Passa o dialogSetState
-                                child: Text('Adicionar Fotos', style: TextStyle(fontFamily: 'Poppins', fontSize: screenWidth * 0.04)),
                               ),
-                            ],
-                          )
-                        : Flexible( // Use Flexible para que o GridView se ajuste ao espaço disponível
-                            child: GridView.builder(
-                              shrinkWrap: true, // Importante para o GridView ocupar apenas o espaço necessário
-                              physics: const NeverScrollableScrollPhysics(), // Impede o scroll do GridView, se o pai já for scrollable
-                              itemCount: maisFotosLinks.length + 1,
-                              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
-                                crossAxisSpacing: screenWidth * 0.02,
-                                mainAxisSpacing: screenWidth * 0.02,
-                                childAspectRatio: 1.0, // Garante que as células da grade sejam quadradas
+                              onPressed: () => _adicionarMaisFotos(dialogSetState),
+                              child: Text(
+                                'Adicionar Fotos',
+                                style: TextStyle(
+                                  fontFamily: 'Poppins',
+                                  fontSize: screenWidth * 0.04,
+                                ),
                               ),
-                              itemBuilder: (context, index) {
-                                if (index == maisFotosLinks.length) {
-                                  // Card para adicionar fotos novas
-                                  return GestureDetector(
-                                    onTap: () => _adicionarMaisFotos(dialogSetState), // Passa o dialogSetState
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                        color: Colors.grey[200],
-                                        borderRadius: BorderRadius.circular(8),
-                                        border: Border.all(color: AppColors.cinzaClaro, width: 1),
-                                      ),
-                                      child: Column(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          Icon(Icons.add_a_photo, size: screenWidth * 0.1, color: AppColors.cinzaClaro),
-                                          Text('Adicionar', style: TextStyle(fontSize: screenWidth * 0.035, color: AppColors.cinzaClaro)),
-                                        ],
-                                      ),
+                            ),
+                          ],
+                        )
+                      : Flexible(
+                          child: GridView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: totalFotos + 1, // +1 para botão adicionar
+                            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              crossAxisSpacing: screenWidth * 0.02,
+                              mainAxisSpacing: screenWidth * 0.02,
+                              childAspectRatio: 1,
+                            ),
+                            itemBuilder: (context, index) {
+                              // Botão adicionar fotos no final
+                              if (index == totalFotos) {
+                                return GestureDetector(
+                                  onTap: () => _adicionarMaisFotos(dialogSetState),
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      color: Colors.grey[200],
+                                      borderRadius: BorderRadius.circular(8),
+                                      border: Border.all(color: AppColors.cinzaClaro, width: 1),
                                     ),
+                                    child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Icon(Icons.add_a_photo, size: screenWidth * 0.1, color: AppColors.cinzaClaro),
+                                        Text('Adicionar', style: TextStyle(fontSize: screenWidth * 0.035, color: AppColors.cinzaClaro)),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              }
+
+                              // Se tiver mainImage, o índice 0 é ela
+                              if (_mainImage != null) {
+                                if (index == 0) {
+                                  // Imagem principal
+                                  return Stack(
+                                    children: [
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(8),
+                                        child: _buildImage(_mainImage!, double.infinity),
+                                      ),
+                                      Positioned(
+                                        bottom: screenWidth * 0.01,
+                                        right: screenWidth * 0.01,
+                                        child: Container(
+                                          padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.025, vertical: screenWidth * 0.005),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.vermelhoClaro.withOpacity(0.8),
+                                            borderRadius: BorderRadius.circular(6),
+                                          ),
+                                          child: Text(
+                                            'Principal',
+                                            style: TextStyle(
+                                              fontFamily: 'Poppins',
+                                              fontSize: screenWidth * 0.035,
+                                              color: Colors.white,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      Positioned(
+                                        top: screenWidth * 0.01,
+                                        right: screenWidth * 0.01,
+                                        child: GestureDetector(
+                                          onTap: () async {
+                                            final XFile? nova = await _picker.pickImage(source: ImageSource.gallery);
+                                            if (nova != null) {
+                                              dialogSetState(() {
+                                                setState(() {
+                                                  _mainImage = nova;
+                                                });
+                                              });
+                                            }
+                                          },
+                                          child: Container(
+                                            decoration: BoxDecoration(
+                                              color: AppColors.laranjaClaro,
+                                              borderRadius: BorderRadius.circular(8),
+                                            ),
+                                            padding: EdgeInsets.all(screenWidth * 0.015),
+                                            child: Icon(
+                                              Icons.edit,
+                                              size: screenWidth * 0.05,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      Positioned(
+                                        bottom: screenWidth * 0.01,
+                                        left: screenWidth * 0.01,
+                                        child: GestureDetector(
+                                          onTap: () {
+                                            dialogSetState(() {
+                                              setState(() {
+                                                // Excluir mainImage
+                                                _mainImage = null;
+                                                // Se tiver mais fotos na lista, promove a primeira a mainImage e remove ela da lista
+                                                if (maisFotosLinks.isNotEmpty) {
+                                                  _mainImage = maisFotosLinks.removeAt(0);
+                                                }
+                                              });
+                                            });
+                                          },
+                                          child: Container(
+                                            decoration: BoxDecoration(
+                                              color: Colors.red.withOpacity(0.8),
+                                              borderRadius: BorderRadius.circular(8),
+                                            ),
+                                            padding: EdgeInsets.all(screenWidth * 0.015),
+                                            child: Icon(
+                                              Icons.delete,
+                                              size: screenWidth * 0.05,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   );
                                 }
 
-                                final foto = maisFotosLinks[index];
+                                // Se não for o índice 0, acessa a lista de fotos adicionais
+                                final indexAjustado = index - 1;
+                                final foto = maisFotosLinks[indexAjustado];
 
                                 return Stack(
                                   children: [
@@ -164,7 +275,7 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                                       top: screenWidth * 0.01,
                                       right: screenWidth * 0.01,
                                       child: GestureDetector(
-                                        onTap: () => _trocarFotoNaLista(dialogSetState, index), // Passa o dialogSetState
+                                        onTap: () => _trocarFotoNaLista(dialogSetState, indexAjustado),
                                         child: Container(
                                           decoration: BoxDecoration(
                                             color: AppColors.laranjaClaro,
@@ -183,7 +294,13 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                                       bottom: screenWidth * 0.01,
                                       left: screenWidth * 0.01,
                                       child: GestureDetector(
-                                        onTap: () => _removerFotoNaLista(dialogSetState, index), // Passa o dialogSetState
+                                        onTap: () {
+                                          dialogSetState(() {
+                                            setState(() {
+                                              maisFotosLinks.removeAt(indexAjustado);
+                                            });
+                                          });
+                                        },
                                         child: Container(
                                           decoration: BoxDecoration(
                                             color: Colors.red.withOpacity(0.8),
@@ -200,33 +317,189 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                                     ),
                                   ],
                                 );
-                              },
-                            ),
+                              } else {
+                                // Se não tiver mainImage, todas as fotos estão na lista
+                                final foto = maisFotosLinks[index];
+
+                                // Na ausência de mainImage, a primeira foto da lista vira principal visualmente (índice 0)
+                                return Stack(
+                                  children: [
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(8),
+                                      child: _buildImage(foto, double.infinity),
+                                    ),
+                                    if (index == 0)
+                                      Positioned(
+                                        bottom: screenWidth * 0.01,
+                                        right: screenWidth * 0.01,
+                                        child: Container(
+                                          padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.025, vertical: screenWidth * 0.005),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.vermelhoClaro.withOpacity(0.8),
+                                            borderRadius: BorderRadius.circular(6),
+                                          ),
+                                          child: Text(
+                                            'Principal',
+                                            style: TextStyle(
+                                              fontFamily: 'Poppins',
+                                              fontSize: screenWidth * 0.035,
+                                              color: Colors.white,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    Positioned(
+                                      top: screenWidth * 0.01,
+                                      right: screenWidth * 0.01,
+                                      child: GestureDetector(
+                                        onTap: () => _trocarFotoNaLista(dialogSetState, index),
+                                        child: Container(
+                                          decoration: BoxDecoration(
+                                            color: AppColors.laranjaClaro,
+                                            borderRadius: BorderRadius.circular(8),
+                                          ),
+                                          padding: EdgeInsets.all(screenWidth * 0.015),
+                                          child: Icon(
+                                            Icons.edit,
+                                            size: screenWidth * 0.05,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    Positioned(
+                                      bottom: screenWidth * 0.01,
+                                      left: screenWidth * 0.01,
+                                      child: GestureDetector(
+                                        onTap: () {
+                                          dialogSetState(() {
+                                            setState(() {
+                                              maisFotosLinks.removeAt(index);
+                                            });
+                                          });
+                                        },
+                                        child: Container(
+                                          decoration: BoxDecoration(
+                                            color: Colors.red.withOpacity(0.8),
+                                            borderRadius: BorderRadius.circular(8),
+                                          ),
+                                          padding: EdgeInsets.all(screenWidth * 0.015),
+                                          child: Icon(
+                                            Icons.delete,
+                                            size: screenWidth * 0.05,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              }
+                            },
                           ),
-                    SizedBox(height: screenWidth * 0.03),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.verdeClaro,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
                         ),
+
+                  SizedBox(height: screenWidth * 0.03),
+
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.verdeClaro,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      onPressed: () {
-                        // Quando o diálogo é fechado, o setState do widget pai é chamado para refletir as mudanças
-                        setState(() {});
-                        Navigator.of(context).pop();
-                      },
-                      child: Text('Fechar', style: TextStyle(fontFamily: 'Poppins', fontSize: screenWidth * 0.04)),
                     ),
-                  ],
-                ),
-              );
-            },
+                    onPressed: () {
+                      setState(() {});
+                      Navigator.of(context).pop();
+                    },
+                    child: Text(
+                      'Fechar',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: screenWidth * 0.04,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      );
+    },
+  );
+}
+
+
+Widget _buildFotoComAcoes({
+  required BuildContext context,
+  required double screenWidth,
+  required dynamic foto,
+  required VoidCallback onEditar,
+  required VoidCallback onExcluir,
+  String? label,
+}) {
+  return Stack(
+    children: [
+      ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: _buildImage(foto, double.infinity),
+      ),
+      Positioned(
+        top: screenWidth * 0.01,
+        right: screenWidth * 0.01,
+        child: GestureDetector(
+          onTap: onEditar,
+          child: Container(
+            decoration: BoxDecoration(
+              color: AppColors.laranjaClaro,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            padding: EdgeInsets.all(screenWidth * 0.015),
+            child: Icon(Icons.edit, size: screenWidth * 0.05, color: Colors.white),
           ),
-        );
-      },
-    );
-  }
+        ),
+      ),
+      Positioned(
+        bottom: screenWidth * 0.01,
+        left: screenWidth * 0.01,
+        child: GestureDetector(
+          onTap: onExcluir,
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.red.withOpacity(0.8),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            padding: EdgeInsets.all(screenWidth * 0.015),
+            child: Icon(Icons.delete, size: screenWidth * 0.05, color: Colors.white),
+          ),
+        ),
+      ),
+      if (label != null)
+        Positioned(
+          bottom: screenWidth * 0.01,
+          right: screenWidth * 0.01,
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.02, vertical: screenWidth * 0.01),
+            decoration: BoxDecoration(
+              color: AppColors.verdeClaro,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              label,
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                color: Colors.white,
+                fontSize: screenWidth * 0.03,
+              ),
+            ),
+          ),
+        ),
+    ],
+  );
+}
+
 
   // Função _buildImage para lidar com diferentes tipos de imagem
   Widget _buildImage(dynamic foto, double size) {

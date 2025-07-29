@@ -163,8 +163,7 @@ class _CriarDoacaoPageState extends State<Doar> {
       borderSide: const BorderSide(color: AppColors.cinzaClaro), 
     );
     final screenWidget = MediaQuery.of(context).size.width;
-        final buttonWidth = screenWidget * 0.40;
-
+    final buttonWidth = screenWidget * 0.40;
 
     return Scaffold(
       backgroundColor: Colors.white,
