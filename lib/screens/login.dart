@@ -115,6 +115,8 @@ class _LoginPageState extends State<LoginPage> {
     const verticalPadding = 32.0;
     const fieldHeight = 56.0;
     const borderRadiusValue = 8.0;
+    final screenWidth = MediaQuery.of(context).size.width;
+    final buttonWidth = screenWidth * 0.4;
 
     return Scaffold(
       resizeToAvoidBottomInset: true,
@@ -144,7 +146,7 @@ class _LoginPageState extends State<LoginPage> {
                         color: AppColors.amareloClaro,
                       ),
                     ),
-                    const SizedBox(height: 32),
+                    const SizedBox(height: 104),
                     const Text(
                       'LOGIN',
                       style: TextStyle(
@@ -296,7 +298,7 @@ class _LoginPageState extends State<LoginPage> {
                         },
                       ),
                     ),
-                    const SizedBox(height: 48),
+                    const SizedBox(height: 24),
                     TextButton(
                       onPressed: () =>
                           Navigator.pushNamed(context, '/recuperarsenha'),
@@ -311,17 +313,18 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 32),
+                    const SizedBox(height: 56),
                     // Botão ENTRAR
-                    FractionallySizedBox(
-                      widthFactor: 0.6,
-                      child: SizedBox(
+                    SizedBox(
+                        width: buttonWidth,
+                        height: 48,                      
+                        child: SizedBox(
                         child: ElevatedButton(
                           onPressed: _loading ? null : _handleLogin,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.vermelhoEscuro1,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(32),
+                              borderRadius: BorderRadius.circular(24),
                             ),
                           ),
                           child: _loading
@@ -332,7 +335,7 @@ class _LoginPageState extends State<LoginPage> {
                                   'ENTRAR',
                                   style: TextStyle(
                                     fontFamily: 'Poppins',
-                                    fontSize: 24,
+                                    fontSize: 20,
                                     color: Colors.white,
                                   ),
                                 ),
