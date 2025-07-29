@@ -10,22 +10,48 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
   final TextEditingController _senhaController = TextEditingController();
   final TextEditingController _confirmarSenhaController = TextEditingController();
 
+  void _mostrarSnackBar(String mensagem, Color cor) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          mensagem,
+          style: const TextStyle(
+            fontFamily: 'Poppins',
+            fontWeight: FontWeight.w600,
+            color: Colors.white,
+          ),
+        ),
+        backgroundColor: cor,
+        behavior: SnackBarBehavior.floating,
+        margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16), // borda 16 igual ao seu código
+        ),
+        duration: const Duration(seconds: 3),
+        elevation: 10,
+      ),
+    );
+  }
+
   void _salvarSenha() {
     String senha = _senhaController.text;
     String confirmar = _confirmarSenhaController.text;
 
     if (senha.isEmpty || confirmar.isEmpty) {
-      print('Campos vazios');
+      _mostrarSnackBar('Por favor, insira a senha.', AppColors.vermelhoEscuro1);
       return;
     }
 
     if (senha != confirmar) {
-      print('As senhas não coincidem!');
+      _mostrarSnackBar('As senhas não coincidem!', AppColors.vermelhoEscuro1);
       return;
     }
 
-    // Lógica para salvar a nova senha
     print('Nova senha salva: $senha');
+    _mostrarSnackBar('Senha salva com sucesso!', AppColors.verdeEscuro1);
+
+    // Navegar para login após salvar
+    Navigator.pushReplacementNamed(context, '/login');
   }
 
   @override
@@ -34,11 +60,11 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
       backgroundColor: Colors.white,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
+          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 32.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const SizedBox(height: 40),
+              const SizedBox(height: 24),
               const Align(
                 alignment: Alignment.topCenter,
                 child: Text(
@@ -51,38 +77,37 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
                   ),
                 ),
               ),
-              const SizedBox(height: 5),
-              const SizedBox(height: 40),
+              const SizedBox(height: 32),
               const Center(
                 child: Text(
                   'NOVA SENHA',
                   style: TextStyle(
                     fontFamily: 'Poppins',
-                    fontSize: 40,
+                    fontSize: 32,
                     fontWeight: FontWeight.bold,
                     color: AppColors.verdeEscuro1,
                   ),
                 ),
               ),
-              const SizedBox(height: 40),
+              const SizedBox(height: 32),
               const Text(
                 'Escolha uma nova senha segura\ne clique em salvar.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 20,
+                  fontSize: 16,
                   fontWeight: FontWeight.w600,
                   fontFamily: 'Poppins',
                   color: AppColors.cinzaEscuro2,
                 ),
               ),
-              const SizedBox(height: 70),
+              const SizedBox(height: 72),
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
                   'Senha',
                   style: TextStyle(
                     fontFamily: 'Poppins',
-                    fontSize: 18,
+                    fontSize: 16,
                     fontWeight: FontWeight.w600,
                     color: AppColors.cinzaEscuro,
                   ),
@@ -122,7 +147,7 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
                   'Confirme a senha',
                   style: TextStyle(
                     fontFamily: 'Poppins',
-                    fontSize: 18,
+                    fontSize: 16,
                     fontWeight: FontWeight.w600,
                     color: AppColors.cinzaEscuro,
                   ),
@@ -155,17 +180,17 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
                 ),
                 cursorColor: AppColors.cinzaEscuro,
               ),
-              const SizedBox(height: 100),
+              const SizedBox(height: 104),
               SizedBox(
-                width: 200,
+                width: 216, // mesma largura do botão CONTINUAR
                 child: ElevatedButton(
                   onPressed: _salvarSenha,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.vermelhoEscuro1,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(38),
+                      borderRadius: BorderRadius.circular(40), // mesma borda
                     ),
-                    padding: const EdgeInsets.symmetric(vertical: 18),
+                    padding: const EdgeInsets.symmetric(vertical: 16),
                     elevation: 0,
                   ),
                   child: const Text(
@@ -173,7 +198,7 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontFamily: 'Poppins',
-                      fontSize: 20,
+                      fontSize: 24,
                       color: Colors.white,
                     ),
                   ),

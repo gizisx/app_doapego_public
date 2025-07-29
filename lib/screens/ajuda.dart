@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:app_doapego/utils/colors.dart';
 
 class AjudaPage extends StatefulWidget {
@@ -10,14 +9,38 @@ class AjudaPage extends StatefulWidget {
 }
 
 class _AjudaPageState extends State<AjudaPage> {
-  int _selectedIndex = 2; // Perfil como selecionado
+  int _selectedIndex = 2;
 
-  final perguntas = [
-    'Como posso fazer uma doação?',
-    'Há um limite mínimo ou máximo de brinquedos para doar?',
-    'Posso acompanhar minhas doações realizadas?',
-    'O que fazer se eu esquecer minha senha?',
+  final List<Map<String, String>> perguntasERespostas = [
+    {
+      'pergunta': 'Como posso fazer uma doação?',
+      'resposta':
+          'Para fazer uma doação, basta acessar a seção de doações no app e seguir as instruções para escolher os brinquedos e o destinatário.',
+    },
+    {
+      'pergunta': 'Há um limite mínimo ou máximo de brinquedos para doar?',
+      'resposta':
+          'Não há limite mínimo ou máximo. Você pode doar a quantidade que desejar!',
+    },
+    {
+      'pergunta': 'Posso acompanhar minhas doações realizadas?',
+      'resposta':
+          'Sim! Na seção de perfil, você pode acompanhar o status e histórico das suas doações.',
+    },
+    {
+      'pergunta': 'O que fazer se eu esquecer minha senha?',
+      'resposta':
+          'Use a opção "Esqueci minha senha" na tela de login para redefinir sua senha por e-mail.',
+    },
   ];
+
+  List<bool> _expanded = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _expanded = List<bool>.filled(perguntasERespostas.length, false);
+  }
 
   void _onItemTapped(int index) {
     setState(() {
@@ -26,15 +49,21 @@ class _AjudaPageState extends State<AjudaPage> {
 
     switch (index) {
       case 0:
-        Navigator.pushReplacementNamed(context, '/home'); // Ajuste para sua rota
+        Navigator.pushReplacementNamed(context, '/home');
         break;
       case 1:
-        Navigator.pushReplacementNamed(context, '/doacoes'); // Ajuste para sua rota
+        Navigator.pushReplacementNamed(context, '/doacoes');
         break;
       case 2:
-        Navigator.pushReplacementNamed(context, '/perfil'); // Ajuste para sua rota
+        Navigator.pushReplacementNamed(context, '/perfil');
         break;
     }
+  }
+
+  void _toggleExpand(int index) {
+    setState(() {
+      _expanded[index] = !_expanded[index];
+    });
   }
 
   @override
@@ -45,7 +74,7 @@ class _AjudaPageState extends State<AjudaPage> {
         backgroundColor: Colors.white,
         elevation: 0,
         toolbarHeight: 100,
-        leadingWidth: 70,
+        leadingWidth: 72,
         leading: IconButton(
           icon: const Icon(
             Icons.arrow_back_ios_new,
@@ -53,13 +82,14 @@ class _AjudaPageState extends State<AjudaPage> {
             size: 24,
           ),
           onPressed: () {
-            Navigator.pop(context);
+            Navigator.pushReplacementNamed(context, '/configuracoes'); // Aqui
           },
         ),
         titleSpacing: 0,
         title: const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            SizedBox(height: 0),
             Text(
               'DOAPEGO',
               style: TextStyle(
@@ -77,49 +107,80 @@ class _AjudaPageState extends State<AjudaPage> {
         padding: const EdgeInsets.symmetric(horizontal: 24.0),
         child: Column(
           children: [
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             const Text(
               'Ajuda',
               style: TextStyle(
                 fontFamily: 'Poppins',
-                fontSize: 34,
+                fontSize: 32,
                 fontWeight: FontWeight.bold,
                 color: AppColors.verdeEscuro1,
               ),
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: 40),
+            ...List.generate(perguntasERespostas.length, (index) {
+              final pergunta = perguntasERespostas[index]['pergunta']!;
+              final resposta = perguntasERespostas[index]['resposta']!;
+              final isExpanded = _expanded[index];
 
-            // Lista de perguntas
-            ...perguntas.map((pergunta) => Padding(
-              padding: const EdgeInsets.only(bottom: 16.0),
-              child: Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  border: Border.all(color: AppColors.cinzaClaro),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.help_outline, color: AppColors.vermelhoEscuro1),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        pergunta,
-                        style: const TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.cinzaEscuro3,
-                        ),
-                      ),
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 16.0),
+                child: InkWell(
+                  onTap: () => _toggleExpand(index),
+                  borderRadius: BorderRadius.circular(16),
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: AppColors.cinzaClaro),
+                      borderRadius: BorderRadius.circular(16),
                     ),
-                  ],
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.help_outline,
+                                color: AppColors.vermelhoEscuro1),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Text(
+                                pergunta,
+                                style: const TextStyle(
+                                  fontFamily: 'Poppins',
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.cinzaEscuro3,
+                                ),
+                              ),
+                            ),
+                            Icon(
+                              isExpanded
+                                  ? Icons.keyboard_arrow_up
+                                  : Icons.keyboard_arrow_down,
+                              color: AppColors.vermelhoEscuro1,
+                              size: 24,
+                            ),
+                          ],
+                        ),
+                        if (isExpanded) ...[
+                          const SizedBox(height: 16),
+                          Text(
+                            resposta,
+                            style: const TextStyle(
+                              fontFamily: 'Poppins',
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                              color: AppColors.cinzaEscuro2,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
                 ),
-              ),
-            )),
-
+              );
+            }),
             const SizedBox(height: 24),
-
             const Text(
               'Há alguma dúvida que não foi respondida?\nEntre em contato: (11) 84002-8022',
               textAlign: TextAlign.center,
@@ -127,18 +188,15 @@ class _AjudaPageState extends State<AjudaPage> {
                 fontSize: 16,
                 fontFamily: 'Poppins',
                 fontWeight: FontWeight.w600,
-                color: AppColors.cinzaEscuro2,
+                color: AppColors.cinzaClaro,
               ),
             ),
-
             const SizedBox(height: 32),
           ],
         ),
       ),
-
-      // Bottom Navigation Bar padronizado
       bottomNavigationBar: Container(
-        height: 70,
+        height: 72,
         decoration: BoxDecoration(
           color: Colors.white,
           boxShadow: [
@@ -158,24 +216,24 @@ class _AjudaPageState extends State<AjudaPage> {
           unselectedItemColor: Colors.grey,
           elevation: 0,
           selectedFontSize: 16,
-          unselectedFontSize: 14,
-          iconSize: 30,
+          unselectedFontSize: 16,
+          iconSize: 32,
           type: BottomNavigationBarType.fixed,
           items: [
             BottomNavigationBarItem(
-              icon: Icon(_selectedIndex == 0 ? Icons.home : Icons.home_outlined),
+              icon: Icon(
+                  _selectedIndex == 0 ? Icons.home : Icons.home_outlined),
               label: 'Início',
             ),
             BottomNavigationBarItem(
-              icon: Icon(
-                _selectedIndex == 1
-                    ? Icons.volunteer_activism
-                    : Icons.volunteer_activism_outlined,
-              ),
+              icon: Icon(_selectedIndex == 1
+                  ? Icons.volunteer_activism
+                  : Icons.volunteer_activism_outlined),
               label: 'Doações',
             ),
             BottomNavigationBarItem(
-              icon: Icon(_selectedIndex == 2 ? Icons.person : Icons.person_outline),
+              icon:
+                  Icon(_selectedIndex == 2 ? Icons.person : Icons.person_outline),
               label: 'Perfil',
             ),
           ],

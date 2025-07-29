@@ -32,9 +32,9 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
         ),
         backgroundColor: AppColors.verdeEscuro1,
         behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
         ),
         duration: const Duration(seconds: 3),
         elevation: 10,
@@ -55,7 +55,7 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
               const Align(
                 alignment: Alignment.topCenter,
                 child: Padding(
-                  padding: EdgeInsets.only(top: 40.0),
+                  padding: EdgeInsets.only(top: 56.0),
                   child: Text(
                     'DOAPEGO',
                     style: TextStyle(
@@ -67,38 +67,38 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
                   ),
                 ),
               ),
-              const SizedBox(height: 5),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
+              const SizedBox(height: 32),
               const Center(
                 child: Text(
                   'VERIFICAR E-MAIL',
                   style: TextStyle(
                     fontFamily: 'Poppins',
-                    fontSize: 40,
+                    fontSize: 32,
                     fontWeight: FontWeight.bold,
                     color: AppColors.verdeEscuro1,
                   ),
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 32),
               Text(
                 'Informe o código de verificação\nque enviamos para o e-mail\nexemplo@email.com',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 20,
+                  fontSize: 16,
                   fontWeight: FontWeight.w600,
                   fontFamily: 'Poppins',
                   color: AppColors.cinzaEscuro2,
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 16),
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
                   'Código',
                   style: TextStyle(
                     fontFamily: 'Poppins',
-                    fontSize: 18,
+                    fontSize: 16,
                     fontWeight: FontWeight.w600,
                     color: AppColors.cinzaEscuro,
                   ),
@@ -131,17 +131,17 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
                 keyboardType: TextInputType.text,
                 cursorColor: AppColors.cinzaEscuro,
               ),
-              const SizedBox(height: 100),
+              const SizedBox(height: 104),
               SizedBox(
-                width: 200,
+                width: 216,
                 child: ElevatedButton(
                   onPressed: _continuar,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.vermelhoEscuro1,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(38),
+                      borderRadius: BorderRadius.circular(40),
                     ),
-                    padding: const EdgeInsets.symmetric(vertical: 18),
+                    padding: const EdgeInsets.symmetric(vertical: 16),
                     elevation: 0,
                   ),
                   child: const Text(
@@ -149,19 +149,19 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontFamily: 'Poppins',
-                      fontSize: 20,
+                      fontSize: 24,
                       color: Colors.white,
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: 300),
+              const SizedBox(height: 304),
               const Text(
                 'O código não chegou?',
                 style: TextStyle(
                   color: AppColors.cinzaClaro,
                   fontFamily: 'Poppins',
-                  fontSize: 14,
+                  fontSize: 16,
                 ),
               ),
               TextButton(
@@ -171,7 +171,7 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
                   style: TextStyle(
                     color: AppColors.cinzaEscuro2,
                     fontWeight: FontWeight.w600,
-                    fontSize: 14,
+                    fontSize: 16,
                     decoration: TextDecoration.underline,
                     fontFamily: 'Poppins',
                   ),
