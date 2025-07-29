@@ -21,6 +21,7 @@ class Home extends StatefulWidget {
 class _HomeState extends State<Home> {
   late Future<List<Ong>> _ongsFuture;
   int _selectedIndex = 0;
+  bool _isSearchHovered = false;
 
   @override
   void initState() {
@@ -142,30 +143,34 @@ class _HomeState extends State<Home> {
                 padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
                 child: Align(
                   alignment: Alignment.bottomCenter,
-                  child: TextField(
-                    decoration: InputDecoration(
-                      hintText: 'Pesquisar ONGs...',
-                      hintStyle: const TextStyle(
-                        color: AppColors.cinzaClaro,
-                        fontFamily: 'Poppins',
+                  child: MouseRegion(
+                    onEnter: (_) => setState(() => _isSearchHovered = true),
+                    onExit: (_) => setState(() => _isSearchHovered = false),
+                    child: TextField(
+                      decoration: InputDecoration(
+                        hintText: 'Pesquisar ONGs...',
+                        hintStyle: const TextStyle(
+                          color: AppColors.cinzaClaro,
+                          fontFamily: 'Poppins',
+                        ),
+                        prefixIcon: const Icon(Icons.search, color: AppColors.cinzaClaro),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(color: AppColors.cinzaClaro, width: 2),
+                        ),
+                        filled: true,
+                        fillColor: _isSearchHovered ? const Color.fromARGB(136, 241, 241, 241) : Colors.white,
                       ),
-                      prefixIcon: const Icon(Icons.search, color: AppColors.cinzaClaro),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        borderSide: const BorderSide(color: AppColors.cinzaClaro),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        borderSide: const BorderSide(color: AppColors.cinzaClaro),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        borderSide: const BorderSide(color: AppColors.cinzaClaro, width: 2),
-                      ),
-                      filled: true,
-                      fillColor: Colors.white,
+                      cursorColor: AppColors.cinzaEscuro,
                     ),
-                    cursorColor: AppColors.cinzaEscuro,
                   ),
                 ),
               ),
@@ -241,44 +246,50 @@ class _HomeState extends State<Home> {
                                           ),
                                         ],
                                       ),
-                                      const SizedBox(height: 8),
+                                      const SizedBox(height: 16),
                                       Row(
                                         mainAxisAlignment: MainAxisAlignment.end,
                                         children: [
-                                          ElevatedButton(
-                                            onPressed: () 
-                                            => Navigator.pushNamed(context, '/doar'),
-                                            style: ElevatedButton.styleFrom(
-                                              backgroundColor: AppColors.vermelhoEscuro1,
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius: BorderRadius.circular(24),
+                                          SizedBox(
+                                            width: 96,
+                                            child: ElevatedButton(
+                                              onPressed: () => Navigator.pushNamed(context, '/doar'),
+                                              style: ElevatedButton.styleFrom(
+                                                backgroundColor: AppColors.vermelhoEscuro1,
+                                                shape: RoundedRectangleBorder(
+                                                  borderRadius: BorderRadius.circular(24),
+                                                ),
+                                                padding: const EdgeInsets.symmetric(vertical: 16), // reduz altura
                                               ),
-                                            ),
-                                            child: const Text(
-                                              'DOAR',
-                                              style: TextStyle(
-                                                fontFamily: 'Poppins',
-                                                fontWeight: FontWeight.bold,
+                                              child: const Text(
+                                                'DOAR',
+                                                style: TextStyle(
+                                                  fontFamily: 'Poppins',
+                                                  fontWeight: FontWeight.bold,
+                                                ),
                                               ),
                                             ),
                                           ),
                                           const SizedBox(width: 8),
-                                          ElevatedButton(
-                                            onPressed: () 
-                                            => Navigator.pushNamed(context, '/'),
-                                            style: ElevatedButton.styleFrom(
-                                              backgroundColor: Colors.white,
-                                              foregroundColor: AppColors.vermelhoEscuro1,
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius: BorderRadius.circular(24),
-                                                side: const BorderSide(color: AppColors.vermelhoEscuro1),
+                                          SizedBox(
+                                            width: 104,
+                                            child: ElevatedButton(
+                                              onPressed: () => Navigator.pushNamed(context, '/'), // ver mais
+                                              style: ElevatedButton.styleFrom(
+                                                backgroundColor: Colors.white,
+                                                foregroundColor: AppColors.vermelhoEscuro1,
+                                                shape: RoundedRectangleBorder(
+                                                  borderRadius: BorderRadius.circular(24),
+                                                  side: const BorderSide(color: AppColors.vermelhoEscuro1),
+                                                ),
+                                                padding: const EdgeInsets.symmetric(vertical: 16), // reduz altura
                                               ),
-                                            ),
-                                            child: const Text(
-                                              'VER MAIS',
-                                              style: TextStyle(
-                                                fontFamily: 'Poppins',
-                                                fontWeight: FontWeight.bold,
+                                              child: const Text(
+                                                'VER MAIS',
+                                                style: TextStyle(
+                                                  fontFamily: 'Poppins',
+                                                  fontWeight: FontWeight.bold,
+                                                ),
                                               ),
                                             ),
                                           ),
@@ -302,7 +313,7 @@ class _HomeState extends State<Home> {
         ),
       ),
       bottomNavigationBar: Container(
-        height: 70,
+        height: 72,
         decoration: BoxDecoration(
           color: Colors.white,
           boxShadow: [
