@@ -33,7 +33,7 @@ class _RecuperacaoSenhaPageState extends State<RecuperacaoSenhaPage> {
           behavior: SnackBarBehavior.floating,
           margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
           ),
           duration: const Duration(seconds: 3),
           elevation: 10,
@@ -57,10 +57,10 @@ class _RecuperacaoSenhaPageState extends State<RecuperacaoSenhaPage> {
           behavior: SnackBarBehavior.floating,
           margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
           ),
           duration: const Duration(seconds: 3),
-          elevation: 10,
+          elevation: 8,
         ),
       );
       return;
@@ -80,7 +80,7 @@ class _RecuperacaoSenhaPageState extends State<RecuperacaoSenhaPage> {
       backgroundColor: Colors.white,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
+          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 32.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -97,38 +97,38 @@ class _RecuperacaoSenhaPageState extends State<RecuperacaoSenhaPage> {
                   ),
                 ),
               ),
-              const SizedBox(height: 5),
-              const SizedBox(height: 40),
+              const SizedBox(height: 8),
+              const SizedBox(height: 32),
               const Center(
                 child: Text(
                   'RECUPERAÇÃO',
                   style: TextStyle(
                     fontFamily: 'Poppins',
-                    fontSize: 40,
+                    fontSize: 32,
                     fontWeight: FontWeight.bold,
                     color: AppColors.verdeEscuro1,
                   ),
                 ),
               ),
-              const SizedBox(height: 40),
+              const SizedBox(height: 32),
               const Text(
                 'Informe o e-mail associado à sua\nconta e clique em “enviar código”.\n\nUm código de verificação será\nenviado para o seu e-mail.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 20,
+                  fontSize: 16,
                   fontWeight: FontWeight.w600,
                   fontFamily: 'Poppins',
                   color: AppColors.cinzaEscuro2,
                 ),
               ),
-              const SizedBox(height: 70),
+              const SizedBox(height: 72),
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
                   'E-mail',
                   style: TextStyle(
                     fontFamily: 'Poppins',
-                    fontSize: 18,
+                    fontSize: 16,
                     fontWeight: FontWeight.w600,
                     color: AppColors.cinzaEscuro,
                   ),
@@ -161,17 +161,17 @@ class _RecuperacaoSenhaPageState extends State<RecuperacaoSenhaPage> {
                 keyboardType: TextInputType.emailAddress,
                 cursorColor: AppColors.cinzaEscuro,
               ),
-              const SizedBox(height: 100),
+              const SizedBox(height: 104),
               SizedBox(
-                width: 200,
+                width: 280,
                 child: ElevatedButton(
                   onPressed: _enviarCodigo,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.vermelhoEscuro1,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(38),
+                      borderRadius: BorderRadius.circular(40),
                     ),
-                    padding: const EdgeInsets.symmetric(vertical: 18),
+                    padding: const EdgeInsets.symmetric(vertical: 16),
                     elevation: 0,
                   ),
                   child: const Text(
@@ -179,7 +179,7 @@ class _RecuperacaoSenhaPageState extends State<RecuperacaoSenhaPage> {
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontFamily: 'Poppins',
-                      fontSize: 20,
+                      fontSize: 24,
                       color: Colors.white,
                     ),
                   ),
