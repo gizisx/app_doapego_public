@@ -5,25 +5,15 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:app_doapego/utils/colors.dart';
 import 'package:http/http.dart' as http;
 
-class Doacao {
-  final String nome;
-  final String categoria;
-  final String imagem;
-  final String ong;
-
-  Doacao({required this.nome, required this.categoria, required this.imagem, required this.ong});
-}
-
 class MinhasDoacoes extends StatefulWidget {
-  const MinhasDoacoes({super.key});
+  const MinhasDoacoes({Key? key}) : super(key: key);
 
   @override
   State<MinhasDoacoes> createState() => _MinhasDoacoesState();
 }
 
 class _MinhasDoacoesState extends State<MinhasDoacoes> {
-  late Future<List<Doacao>> _doacoesFuture;
-  int _selectedIndex = 0;
+  late Future<List<Map<String, String>>> _doacoesFuture;
 
   @override
   void initState() {
@@ -31,45 +21,47 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
     _doacoesFuture = carregarDoacoes();
   }
 
-  void _onItemTapped(int index) {
-    setState(() {
-      _selectedIndex = index;
-      if (index == 2) {
-        Navigator.pushNamed(context, '/configuracoes');
-      } else if (index == 1) {
-        Navigator.pushNamed(context, '/doar');
-      }
-    });
-  }
-
-  Future<List<Doacao>> carregarDoacoes() async {
-    final url = Uri.parse('https://exemplo.com/api/doacoes'); // trocar aqui depois
-
-    try {
-      final response = await http.get(url);
-
-      if (response.statusCode == 200) {
-        final List<dynamic> data = json.decode(response.body);
-
-        return data.map((item) => Doacao(
-          nome: item['nome'],
-          categoria: item['categoria'],
-          imagem: item['imagem'],
-          ong: item['ong'],
-        )).toList();
-      } else {
-        throw Exception('Erro ao carregar doações do servidor');
-      }
-    } catch (e) {
-      print('Erro na requisição: $e');
-      // retorno com dados locais
-      return [ // mudar aqui quando quiser que a lista fique vazia (ou não)
-        //Doacao(nome: 'Doação Simulada 1', categoria: 'Brinquedos', imagem: 'assets/fotos/brinquedo.jpg', ong: 'Ong Simulada 1'),
-        //Doacao(nome: 'Doação Simulada 2', categoria: 'Roupas', imagem: 'assets/fotos/roupa.jpg', ong: 'Ong Simulada 2'),
-        //Doacao(nome: 'Teste 1', categoria: 'Alimentos', imagem: 'assets/fotos/alimento.jpg', ong: 'Ong Simulada 1'),
-      ];
-    }
-  }
+  Future<List<Map<String, String>>> carregarDoacoes() async {
+    // dados locais
+    await Future.delayed(const Duration(seconds: 1));
+    return [
+      //{
+        //'titulo': 'Pelúcia de cabra',
+        //'ong': 'Criança Esperança',
+        //'status': 'Aprovado',
+       // 'data': '22/03/2024',
+        //'imagem': 'assets/fotos/brinquedo.jpg',
+     // },
+     // {
+      //  'titulo': 'Boneca de pano',
+     //   'ong': 'Brinquedos do Bem',
+     //   'status': 'Aguardando',
+       // 'data': '15/02/2024',
+       // 'imagem': 'assets/fotos/brinquedo.jpg',
+     // },
+      //{
+      //  'titulo': 'Carrinho de brinquedo',
+      //  'ong': 'Ação Solidária',
+      //  'status': 'Aprovado',
+      //  'data': '10/01/2024',
+      //  'imagem': 'assets/fotos/brinquedo.jpg',
+     // },
+     // {
+       // 'titulo': 'Jogo de tabuleiro',
+      //  'ong': 'Diversão para Todos',
+       // 'status': 'Aguardando',
+       // 'data': '05/12/2023',
+       // 'imagem': 'assets/fotos/brinquedo.jpg',
+     // },
+     // {
+      //  'titulo': 'Ursinho de pelúcia',
+       // 'ong': 'Amigos da Criança',
+       // 'status': 'Aprovado',
+        //'data': '20/11/2023',
+        //'imagem': 'assets/fotos/brinquedo.jpg',
+//},
+    ];
+  }//
 
   @override
   Widget build(BuildContext context) {
@@ -90,133 +82,167 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
             Navigator.pop(context);
           },
         ),
-        titleSpacing: 0,
         title: const Text(
-          'DOAPEGO',
-          style: TextStyle(
-            fontFamily: 'Nunito',
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
-            color: AppColors.amareloClaro,
+          'Minhas Doações',
+            textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 32,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.verdeEscuro1,
           ),
         ),
         centerTitle: true,
       ),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 24.0),
-        child: FutureBuilder<List<Doacao>>(
+        child: FutureBuilder<List<Map<String, String>>>(
           future: _doacoesFuture,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return const Center(child: CircularProgressIndicator());
             }
             if (!snapshot.hasData || snapshot.data!.isEmpty) {
-              // NÃO TEM DOAÇÕES: tela "vazia"
-              return Column(
-                children: [
-                  const SizedBox(height: 16),
-                  const Text(
-                    'Minhas doações',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 32,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.verdeEscuro1,
-                    ),
+              return const Center(
+                child: Text(
+                  'Nenhuma doação encontrada.',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontFamily: 'Poppins',
+                    color: AppColors.cinzaClaro,
                   ),
-                  const SizedBox(height: 24),
-                  const Text(
-                    'Que tal espalhar alegria?\nFaça sua primeira doação!',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontFamily: 'Poppins',
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.cinzaClaro,
-                    ),
-                  ),
-                  const Spacer(flex: 2),
-                  Center(
-                    child: Icon(
-                      Icons.card_giftcard,
-                      size: 96,
-                      color: Colors.grey.shade300,
-                    ),
-                  ),
-                  const Spacer(flex: 3),
-                  Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: 200,
-                        minWidth: 152,
-                        minHeight: 48,
-                      ),
-                      child: ElevatedButton(
-                        onPressed: () {
-                          Navigator.pushNamed(context, '/doar');
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.vermelhoEscuro1,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(32),
-                          ),
-                        ),
-                        child: const Text(
-                          'DOAR',
-                          style: TextStyle(
-                            fontFamily: 'Poppins',
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 32),
-                ],
-              );
-            } else {
-              // TEM DOAÇÕES: lista de doações
-              final doacoes = snapshot.data!;
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: 16),
-                  const Text(
-                    'Minhas doações',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 32,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.verdeEscuro1,
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  Expanded(
-                    child: ListView.builder(
-                      itemCount: doacoes.length,
-                      itemBuilder: (context, index) {
-                        final doacao = doacoes[index];
-                        return Card(
-                          margin: const EdgeInsets.symmetric(vertical: 8),
-                          child: ListTile(
-                            leading: Image.asset(doacao.imagem, width: 56, height: 56, fit: BoxFit.cover),
-                            title: Text(doacao.nome, style: const TextStyle(fontWeight: FontWeight.bold)),
-                            subtitle: Text('${doacao.categoria} • ${doacao.ong}'),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ],
+                ),
               );
             }
+
+            final doacoes = snapshot.data!;
+            return Column(
+              children: [
+                const SizedBox(height: 16),
+                Expanded(
+                  child: ListView.builder(
+                    itemCount: doacoes.length,
+                    itemBuilder: (context, index) {
+                      final doacao = doacoes[index];
+                      return Card(
+                        margin: const EdgeInsets.symmetric(vertical: 8),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        elevation: 4,
+                        shadowColor: Colors.grey.withOpacity(0.3),
+                        child: Padding(
+                          padding: const EdgeInsets.all(16.0),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // Imagem da doação
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: Image.asset(
+                                  doacao['imagem']!,
+                                  width: 80,
+                                  height: 80,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              // Informações da doação
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      doacao['titulo']!,
+                                      style: const TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.bold,
+                                        fontFamily: 'Poppins',
+                                        color: AppColors.verdeEscuro1,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Row(
+                                      children: [
+                                        const Icon(Icons.volunteer_activism, color: AppColors.amareloClaro, size: 20),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          doacao['ong']!,
+                                          style: const TextStyle(
+                                            fontSize: 14,
+                                            fontFamily: 'Poppins',
+                                            color: AppColors.cinzaEscuro,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Row(
+                                      children: [
+                                        const Icon(Icons.info_outline, color: AppColors.vermelhoEscuro1, size: 20),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          'Status: ${doacao['status']}',
+                                          style: const TextStyle(
+                                            fontSize: 14,
+                                            fontFamily: 'Poppins',
+                                            color: AppColors.cinzaEscuro,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Align(
+                                      alignment: Alignment.bottomLeft,
+                                      child: Text(
+                                        'Data: ${doacao['data']}',
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          fontFamily: 'Poppins',
+                                          color: AppColors.cinzaEscuro,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            );
           },
         ),
       ),
+      floatingActionButton: SizedBox(
+        width: 200,
+        height: 48,
+        child: ElevatedButton(
+          onPressed: () {
+            Navigator.pushNamed(context, '/doar');
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.vermelhoEscuro1,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(32),
+            ),
+          ),
+          child: const Text(
+            'DOAR',
+            style: TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
+        ),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       bottomNavigationBar: Container(
         height: 72,
         decoration: BoxDecoration(
@@ -231,8 +257,10 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
           ],
         ),
         child: BottomNavigationBar(
-          currentIndex: _selectedIndex,
-          onTap: _onItemTapped,
+          currentIndex: 0,
+          onTap: (index) {
+            // Navegação entre telas
+          },
           backgroundColor: Colors.white,
           selectedItemColor: AppColors.verdeEscuro1,
           unselectedItemColor: Colors.grey,
@@ -241,17 +269,17 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
           unselectedFontSize: 12,
           iconSize: 30,
           type: BottomNavigationBarType.fixed,
-          items: [
+          items: const [
             BottomNavigationBarItem(
-              icon: Icon(_selectedIndex == 0 ? Icons.home : Icons.home_outlined),
+              icon: Icon(Icons.home_outlined),
               label: 'Início',
             ),
             BottomNavigationBarItem(
-              icon: Icon(_selectedIndex == 1 ? Icons.volunteer_activism : Icons.volunteer_activism_outlined),
+              icon: Icon(Icons.volunteer_activism_outlined),
               label: 'Doações',
             ),
             BottomNavigationBarItem(
-              icon: Icon(_selectedIndex == 2 ? Icons.person : Icons.person_outline),
+              icon: Icon(Icons.person_outline),
               label: 'Perfil',
             ),
           ],
