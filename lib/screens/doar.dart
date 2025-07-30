@@ -295,7 +295,6 @@ class _CriarDoacaoPageState extends State<Doar> {
                           TextFormField(
                             controller: nomeController,
                             decoration: InputDecoration(
-                              hintText: 'Ex. Boneca loira',
                               hintStyle: const TextStyle(
                                 color: AppColors.cinzaClaro,
                                 fontFamily: 'Poppins',
@@ -513,8 +512,14 @@ class _CriarDoacaoPageState extends State<Doar> {
                           ),
                           const SizedBox(height: 8),
                           DropdownButtonFormField<String>(
-                            value: ongSelecionada,
                             decoration: InputDecoration(
+                              hintText: 'Selecione uma ONG',
+                              hintStyle: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              fontFamily: 'Poppins',
+                              color: AppColors.cinza,
+                            ),
                               filled: true,
                               fillColor: Colors.white,
                               border: defaultOutlineInputBorder,

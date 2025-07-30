@@ -149,7 +149,7 @@ class _LoginPageState extends State<LoginPage> {
                         color: AppColors.amareloClaro,
                       ),
                     ),
-                    SizedBox(height: screenHeight * 0.10),                    
+                    SizedBox(height: screenHeight * 0.12),                    
                     const Text(
                       'LOGIN',
                       style: TextStyle(
@@ -344,9 +344,8 @@ class _LoginPageState extends State<LoginPage> {
                                 ),
                         ),
                       ),
-                    ),
-                    const Spacer(flex: 1),                    
-                    const SizedBox(height: 32),
+                    ),               
+                    SizedBox(height: screenHeight * 0.15),                    
 
                     const Text(
                       'Ainda não tem uma conta?',
