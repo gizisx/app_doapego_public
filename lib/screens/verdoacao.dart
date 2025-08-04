@@ -489,7 +489,29 @@ void _confirmarRemocaoDoacao() {
                                           ),
                                         ),
                                         SizedBox(width: horizontalPadding / 2),
-                                        // A coluna de botões foi movida para fora deste Row para ficar ao lado da imagem
+
+                                        // Botão pequeno com sombra
+                                        Container(
+                                          decoration: BoxDecoration(
+                                            color: Colors.white,
+                                            borderRadius: BorderRadius.circular(8),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: Colors.grey.withOpacity(0.8),
+                                                blurRadius: 8,
+                                                offset: const Offset(0, 4),
+                                              ),
+                                            ],
+                                          ),
+                                          child: IconButton(
+                                            icon: Icon(Icons.open_in_new, size: 20, color: AppColors.verdeEscuro1),
+                                            onPressed: () {
+                                              // ação do botão aqui
+                                            },
+                                            padding: EdgeInsets.all(8),
+                                            constraints: BoxConstraints(),
+                                          ),
+                                        ),
                                       ],
                                     ),
 

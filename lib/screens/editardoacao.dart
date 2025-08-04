@@ -895,15 +895,19 @@ Widget _buildFotoComAcoes({
                       ),
 
                       // Botão ALTERAR fora do card, cor rosa
-                      SizedBox(height: verticalSpacing * 3),
+                      SizedBox(height: 32),
                       SizedBox(
                         width: buttonWidth,
                         height: 48,
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.vermelhoEscuro1,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(40)),
-                          ),
+                    backgroundColor: AppColors.vermelhoEscuro1,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(40),
+                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    elevation: 2,
+                  ),
                           onPressed: () {
                             setState(() {
                               nomeErro = null;
@@ -984,7 +988,6 @@ Widget _buildFotoComAcoes({
                               fontFamily: 'Poppins',
                               color: Colors.white,
                               fontSize: screenWidth * 0.05,
-                              fontWeight: FontWeight.bold,
                             ),
                           ),
                         ),
