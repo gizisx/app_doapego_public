@@ -14,24 +14,31 @@ class MinhasDoacoes extends StatefulWidget {
 
 class _MinhasDoacoesState extends State<MinhasDoacoes> {
   late Future<List<Map<String, String>>> _doacoesFuture;
+  int _selectedIndex = 1;
 
   @override
   void initState() {
     super.initState();
     _doacoesFuture = carregarDoacoes();
+    
+  }
+
+  void _onItemTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+      if (index == 2) {
+        Navigator.pushNamed(context, '/configuracoes');
+      } else if (index == 0) {
+        Navigator.pushNamed(context, '/home');
+      }
+    });
   }
 
   Future<List<Map<String, String>>> carregarDoacoes() async {
     // dados locais
     await Future.delayed(const Duration(seconds: 1));
     return [
-      //{
-        //'titulo': 'Pelúcia de cabra',
-        //'ong': 'Criança Esperança',
-        //'status': 'Aprovado',
-       // 'data': '22/03/2024',
-        //'imagem': 'assets/fotos/brinquedo.jpg',
-     // },
+      {'titulo': 'Pelúcia de cabra','ong': 'Criança Esperança','status': 'Aprovado','data': '22/03/2024','imagem': 'assets/fotos/brinquedo.jpg',},
      // {
       //  'titulo': 'Boneca de pano',
      //   'ong': 'Brinquedos do Bem',
@@ -70,7 +77,7 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
-        toolbarHeight: 96,
+        toolbarHeight: 104,
         leadingWidth: 72,
         leading: IconButton(
           icon: const Icon(
@@ -155,23 +162,26 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
                                     Text(
                                       doacao['titulo']!,
                                       style: const TextStyle(
-                                        fontSize: 18,
+                                        fontSize: 24,
                                         fontWeight: FontWeight.bold,
                                         fontFamily: 'Poppins',
-                                        color: AppColors.verdeEscuro1,
+                                        color: AppColors.preto,
                                       ),
                                     ),
                                     const SizedBox(height: 8),
                                     Row(
                                       children: [
-                                        const Icon(Icons.volunteer_activism, color: AppColors.amareloClaro, size: 20),
+                                        const Icon(Icons.volunteer_activism, color: AppColors.verdeEscuro1, size: 20),
                                         const SizedBox(width: 8),
-                                        Text(
-                                          doacao['ong']!,
-                                          style: const TextStyle(
-                                            fontSize: 14,
-                                            fontFamily: 'Poppins',
-                                            color: AppColors.cinzaEscuro,
+                                        Padding(
+                                          padding: const EdgeInsets.only(top: 8.0), // Adiciona margem superior
+                                          child: Text(
+                                            doacao['ong']!,
+                                            style: const TextStyle(
+                                              fontSize: 16,
+                                              fontFamily: 'Poppins',
+                                              color: AppColors.verdeEscuro1,
+                                            ),
                                           ),
                                         ),
                                       ],
@@ -184,7 +194,7 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
                                         Text(
                                           'Status: ${doacao['status']}',
                                           style: const TextStyle(
-                                            fontSize: 14,
+                                            fontSize: 16,
                                             fontFamily: 'Poppins',
                                             color: AppColors.cinzaEscuro,
                                           ),
@@ -193,11 +203,11 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
                                     ),
                                     const SizedBox(height: 8),
                                     Align(
-                                      alignment: Alignment.bottomLeft,
+                                      alignment: Alignment.bottomRight,
                                       child: Text(
                                         'Data: ${doacao['data']}',
                                         style: const TextStyle(
-                                          fontSize: 14,
+                                          fontSize: 12,
                                           fontFamily: 'Poppins',
                                           color: AppColors.cinzaEscuro,
                                         ),
@@ -228,14 +238,14 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.vermelhoEscuro1,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(32),
+              borderRadius: BorderRadius.circular(24),
             ),
           ),
           child: const Text(
             'DOAR',
             style: TextStyle(
               fontFamily: 'Poppins',
-              fontSize: 16,
+              fontSize: 20,
               fontWeight: FontWeight.bold,
               color: Colors.white,
             ),
@@ -257,29 +267,33 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
           ],
         ),
         child: BottomNavigationBar(
-          currentIndex: 0,
-          onTap: (index) {
-            // Navegação entre telas
-          },
+          currentIndex: _selectedIndex,
+          onTap: _onItemTapped,
           backgroundColor: Colors.white,
           selectedItemColor: AppColors.verdeEscuro1,
           unselectedItemColor: Colors.grey,
           elevation: 0,
           selectedFontSize: 16,
-          unselectedFontSize: 12,
-          iconSize: 30,
+          unselectedFontSize: 14,
+          iconSize: 32,
           type: BottomNavigationBarType.fixed,
-          items: const [
+          items: [
             BottomNavigationBarItem(
-              icon: Icon(Icons.home_outlined),
+              icon: Icon(
+                _selectedIndex == 0 ? Icons.home : Icons.home_outlined,
+              ),
               label: 'Início',
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.volunteer_activism_outlined),
+              icon: Icon(
+                _selectedIndex == 1 ? Icons.volunteer_activism : Icons.volunteer_activism_outlined,
+              ),
               label: 'Doações',
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.person_outline),
+              icon: Icon(
+                _selectedIndex == 2 ? Icons.person : Icons.person_outline,
+              ),
               label: 'Perfil',
             ),
           ],

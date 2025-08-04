@@ -16,4 +16,5 @@ class AppColors {
   static const Color cinzaEscuro = Color(0xFF666666);
   static const Color cinzaEscuro2 = Color(0xFF808080);
   static const Color cinzaEscuro3 = Color(0xFF8B8B8B);
+  static const Color preto = Color(0xFF454545);
 }

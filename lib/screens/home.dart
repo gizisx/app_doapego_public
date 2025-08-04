@@ -333,7 +333,7 @@ class _HomeState extends State<Home> {
           unselectedItemColor: Colors.grey,
           elevation: 0,
           selectedFontSize: 16,
-          unselectedFontSize: 12,
+          unselectedFontSize: 14,
           iconSize: 30,
           type: BottomNavigationBarType.fixed,
           items: [
