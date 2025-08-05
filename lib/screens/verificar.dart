@@ -8,53 +8,73 @@ class VerificacaoEmailPage extends StatefulWidget {
 
 class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
   final TextEditingController _codigoController = TextEditingController();
+  bool _reenviarAtivo = true; // controla se pode reenviar
+  String? _emailRecebido; // email vindo da página anterior
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Pega o email passado como argumento da rota
+    final args = ModalRoute.of(context)?.settings.arguments;
+    if (args != null && args is String) {
+      _emailRecebido = args;
+    }
+  }
 
   void _continuar() {
     String codigo = _codigoController.text.trim();
 
     if (codigo.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text(
-            'Por favor, insira o código para continuar',
-            style: TextStyle(
-              fontFamily: 'Poppins',
-              fontWeight: FontWeight.w600,
-              color: Colors.white,
-            ),
-          ),
-          backgroundColor: AppColors.cinzaEscuro,
-          behavior: SnackBarBehavior.floating,
-          margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          duration: const Duration(seconds: 3),
-          elevation: 10,
-        ),
-      );
+      _mostrarSnackBar('Por favor, insira o código para continuar', AppColors.cinzaEscuro);
       return;
     }
 
-    // Aqui você pode adicionar outras validações do código, se quiser
+    if (codigo.length != 6) { // exemplo: código deve ter 6 caracteres
+      _mostrarSnackBar('O código deve conter 6 caracteres', AppColors.cinzaEscuro);
+      return;
+    }
 
+    // Simula validação do código
+    if (codigo != "123456") { // Exemplo fixo, substitua pela sua validação real
+      _mostrarSnackBar('Código inválido, tente novamente', AppColors.cinzaEscuro);
+      return;
+    }
+
+    // Se tudo certo, vai para a próxima página
     Navigator.pushNamed(context, '/novasenha');
   }
 
   void _reenviarCodigo() {
-    print('Código reenviado para o e-mail.');
+    if (!_reenviarAtivo) return;
 
+    setState(() {
+      _reenviarAtivo = false;
+    });
+
+    print('Código reenviado para o e-mail $_emailRecebido.');
+
+    _mostrarSnackBar('Código reenviado com sucesso!', AppColors.verdeEscuro1);
+
+    // Simula cooldown de 30 segundos para reenviar código
+    Future.delayed(const Duration(seconds: 30), () {
+      setState(() {
+        _reenviarAtivo = true;
+      });
+    });
+  }
+
+  void _mostrarSnackBar(String mensagem, Color corFundo) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: const Text(
-          'Código reenviado com sucesso!',
-          style: TextStyle(
+        content: Text(
+          mensagem,
+          style: const TextStyle(
             fontFamily: 'Poppins',
             fontWeight: FontWeight.w600,
             color: Colors.white,
           ),
         ),
-        backgroundColor: AppColors.verdeEscuro1,
+        backgroundColor: corFundo,
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
         shape: RoundedRectangleBorder(
@@ -108,7 +128,7 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
               ),
               const SizedBox(height: 32),
               Text(
-                'Informe o código de verificação\nque enviamos para o e-mail\nexemplo@email.com',
+                'Informe o código de verificação\nque enviamos para o e-mail\n${_emailRecebido ?? "seu email"}',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 16,
@@ -156,6 +176,8 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
                 ),
                 keyboardType: TextInputType.text,
                 cursorColor: AppColors.cinzaEscuro,
+                maxLength: 6,
+                textCapitalization: TextCapitalization.characters,
               ),
               const SizedBox(height: 104),
               SizedBox(
@@ -191,11 +213,11 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
                 ),
               ),
               TextButton(
-                onPressed: _reenviarCodigo,
-                child: const Text(
-                  'Reenviar código',
+                onPressed: _reenviarAtivo ? _reenviarCodigo : null,
+                child: Text(
+                  _reenviarAtivo ? 'Reenviar código' : 'Aguarde para reenviar...',
                   style: TextStyle(
-                    color: AppColors.cinzaEscuro2,
+                    color: _reenviarAtivo ? AppColors.cinzaEscuro2 : AppColors.cinzaClaro,
                     fontWeight: FontWeight.w600,
                     fontSize: 16,
                     decoration: TextDecoration.underline,
