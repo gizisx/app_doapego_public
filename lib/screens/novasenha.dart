@@ -10,6 +10,10 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
   final TextEditingController _senhaController = TextEditingController();
   final TextEditingController _confirmarSenhaController = TextEditingController();
 
+  bool _senhaVisivel = false;
+  bool _confirmarSenhaVisivel = false;
+  bool _isLoading = false;
+
   void _mostrarSnackBar(String mensagem, Color cor) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -25,7 +29,7 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16), // borda 16 igual ao seu código
+          borderRadius: BorderRadius.circular(16),
         ),
         duration: const Duration(seconds: 3),
         elevation: 10,
@@ -33,25 +37,51 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
     );
   }
 
-  void _salvarSenha() {
-    String senha = _senhaController.text;
-    String confirmar = _confirmarSenhaController.text;
+  bool _validarSenha(String senha) {
+    final regexSenha = RegExp(r'^(?=.*[0-9]).+$'); // Exemplo: pelo menos 1 número
+    return regexSenha.hasMatch(senha);
+  }
 
-    if (senha.isEmpty || confirmar.isEmpty) {
-      _mostrarSnackBar('Por favor, insira a senha.', AppColors.vermelhoEscuro1);
+  void _onSalvarPressed() async {
+    String senha = _senhaController.text.trim();
+    String confirmar = _confirmarSenhaController.text.trim();
+
+    if (senha.isEmpty) {
+      _mostrarSnackBar('Por favor, insira a senha.', AppColors.cinzaEscuro);
+      return;
+    }
+
+    if (!_validarSenha(senha)) {
+      _mostrarSnackBar('A senha deve conter pelo menos um número.', AppColors.cinzaEscuro);
+      return;
+    }
+
+    if (confirmar.isEmpty) {
+      _mostrarSnackBar('Por favor, confirme a senha.', AppColors.cinzaEscuro);
       return;
     }
 
     if (senha != confirmar) {
-      _mostrarSnackBar('As senhas não coincidem!', AppColors.vermelhoEscuro1);
+      _mostrarSnackBar('As senhas não coincidem!', AppColors.cinzaEscuro);
       return;
     }
 
-    print('Nova senha salva: $senha');
-    _mostrarSnackBar('Senha salva com sucesso!', AppColors.verdeEscuro1);
+    setState(() => _isLoading = true);
 
-    // Navegar para login após salvar
+    // Simula processo de salvar senha
+    await Future.delayed(const Duration(seconds: 2));
+
+    setState(() => _isLoading = false);
+
+    _mostrarSnackBar('Senha salva com sucesso!', AppColors.verdeEscuro1);
     Navigator.pushReplacementNamed(context, '/login');
+  }
+
+  @override
+  void dispose() {
+    _senhaController.dispose();
+    _confirmarSenhaController.dispose();
+    super.dispose();
   }
 
   @override
@@ -66,7 +96,7 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const SizedBox(height: 40),
+              const SizedBox(height: 24),
               const Align(
                 alignment: Alignment.topCenter,
                 child: Text(
@@ -118,7 +148,7 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
               const SizedBox(height: 8),
               TextField(
                 controller: _senhaController,
-                obscureText: true,
+                obscureText: !_senhaVisivel,
                 decoration: InputDecoration(
                   hintText: '******',
                   hintStyle: const TextStyle(
@@ -139,6 +169,13 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
                   ),
                   filled: true,
                   fillColor: Colors.white,
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                      _senhaVisivel ? Icons.visibility : Icons.visibility_off,
+                      color: AppColors.cinzaEscuro,
+                    ),
+                    onPressed: () => setState(() => _senhaVisivel = !_senhaVisivel),
+                  ),
                 ),
                 cursorColor: AppColors.cinzaEscuro,
               ),
@@ -158,7 +195,7 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
               const SizedBox(height: 8),
               TextField(
                 controller: _confirmarSenhaController,
-                obscureText: true,
+                obscureText: !_confirmarSenhaVisivel,
                 decoration: InputDecoration(
                   hintText: '******',
                   hintStyle: const TextStyle(
@@ -179,6 +216,13 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
                   ),
                   filled: true,
                   fillColor: Colors.white,
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                      _confirmarSenhaVisivel ? Icons.visibility : Icons.visibility_off,
+                      color: AppColors.cinzaEscuro,
+                    ),
+                    onPressed: () => setState(() => _confirmarSenhaVisivel = !_confirmarSenhaVisivel),
+                  ),
                 ),
                 cursorColor: AppColors.cinzaEscuro,
               ),
@@ -186,7 +230,7 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
               SizedBox(
                 width: larguraTela * 0.8 > 216 ? 216 : larguraTela * 0.8,
                 child: ElevatedButton(
-                  onPressed: _salvarSenha,
+                  onPressed: _isLoading ? null : _onSalvarPressed,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.vermelhoEscuro1,
                     shape: RoundedRectangleBorder(
@@ -195,15 +239,24 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     elevation: 0,
                   ),
-                  child: const Text(
-                    'SALVAR',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontFamily: 'Poppins',
-                      fontSize: 24,
-                      color: Colors.white,
-                    ),
-                  ),
+                  child: _isLoading
+                      ? const SizedBox(
+                          height: 24,
+                          width: 24,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 3,
+                          ),
+                        )
+                      : const Text(
+                          'SALVAR',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontFamily: 'Poppins',
+                            fontSize: 24,
+                            color: Colors.white,
+                          ),
+                        ),
                 ),
               ),
             ],
