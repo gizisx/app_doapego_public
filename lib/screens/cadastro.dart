@@ -312,7 +312,7 @@ class Cadastro extends StatelessWidget {
                 child: Text('Já possui uma conta?',
                 style: TextStyle(color: AppColors.cinzaClaro,
                     fontFamily: 'Poppins',
-                    fontSize: 14,
+                    fontSize: 16,
                 ),
                     ),
               ),
@@ -326,7 +326,7 @@ class Cadastro extends StatelessWidget {
                     style: TextStyle(
                       color: AppColors.cinzaEscuro2,
                       fontWeight: FontWeight.w600,
-                      fontSize: 14,
+                      fontSize: 16,
                       decoration: TextDecoration.underline,
                       fontFamily: 'Poppins',
                     ),

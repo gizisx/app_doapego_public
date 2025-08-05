@@ -35,7 +35,7 @@ class _HomeState extends State<Home> {
       if (index == 2) {
         Navigator.pushNamed(context, '/configuracoes');
       } else if (index == 1) {
-        Navigator.pushNamed(context, '/doar');
+        Navigator.pushNamed(context, '/minhasdoacoes');
       }
     });
   }

@@ -20,6 +20,18 @@ void main() {
   runApp(const DoapegoApp());
 }
 
+class WhiteGlowScrollBehavior extends MaterialScrollBehavior {
+  @override
+  Widget buildOverscrollIndicator(BuildContext context, Widget child, ScrollableDetails details) {
+    return GlowingOverscrollIndicator(
+      color: Colors.white,
+      axisDirection: details.direction,
+      child: child,
+    );
+  }
+}
+
+
 class DoapegoApp extends StatelessWidget {
   const DoapegoApp({super.key});
 
@@ -28,6 +40,7 @@ class DoapegoApp extends StatelessWidget {
     return MaterialApp(
       title: 'Doapego',
       debugShowCheckedModeBanner: false,
+      scrollBehavior: WhiteGlowScrollBehavior(),
       theme: ThemeData(
         primarySwatch: Colors.pink,
         scaffoldBackgroundColor: Colors.white,
@@ -59,6 +72,7 @@ class DoapegoApp extends StatelessWidget {
         ),
       ),
 
+
       // Aqui definimos a tela inicial via rota
         initialRoute: '/onboarding',
 
@@ -80,6 +94,8 @@ class DoapegoApp extends StatelessWidget {
         '/home': (context) => Home(),
         '/minhasdoacoes': (context) => MinhasDoacoes(),
       },
+
+      
     );
   }
 }
