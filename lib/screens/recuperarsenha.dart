@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:app_doapego/utils/colors.dart'; // Certifique-se de ter esse arquivo com as cores
+import 'package:app_doapego/utils/colors.dart';
 
 class RecuperacaoSenhaPage extends StatefulWidget {
   @override
@@ -66,20 +66,21 @@ class _RecuperacaoSenhaPageState extends State<RecuperacaoSenhaPage> {
       return;
     }
 
-    // Se o e-mail é válido, navega para a página de verificação
     Navigator.pushNamed(
       context,
       '/verificar',
-      arguments: email, // Passando o e-mail como argumento (opcional)
+      arguments: email,
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final larguraTela = MediaQuery.of(context).size.width;
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 32.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -163,7 +164,7 @@ class _RecuperacaoSenhaPageState extends State<RecuperacaoSenhaPage> {
               ),
               const SizedBox(height: 104),
               SizedBox(
-                width: 280,
+                width: larguraTela * 0.8 > 280 ? 280 : larguraTela * 0.8,
                 child: ElevatedButton(
                   onPressed: _enviarCodigo,
                   style: ElevatedButton.styleFrom(

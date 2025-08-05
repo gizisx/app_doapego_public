@@ -56,15 +56,17 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
 
   @override
   Widget build(BuildContext context) {
+    final larguraTela = MediaQuery.of(context).size.width;
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 32.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const SizedBox(height: 24),
+              const SizedBox(height: 40),
               const Align(
                 alignment: Alignment.topCenter,
                 child: Text(
@@ -182,13 +184,13 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
               ),
               const SizedBox(height: 104),
               SizedBox(
-                width: 216, // mesma largura do botão CONTINUAR
+                width: larguraTela * 0.8 > 216 ? 216 : larguraTela * 0.8,
                 child: ElevatedButton(
                   onPressed: _salvarSenha,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.vermelhoEscuro1,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(40), // mesma borda
+                      borderRadius: BorderRadius.circular(40),
                     ),
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     elevation: 0,

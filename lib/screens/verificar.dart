@@ -10,10 +10,34 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
   final TextEditingController _codigoController = TextEditingController();
 
   void _continuar() {
-    String codigo = _codigoController.text;
-    print('Código digitado: $codigo');
+    String codigo = _codigoController.text.trim();
 
-    // Navega para a tela de nova senha (rota /novasenha)
+    if (codigo.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text(
+            'Por favor, insira o código para continuar',
+            style: TextStyle(
+              fontFamily: 'Poppins',
+              fontWeight: FontWeight.w600,
+              color: Colors.white,
+            ),
+          ),
+          backgroundColor: AppColors.cinzaEscuro,
+          behavior: SnackBarBehavior.floating,
+          margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          duration: const Duration(seconds: 3),
+          elevation: 10,
+        ),
+      );
+      return;
+    }
+
+    // Aqui você pode adicionar outras validações do código, se quiser
+
     Navigator.pushNamed(context, '/novasenha');
   }
 
@@ -32,7 +56,7 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
         ),
         backgroundColor: AppColors.verdeEscuro1,
         behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+        margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
         ),
@@ -44,18 +68,20 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
 
   @override
   Widget build(BuildContext context) {
+    final larguraTela = MediaQuery.of(context).size.width;
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 32.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               const Align(
                 alignment: Alignment.topCenter,
                 child: Padding(
-                  padding: EdgeInsets.only(top: 56.0),
+                  padding: EdgeInsets.only(top: 40.0),
                   child: Text(
                     'DOAPEGO',
                     style: TextStyle(
@@ -133,7 +159,7 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
               ),
               const SizedBox(height: 104),
               SizedBox(
-                width: 216,
+                width: larguraTela * 0.8 > 216 ? 216 : larguraTela * 0.8,
                 child: ElevatedButton(
                   onPressed: _continuar,
                   style: ElevatedButton.styleFrom(
@@ -155,7 +181,7 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
                   ),
                 ),
               ),
-              const SizedBox(height: 304),
+              const SizedBox(height: 72),
               const Text(
                 'O código não chegou?',
                 style: TextStyle(
