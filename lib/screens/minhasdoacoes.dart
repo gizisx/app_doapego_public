@@ -50,19 +50,12 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
       backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: Colors.white,
+        surfaceTintColor: Colors.white,
+        shadowColor: Colors.transparent,
         elevation: 0,
+        scrolledUnderElevation: 0,
         toolbarHeight: 124,
         leadingWidth: 88,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new,
-            color: AppColors.cinzaEscuro3,
-            size: 24,
-          ),
-          onPressed: () {
-            Navigator.pop(context);
-          },
-        ),
         title: const Text(
           'Minhas Doações',
           textAlign: TextAlign.center,
@@ -108,6 +101,7 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
                       return true;
                     },
                     child: ListView.builder(
+                      padding: const EdgeInsets.only(bottom: 80),
                       itemCount: doacoes.length,
                       itemBuilder: (context, index) {
                         final doacao = doacoes[index];
@@ -184,7 +178,7 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
                                               color: AppColors.vermelhoEscuro1, size: 20),
                                           const SizedBox(width: 8),
                                           Text(
-                                            'Status: ${doacao['status']}',
+                                            '${doacao['status']}',
                                             style: const TextStyle(
                                               fontSize: 12,
                                               fontFamily: 'Poppins',

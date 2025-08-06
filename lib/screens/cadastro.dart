@@ -307,6 +307,8 @@ class Cadastro extends StatelessWidget {
                 ),
               ),
 
+              
+
               const SizedBox(height: 5),
               const Center(
                 child: Text('Já possui uma conta?',
