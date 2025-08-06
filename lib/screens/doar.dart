@@ -297,34 +297,13 @@ class _CriarDoacaoPageState extends State<Doar> {
                                         child: Icon(
                                           Icons.add_a_photo_outlined,
                                           size: 40,
-                                          color: Colors.grey.shade400,
+                                          color: AppColors.cinzaClaro,
                                         ),
                                       ),
                                     ),
                           ),
 
                           const SizedBox(height: 12),
-
-                          // Botão "+" para adicionar mais fotos
-                          GestureDetector(
-                            onTap: _adicionarMaisFotos,
-                            child: Container(
-                              width: 48,
-                              height: 48,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                border: Border.all(
-                                  color: AppColors.verdeClaro,
-                                  width: 2,
-                                ),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: const Icon(
-                                Icons.add,
-                                color: AppColors.verdeClaro,
-                              ),
-                            ),
-                          ),
 
                           if (imagemErro != null)
                             Padding(
@@ -340,23 +319,193 @@ class _CriarDoacaoPageState extends State<Doar> {
                             ),
                         ],
                       ),
-                      if (maisFotosLinks.isNotEmpty)
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children:
-                              maisFotosLinks.map((foto) {
-                                return ClipRRect(
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: Image.file(
-                                    File(foto.path),
-                                    width: 80,
-                                    height: 80,
-                                    fit: BoxFit.cover,
+                      const SizedBox(height: 24),
+
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            // Imagem principal
+                            if (_imagemBytes != null)
+                              Stack(
+                                children: [
+                                  // Imagem principal
+                                  Container(
+                                    margin: const EdgeInsets.only(right: 12),
+                                    width: 100,
+                                    height: 100,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(12),
+                                      image: DecorationImage(
+                                        image: MemoryImage(_imagemBytes!),
+                                        fit: BoxFit.cover,
+                                      ),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.grey.withOpacity(0.4),
+                                          blurRadius: 6,
+                                          offset: const Offset(0, 2),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                );
-                              }).toList(),
+
+                                  // Botão editar
+                                  Positioned(
+                                    top: 6,
+                                    left: 6,
+                                    child: Container(
+                                      width: 24,
+                                      height: 24,
+                                      decoration: const BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: Colors.white,
+                                      ),
+                                      child: IconButton(
+                                        padding: EdgeInsets.zero,
+                                        icon: const Icon(
+                                          Icons.edit,
+                                          size: 16,
+                                          color: Colors.black,
+                                        ),
+                                        onPressed: _selecionarImagem,
+                                      ),
+                                    ),
+                                  ),
+
+                                  // Botão excluir (alinhado com o botão editar)
+                                  Positioned(
+                                    top: 6,
+                                    right: 16,
+                                    child: Container(
+                                      width: 24,
+                                      height: 24,
+                                      decoration: const BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: Colors.white,
+                                      ),
+                                      child: IconButton(
+                                        padding: EdgeInsets.zero,
+                                        icon: const Icon(
+                                          Icons.close,
+                                          size: 16,
+                                          color: Colors.red,
+                                        ),
+                                        onPressed: () {
+                                          setState(() {
+                                            _imagemBytes = null;
+                                          });
+                                        },
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+
+                            // Imagens adicionais
+                            ...maisFotosLinks.map((foto) {
+                              return FutureBuilder<Uint8List>(
+                                future: foto.readAsBytes(),
+                                builder: (context, snapshot) {
+                                  if (snapshot.connectionState ==
+                                          ConnectionState.done &&
+                                      snapshot.hasData) {
+                                    return Stack(
+                                      children: [
+                                        Container(
+                                          margin: const EdgeInsets.only(
+                                            right: 12,
+                                          ),
+                                          width: 100,
+                                          height: 100,
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
+                                            image: DecorationImage(
+                                              image: MemoryImage(
+                                                snapshot.data!,
+                                              ),
+                                              fit: BoxFit.cover,
+                                            ),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: Colors.grey.withOpacity(
+                                                  0.4,
+                                                ),
+                                                blurRadius: 6,
+                                                offset: const Offset(0, 2),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        Positioned(
+                                          top: 6,
+                                          right: 16,
+                                          child: Container(
+                                            width: 24,
+                                            height: 24,
+                                            decoration: const BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              color: Colors.white,
+                                            ),
+                                            child: IconButton(
+                                              padding: EdgeInsets.zero,
+                                              icon: const Icon(
+                                                Icons.close,
+                                                size: 16,
+                                                color: Colors.red,
+                                              ),
+                                              onPressed: () {
+                                                setState(() {
+                                                  maisFotosLinks.remove(foto);
+                                                });
+                                              },
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    );
+                                  } else {
+                                    return const SizedBox(
+                                      width: 100,
+                                      height: 100,
+                                      child: Center(
+                                        child: CircularProgressIndicator(),
+                                      ),
+                                    );
+                                  }
+                                },
+                              );
+                            }).toList(),
+
+                            // Botão adicionar imagem (pequeno, quadrado, borda cinza)
+                            GestureDetector(
+                              onTap: _adicionarMaisFotos,
+                              child: Container(
+                                width: 80,
+                                height: 80,
+                                margin: const EdgeInsets.only(right: 12),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: Colors.grey,
+                                    width: 1.5,
+                                  ),
+                                ),
+                                child: const Center(
+                                  child: Icon(
+                                    Icons.add,
+                                    size: 28,
+                                    color: AppColors.cinzaClaro,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
+                      ),
 
                       const SizedBox(height: 24),
 
