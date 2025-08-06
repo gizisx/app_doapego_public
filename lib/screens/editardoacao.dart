@@ -13,13 +13,22 @@ class EditarDoacao extends StatefulWidget {
 
 class _EditarDoacaoState extends State<EditarDoacao> {
   int _selectedIndex = 1;
-  final TextEditingController nomeController = TextEditingController(text: 'Pelúcia de cabra');
+  final TextEditingController nomeController = TextEditingController(
+    text: 'Pelúcia de cabra',
+  );
   List<String> categorias = ['Boneca'];
-  List<String> todasCategorias = ['Boneca', '+10 anos', '+2 anos', 'Pelúcia', 'Carro', 'Livro', 'Quebra-cabeça'];
+  List<String> todasCategorias = [
+    'Boneca',
+    '+10 anos',
+    '+2 anos',
+    'Pelúcia',
+    'Carro',
+    'Livro',
+    'Quebra-cabeça',
+  ];
   String? nomeErro;
   String? categoriaErro;
   String? imagemErro;
-
 
   // _mainImage pode ser String (URL) ou XFile (selecionado localmente/web)
   dynamic _mainImage;
@@ -40,7 +49,9 @@ class _EditarDoacaoState extends State<EditarDoacao> {
   final ImagePicker _picker = ImagePicker();
 
   Future<void> _selecionarImagemPrincipal() async {
-    final XFile? pickedFile = await _picker.pickImage(source: ImageSource.gallery);
+    final XFile? pickedFile = await _picker.pickImage(
+      source: ImageSource.gallery,
+    );
     if (pickedFile != null) {
       setState(() {
         _mainImage = pickedFile; // Armazena o XFile diretamente
@@ -51,64 +62,71 @@ class _EditarDoacaoState extends State<EditarDoacao> {
   Future<void> _adicionarMaisFotos(StateSetter dialogSetState) async {
     final List<XFile>? pickedFiles = await _picker.pickMultiImage();
     if (pickedFiles != null && pickedFiles.isNotEmpty) {
-      dialogSetState(() { // Usa o setState do diálogo
+      dialogSetState(() {
+        // Usa o setState do diálogo
         maisFotosLinks.addAll(pickedFiles); // Adiciona os XFiles diretamente
       });
     }
   }
 
   void _removerFotoNaLista(StateSetter dialogSetState, int index) {
-    dialogSetState(() { // Usa o setState do diálogo
+    dialogSetState(() {
+      // Usa o setState do diálogo
       maisFotosLinks.removeAt(index);
     });
   }
 
   Future<void> _trocarFotoNaLista(StateSetter dialogSetState, int index) async {
-    final XFile? pickedFile = await _picker.pickImage(source: ImageSource.gallery);
+    final XFile? pickedFile = await _picker.pickImage(
+      source: ImageSource.gallery,
+    );
     if (pickedFile != null) {
-      dialogSetState(() { // Usa o setState do diálogo
+      dialogSetState(() {
+        // Usa o setState do diálogo
         maisFotosLinks[index] = pickedFile; // Atualiza com o novo XFile
       });
     }
   }
 
   void _mostrarMaisFotosEditar(BuildContext context) {
-  showDialog(
-    context: context,
-    barrierDismissible: true,
-    builder: (context) {
-      final screenWidth = MediaQuery.of(context).size.width;
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (context) {
+        final screenWidth = MediaQuery.of(context).size.width;
+        final buttonWidth = screenWidth * 0.4;
 
-      return Dialog(
-        backgroundColor: Colors.transparent,
-        insetPadding: EdgeInsets.all(screenWidth * 0.04),
-        child: StatefulBuilder(
-          builder: (BuildContext context, StateSetter dialogSetState) {
-            // Quantidade total de fotos (main + adicionais)
-            final int totalFotos = (_mainImage != null ? 1 : 0) + maisFotosLinks.length;
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: EdgeInsets.all(screenWidth * 0.04),
+          child: StatefulBuilder(
+            builder: (BuildContext context, StateSetter dialogSetState) {
+              // Quantidade total de fotos (main + adicionais)
+              final int totalFotos =
+                  (_mainImage != null ? 1 : 0) + maisFotosLinks.length;
 
-            return Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(24),
-              ),
-              padding: EdgeInsets.all(screenWidth * 0.04),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'Mais Fotos',
-                    style: TextStyle(
-                      fontSize: screenWidth * 0.06,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.vermelhoClaro,
-                      fontFamily: 'Poppins',
+              return Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                padding: EdgeInsets.all(screenWidth * 0.04),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Mais Fotos',
+                      style: TextStyle(
+                        fontSize: screenWidth * 0.06,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.verdeEscuro1,
+                        fontFamily: 'Poppins',
+                      ),
                     ),
-                  ),
-                  SizedBox(height: screenWidth * 0.06),
+                    SizedBox(height: screenWidth * 0.06),
 
-                  totalFotos == 0
-                      ? Column(
+                    totalFotos == 0
+                        ? Column(
                           children: [
                             const Text(
                               'Nenhuma foto disponível.',
@@ -125,7 +143,8 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                               ),
-                              onPressed: () => _adicionarMaisFotos(dialogSetState),
+                              onPressed:
+                                  () => _adicionarMaisFotos(dialogSetState),
                               child: Text(
                                 'Adicionar Fotos',
                                 style: TextStyle(
@@ -136,33 +155,50 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                             ),
                           ],
                         )
-                      : Flexible(
+                        : Flexible(
                           child: GridView.builder(
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
-                            itemCount: totalFotos + 1, // +1 para botão adicionar
-                            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 2,
-                              crossAxisSpacing: screenWidth * 0.02,
-                              mainAxisSpacing: screenWidth * 0.02,
-                              childAspectRatio: 1,
-                            ),
+                            itemCount:
+                                totalFotos + 1, // +1 para botão adicionar
+                            gridDelegate:
+                                SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 2,
+                                  crossAxisSpacing: screenWidth * 0.02,
+                                  mainAxisSpacing: screenWidth * 0.02,
+                                  childAspectRatio: 1,
+                                ),
                             itemBuilder: (context, index) {
                               // Botão adicionar fotos no final
                               if (index == totalFotos) {
                                 return GestureDetector(
-                                  onTap: () => _adicionarMaisFotos(dialogSetState),
+                                  onTap:
+                                      () => _adicionarMaisFotos(dialogSetState),
                                   child: Container(
                                     decoration: BoxDecoration(
                                       color: Colors.grey[200],
                                       borderRadius: BorderRadius.circular(8),
-                                      border: Border.all(color: AppColors.cinzaClaro, width: 1),
+                                      border: Border.all(
+                                        color: AppColors.cinzaClaro,
+                                        width: 1,
+                                      ),
                                     ),
                                     child: Column(
-                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
                                       children: [
-                                        Icon(Icons.add_a_photo, size: screenWidth * 0.1, color: AppColors.cinzaClaro),
-                                        Text('Adicionar', style: TextStyle(fontSize: screenWidth * 0.035, color: AppColors.cinzaClaro)),
+                                        Icon(
+                                          Icons.add_a_photo,
+                                          size: screenWidth * 0.1,
+                                          color: AppColors.cinzaClaro,
+                                        ),
+                                        Text(
+                                          'Adicionar',
+                                          style: TextStyle(
+                                            fontSize: screenWidth * 0.035,
+                                            color: AppColors.cinzaClaro,
+                                          ),
+                                        ),
                                       ],
                                     ),
                                   ),
@@ -177,16 +213,29 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                                     children: [
                                       ClipRRect(
                                         borderRadius: BorderRadius.circular(8),
-                                        child: _buildImage(_mainImage!, double.infinity),
+                                        child: _buildImage(
+                                          _mainImage!,
+                                          double.infinity,
+                                        ),
                                       ),
                                       Positioned(
                                         bottom: screenWidth * 0.01,
                                         right: screenWidth * 0.01,
                                         child: Container(
-                                          padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.025, vertical: screenWidth * 0.005),
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal: screenWidth * 0.025,
+                                            vertical: screenWidth * 0.005,
+                                          ),
                                           decoration: BoxDecoration(
-                                            color: AppColors.vermelhoClaro.withOpacity(0.8),
-                                            borderRadius: BorderRadius.circular(6),
+                                            color: const Color.fromARGB(
+                                              255,
+                                              43,
+                                              42,
+                                              42,
+                                            ).withOpacity(0.8),
+                                            borderRadius: BorderRadius.circular(
+                                              6,
+                                            ),
                                           ),
                                           child: Text(
                                             'Principal',
@@ -204,7 +253,10 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                                         right: screenWidth * 0.01,
                                         child: GestureDetector(
                                           onTap: () async {
-                                            final XFile? nova = await _picker.pickImage(source: ImageSource.gallery);
+                                            final XFile? nova = await _picker
+                                                .pickImage(
+                                                  source: ImageSource.gallery,
+                                                );
                                             if (nova != null) {
                                               dialogSetState(() {
                                                 setState(() {
@@ -215,14 +267,27 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                                           },
                                           child: Container(
                                             decoration: BoxDecoration(
-                                              color: AppColors.laranjaClaro,
-                                              borderRadius: BorderRadius.circular(8),
+                                              color: const Color.fromARGB(
+                                                255,
+                                                255,
+                                                255,
+                                                255,
+                                              ).withOpacity(0.8),
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
                                             ),
-                                            padding: EdgeInsets.all(screenWidth * 0.015),
+                                            padding: EdgeInsets.all(
+                                              screenWidth * 0.015,
+                                            ),
                                             child: Icon(
                                               Icons.edit,
                                               size: screenWidth * 0.05,
-                                              color: Colors.white,
+                                              color: const Color.fromARGB(
+                                                255,
+                                                46,
+                                                46,
+                                                46,
+                                              ),
                                             ),
                                           ),
                                         ),
@@ -238,21 +303,35 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                                                 _mainImage = null;
                                                 // Se tiver mais fotos na lista, promove a primeira a mainImage e remove ela da lista
                                                 if (maisFotosLinks.isNotEmpty) {
-                                                  _mainImage = maisFotosLinks.removeAt(0);
+                                                  _mainImage = maisFotosLinks
+                                                      .removeAt(0);
                                                 }
                                               });
                                             });
                                           },
                                           child: Container(
                                             decoration: BoxDecoration(
-                                              color: Colors.red.withOpacity(0.8),
-                                              borderRadius: BorderRadius.circular(8),
+                                              color: const Color.fromARGB(
+                                                255,
+                                                255,
+                                                255,
+                                                255,
+                                              ).withOpacity(0.8),
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
                                             ),
-                                            padding: EdgeInsets.all(screenWidth * 0.015),
+                                            padding: EdgeInsets.all(
+                                              screenWidth * 0.015,
+                                            ),
                                             child: Icon(
                                               Icons.delete,
                                               size: screenWidth * 0.05,
-                                              color: Colors.white,
+                                              color: const Color.fromARGB(
+                                                255,
+                                                223,
+                                                55,
+                                                55,
+                                              ),
                                             ),
                                           ),
                                         ),
@@ -275,17 +354,36 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                                       top: screenWidth * 0.01,
                                       right: screenWidth * 0.01,
                                       child: GestureDetector(
-                                        onTap: () => _trocarFotoNaLista(dialogSetState, indexAjustado),
+                                        onTap:
+                                            () => _trocarFotoNaLista(
+                                              dialogSetState,
+                                              indexAjustado,
+                                            ),
                                         child: Container(
                                           decoration: BoxDecoration(
-                                            color: AppColors.laranjaClaro,
-                                            borderRadius: BorderRadius.circular(8),
+                                            color: const Color.fromARGB(
+                                              255,
+                                              255,
+                                              255,
+                                              255,
+                                            ).withOpacity(0.8),
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
                                           ),
-                                          padding: EdgeInsets.all(screenWidth * 0.015),
+
+                                          padding: EdgeInsets.all(
+                                            screenWidth * 0.015,
+                                          ),
                                           child: Icon(
                                             Icons.edit,
                                             size: screenWidth * 0.05,
-                                            color: Colors.white,
+                                            color: const Color.fromARGB(
+                                              255,
+                                              46,
+                                              46,
+                                              46,
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -297,20 +395,37 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                                         onTap: () {
                                           dialogSetState(() {
                                             setState(() {
-                                              maisFotosLinks.removeAt(indexAjustado);
+                                              maisFotosLinks.removeAt(
+                                                indexAjustado,
+                                              );
                                             });
                                           });
                                         },
                                         child: Container(
                                           decoration: BoxDecoration(
-                                            color: Colors.red.withOpacity(0.8),
-                                            borderRadius: BorderRadius.circular(8),
+                                            color: const Color.fromARGB(
+                                              255,
+                                              255,
+                                              255,
+                                              255,
+                                            ).withOpacity(0.8),
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
                                           ),
-                                          padding: EdgeInsets.all(screenWidth * 0.015),
+
+                                          padding: EdgeInsets.all(
+                                            screenWidth * 0.015,
+                                          ),
                                           child: Icon(
                                             Icons.delete,
                                             size: screenWidth * 0.05,
-                                            color: Colors.white,
+                                            color: const Color.fromARGB(
+                                              255,
+                                              223,
+                                              55,
+                                              55,
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -333,10 +448,16 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                                         bottom: screenWidth * 0.01,
                                         right: screenWidth * 0.01,
                                         child: Container(
-                                          padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.025, vertical: screenWidth * 0.005),
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal: screenWidth * 0.025,
+                                            vertical: screenWidth * 0.005,
+                                          ),
                                           decoration: BoxDecoration(
-                                            color: AppColors.vermelhoClaro.withOpacity(0.8),
-                                            borderRadius: BorderRadius.circular(6),
+                                            color: AppColors.vermelhoClaro
+                                                .withOpacity(0.8),
+                                            borderRadius: BorderRadius.circular(
+                                              6,
+                                            ),
                                           ),
                                           child: Text(
                                             'Principal',
@@ -353,13 +474,21 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                                       top: screenWidth * 0.01,
                                       right: screenWidth * 0.01,
                                       child: GestureDetector(
-                                        onTap: () => _trocarFotoNaLista(dialogSetState, index),
+                                        onTap:
+                                            () => _trocarFotoNaLista(
+                                              dialogSetState,
+                                              index,
+                                            ),
                                         child: Container(
                                           decoration: BoxDecoration(
                                             color: AppColors.laranjaClaro,
-                                            borderRadius: BorderRadius.circular(8),
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
                                           ),
-                                          padding: EdgeInsets.all(screenWidth * 0.015),
+                                          padding: EdgeInsets.all(
+                                            screenWidth * 0.015,
+                                          ),
                                           child: Icon(
                                             Icons.edit,
                                             size: screenWidth * 0.05,
@@ -381,10 +510,20 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                                         },
                                         child: Container(
                                           decoration: BoxDecoration(
-                                            color: Colors.red.withOpacity(0.8),
-                                            borderRadius: BorderRadius.circular(8),
+                                            color: const Color.fromARGB(
+                                              255,
+                                              255,
+                                              42,
+                                              0,
+                                            ).withOpacity(0.8),
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
                                           ),
-                                          padding: EdgeInsets.all(screenWidth * 0.015),
+
+                                          padding: EdgeInsets.all(
+                                            screenWidth * 0.015,
+                                          ),
                                           child: Icon(
                                             Icons.delete,
                                             size: screenWidth * 0.05,
@@ -400,106 +539,116 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                           ),
                         ),
 
-                  SizedBox(height: screenWidth * 0.03),
+                    SizedBox(height: screenWidth * 0.03),
 
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.verdeClaro,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                    SizedBox(
+                      width: buttonWidth,
+                      height: 48,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.vermelhoEscuro1,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                        onPressed: () {
+                          setState(() {});
+                          Navigator.of(context).pop();
+                        },
+                        child: Text(
+                          'Fechar',
+                          style: TextStyle(fontFamily: 'Poppins', fontSize: 20),
+                        ),
                       ),
                     ),
-                    onPressed: () {
-                      setState(() {});
-                      Navigator.of(context).pop();
-                    },
-                    child: Text(
-                      'Fechar',
-                      style: TextStyle(
-                        fontFamily: 'Poppins',
-                        fontSize: screenWidth * 0.04,
-                      ),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildFotoComAcoes({
+    required BuildContext context,
+    required double screenWidth,
+    required dynamic foto,
+    required VoidCallback onEditar,
+    required VoidCallback onExcluir,
+    String? label,
+  }) {
+    return Stack(
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: _buildImage(foto, double.infinity),
+        ),
+        Positioned(
+          top: screenWidth * 0.01,
+          right: screenWidth * 0.01,
+          child: GestureDetector(
+            onTap: onEditar,
+            child: Container(
+              decoration: BoxDecoration(
+                color: AppColors.laranjaClaro,
+                borderRadius: BorderRadius.circular(8),
               ),
-            );
-          },
-        ),
-      );
-    },
-  );
-}
-
-
-Widget _buildFotoComAcoes({
-  required BuildContext context,
-  required double screenWidth,
-  required dynamic foto,
-  required VoidCallback onEditar,
-  required VoidCallback onExcluir,
-  String? label,
-}) {
-  return Stack(
-    children: [
-      ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: _buildImage(foto, double.infinity),
-      ),
-      Positioned(
-        top: screenWidth * 0.01,
-        right: screenWidth * 0.01,
-        child: GestureDetector(
-          onTap: onEditar,
-          child: Container(
-            decoration: BoxDecoration(
-              color: AppColors.laranjaClaro,
-              borderRadius: BorderRadius.circular(8),
+              padding: EdgeInsets.all(screenWidth * 0.015),
+              child: Icon(
+                Icons.edit,
+                size: screenWidth * 0.05,
+                color: Colors.white,
+              ),
             ),
-            padding: EdgeInsets.all(screenWidth * 0.015),
-            child: Icon(Icons.edit, size: screenWidth * 0.05, color: Colors.white),
           ),
         ),
-      ),
-      Positioned(
-        bottom: screenWidth * 0.01,
-        left: screenWidth * 0.01,
-        child: GestureDetector(
-          onTap: onExcluir,
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.red.withOpacity(0.8),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            padding: EdgeInsets.all(screenWidth * 0.015),
-            child: Icon(Icons.delete, size: screenWidth * 0.05, color: Colors.white),
-          ),
-        ),
-      ),
-      if (label != null)
         Positioned(
           bottom: screenWidth * 0.01,
-          right: screenWidth * 0.01,
-          child: Container(
-            padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.02, vertical: screenWidth * 0.01),
-            decoration: BoxDecoration(
-              color: AppColors.verdeClaro,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Text(
-              label,
-              style: TextStyle(
-                fontFamily: 'Poppins',
+          left: screenWidth * 0.01,
+          child: GestureDetector(
+            onTap: onExcluir,
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.red.withOpacity(0.8),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              padding: EdgeInsets.all(screenWidth * 0.015),
+              child: Icon(
+                Icons.delete,
+                size: screenWidth * 0.05,
                 color: Colors.white,
-                fontSize: screenWidth * 0.03,
               ),
             ),
           ),
         ),
-    ],
-  );
-}
-
+        if (label != null)
+          Positioned(
+            bottom: screenWidth * 0.01,
+            right: screenWidth * 0.01,
+            child: Container(
+              padding: EdgeInsets.symmetric(
+                horizontal: screenWidth * 0.02,
+                vertical: screenWidth * 0.01,
+              ),
+              decoration: BoxDecoration(
+                color: AppColors.verdeClaro,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  color: Colors.white,
+                  fontSize: screenWidth * 0.03,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
 
   // Função _buildImage para lidar com diferentes tipos de imagem
   Widget _buildImage(dynamic foto, double size) {
@@ -512,8 +661,18 @@ Widget _buildFotoComAcoes({
     } else if (foto is XFile) {
       // Para web, XFile.path é uma blob URL, para mobile é um caminho de arquivo
       return kIsWeb
-          ? Image.network(foto.path, width: size, height: size, fit: BoxFit.cover)
-          : Image.file(File(foto.path), width: size, height: size, fit: BoxFit.cover);
+          ? Image.network(
+            foto.path,
+            width: size,
+            height: size,
+            fit: BoxFit.cover,
+          )
+          : Image.file(
+            File(foto.path),
+            width: size,
+            height: size,
+            fit: BoxFit.cover,
+          );
     } else if (foto is File) {
       // Caso seja um File (comum em mobile após seleção)
       return Image.file(foto, width: size, height: size, fit: BoxFit.cover);
@@ -545,7 +704,8 @@ Widget _buildFotoComAcoes({
             final horizontalPadding = screenWidth * 0.04;
             final verticalSpacing = screenHeight * 0.02;
             final buttonWidth = screenWidth * 0.4;
-            final maxContentWidth = screenWidth < 600 ? screenWidth * 0.95 : 550.0;
+            final maxContentWidth =
+                screenWidth < 600 ? screenWidth * 0.95 : 550.0;
 
             return SingleChildScrollView(
               padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
@@ -557,33 +717,33 @@ Widget _buildFotoComAcoes({
                     children: [
                       SizedBox(height: verticalSpacing * 2),
                       Stack(
-                children: [
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: IconButton(
-                      icon: const Icon(
-                        Icons.arrow_back_ios_new,
-                        color: AppColors.cinzaEscuro3,
-                        size: 24,
+                        children: [
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: IconButton(
+                              icon: const Icon(
+                                Icons.arrow_back_ios_new,
+                                color: AppColors.cinzaEscuro3,
+                                size: 24,
+                              ),
+                              onPressed: () {
+                                Navigator.pop(context);
+                              },
+                            ),
+                          ),
+                          const Center(
+                            child: Text(
+                              'DOAPEGO',
+                              style: TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
+                                fontFamily: 'Nunito',
+                                color: AppColors.amareloClaro,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
-                    ),
-                  ),
-                  const Center(
-                    child: Text(
-                      'DOAPEGO',
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'Nunito',
-                        color: AppColors.amareloClaro,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
                       SizedBox(height: verticalSpacing * 1.5),
                       Center(
                         child: Text(
@@ -623,23 +783,39 @@ Widget _buildFotoComAcoes({
                                     decoration: BoxDecoration(
                                       boxShadow: [
                                         BoxShadow(
-                                          color: const Color.fromARGB(255, 79, 79, 79).withOpacity(0.50),
+                                          color: const Color.fromARGB(
+                                            255,
+                                            79,
+                                            79,
+                                            79,
+                                          ).withOpacity(0.50),
                                           blurRadius: 0,
-                                          offset: Offset(screenWidth * 0.015, screenWidth * 0.015),
+                                          offset: Offset(
+                                            screenWidth * 0.015,
+                                            screenWidth * 0.015,
+                                          ),
                                         ),
                                       ],
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: ClipRRect(
                                       borderRadius: BorderRadius.circular(8),
-                                      child: _mainImage != null
-                                          ? _buildImage(_mainImage, screenWidth * 0.5)
-                                          : Container(
+                                      child:
+                                          _mainImage != null
+                                              ? _buildImage(
+                                                _mainImage,
+                                                screenWidth * 0.5,
+                                              )
+                                              : Container(
                                                 // Fallback para quando não há imagem principal
                                                 color: Colors.grey[200],
                                                 width: screenWidth * 0.5,
                                                 height: screenWidth * 0.5,
-                                                child: Icon(Icons.image, size: screenWidth * 0.2, color: AppColors.cinzaClaro),
+                                                child: Icon(
+                                                  Icons.image,
+                                                  size: screenWidth * 0.2,
+                                                  color: AppColors.cinzaClaro,
+                                                ),
                                               ),
                                     ),
                                   ),
@@ -651,10 +827,18 @@ Widget _buildFotoComAcoes({
                                       child: Container(
                                         decoration: BoxDecoration(
                                           color: AppColors.laranjaClaro,
-                                          borderRadius: BorderRadius.circular(8),
+                                          borderRadius: BorderRadius.circular(
+                                            8,
+                                          ),
                                         ),
-                                        padding: EdgeInsets.all(screenWidth * 0.015),
-                                        child: Icon(Icons.edit, size: screenWidth * 0.05, color: Colors.white),
+                                        padding: EdgeInsets.all(
+                                          screenWidth * 0.015,
+                                        ),
+                                        child: Icon(
+                                          Icons.edit,
+                                          size: screenWidth * 0.05,
+                                          color: Colors.white,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -662,12 +846,19 @@ Widget _buildFotoComAcoes({
                                     bottom: screenWidth * 0.02,
                                     left: screenWidth * 0.02,
                                     child: GestureDetector(
-                                      onTap: () => _mostrarMaisFotosEditar(context),
+                                      onTap:
+                                          () =>
+                                              _mostrarMaisFotosEditar(context),
                                       child: Container(
-                                        padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.025, vertical: screenWidth * 0.01),
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: screenWidth * 0.025,
+                                          vertical: screenWidth * 0.01,
+                                        ),
                                         decoration: BoxDecoration(
                                           color: Colors.black54,
-                                          borderRadius: BorderRadius.circular(8),
+                                          borderRadius: BorderRadius.circular(
+                                            8,
+                                          ),
                                         ),
                                         child: Text(
                                           '+${maisFotosLinks.length} fotos',
@@ -684,13 +875,16 @@ Widget _buildFotoComAcoes({
                               ),
                             ),
                             if (imagemErro != null)
-                            Padding(
-                              padding: EdgeInsets.only(top: 8),
-                              child: Text(
-                                imagemErro!,
-                                style: TextStyle(color: Colors.red, fontSize: screenWidth * 0.035),
+                              Padding(
+                                padding: EdgeInsets.only(top: 8),
+                                child: Text(
+                                  imagemErro!,
+                                  style: TextStyle(
+                                    color: Colors.red,
+                                    fontSize: screenWidth * 0.035,
+                                  ),
+                                ),
                               ),
-                            ),
 
                             SizedBox(height: verticalSpacing * 2),
 
@@ -714,19 +908,28 @@ Widget _buildFotoComAcoes({
                               decoration: InputDecoration(
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(8),
-                                  borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                                  borderSide: const BorderSide(
+                                    color: AppColors.cinzaClaro,
+                                  ),
                                 ),
                                 enabledBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(8),
-                                  borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                                  borderSide: const BorderSide(
+                                    color: AppColors.cinzaClaro,
+                                  ),
                                 ),
                                 focusedBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(8),
-                                  borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                                  borderSide: const BorderSide(
+                                    color: AppColors.cinzaClaro,
+                                  ),
                                 ),
                                 filled: true,
                                 fillColor: Colors.white,
-                                contentPadding: EdgeInsets.symmetric(horizontal: horizontalPadding, vertical: verticalSpacing * 0.75),
+                                contentPadding: EdgeInsets.symmetric(
+                                  horizontal: horizontalPadding,
+                                  vertical: verticalSpacing * 0.75,
+                                ),
                               ),
                               cursorColor: AppColors.cinzaEscuro,
                             ),
@@ -735,7 +938,10 @@ Widget _buildFotoComAcoes({
                                 padding: EdgeInsets.only(top: 4),
                                 child: Text(
                                   nomeErro!,
-                                  style: TextStyle(color: Colors.red, fontSize: screenWidth * 0.035),
+                                  style: TextStyle(
+                                    color: Colors.red,
+                                    fontSize: screenWidth * 0.035,
+                                  ),
                                 ),
                               ),
 
@@ -755,10 +961,15 @@ Widget _buildFotoComAcoes({
                                 ),
                                 SizedBox(height: verticalSpacing * 0.5),
                                 Container(
-                                  padding: EdgeInsets.symmetric(horizontal: horizontalPadding * 0.75, vertical: verticalSpacing * 0.5),
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: horizontalPadding * 0.75,
+                                    vertical: verticalSpacing * 0.5,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: Colors.white,
-                                    border: Border.all(color: AppColors.cinzaClaro),
+                                    border: Border.all(
+                                      color: AppColors.cinzaClaro,
+                                    ),
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: Row(
@@ -767,69 +978,129 @@ Widget _buildFotoComAcoes({
                                         child: SingleChildScrollView(
                                           scrollDirection: Axis.horizontal,
                                           child: Row(
-                                            children: categorias
-                                                .map(
-                                                  (categoria) => Container(
-                                                    margin: EdgeInsets.only(right: screenWidth * 0.02),
-                                                    padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.03, vertical: screenWidth * 0.015),
-                                                    decoration: BoxDecoration(
-                                                      color: Colors.white,
-                                                      borderRadius: BorderRadius.circular(10),
-                                                      border: Border.all(color: AppColors.laranjaClaro),
-                                                    ),
-                                                    child: Row(
-                                                      mainAxisSize: MainAxisSize.min,
-                                                      children: [
-                                                        Text(
-                                                          categoria,
-                                                          style: TextStyle(
-                                                            fontFamily: 'Poppins',
-                                                            color: AppColors.laranjaClaro,
-                                                            fontSize: screenWidth * 0.035,
+                                            children:
+                                                categorias
+                                                    .map(
+                                                      (categoria) => Container(
+                                                        margin: EdgeInsets.only(
+                                                          right:
+                                                              screenWidth *
+                                                              0.02,
+                                                        ),
+                                                        padding:
+                                                            EdgeInsets.symmetric(
+                                                              horizontal:
+                                                                  screenWidth *
+                                                                  0.03,
+                                                              vertical:
+                                                                  screenWidth *
+                                                                  0.015,
+                                                            ),
+                                                        decoration: BoxDecoration(
+                                                          color: Colors.white,
+                                                          borderRadius:
+                                                              BorderRadius.circular(
+                                                                10,
+                                                              ),
+                                                          border: Border.all(
+                                                            color:
+                                                                AppColors
+                                                                    .laranjaClaro,
                                                           ),
                                                         ),
-                                                        SizedBox(width: screenWidth * 0.01),
-                                                        GestureDetector(
-                                                          onTap: () {
-                                                            setState(() {
-                                                              categorias.remove(categoria);
-                                                            });
-                                                          },
-                                                          child: Icon(
-                                                            Icons.close,
-                                                            size: screenWidth * 0.04,
-                                                            color: AppColors.laranjaClaro,
-                                                          ),
+                                                        child: Row(
+                                                          mainAxisSize:
+                                                              MainAxisSize.min,
+                                                          children: [
+                                                            Text(
+                                                              categoria,
+                                                              style: TextStyle(
+                                                                fontFamily:
+                                                                    'Poppins',
+                                                                color:
+                                                                    AppColors
+                                                                        .laranjaClaro,
+                                                                fontSize:
+                                                                    screenWidth *
+                                                                    0.035,
+                                                              ),
+                                                            ),
+                                                            SizedBox(
+                                                              width:
+                                                                  screenWidth *
+                                                                  0.01,
+                                                            ),
+                                                            GestureDetector(
+                                                              onTap: () {
+                                                                setState(() {
+                                                                  categorias
+                                                                      .remove(
+                                                                        categoria,
+                                                                      );
+                                                                });
+                                                              },
+                                                              child: Icon(
+                                                                Icons.close,
+                                                                size:
+                                                                    screenWidth *
+                                                                    0.04,
+                                                                color:
+                                                                    AppColors
+                                                                        .laranjaClaro,
+                                                              ),
+                                                            ),
+                                                          ],
                                                         ),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                )
-                                                .toList(),
+                                                      ),
+                                                    )
+                                                    .toList(),
                                           ),
                                         ),
                                       ),
                                       DropdownButton<String>(
-                                        icon: Icon(Icons.arrow_drop_down, color: AppColors.cinzaClaro, size: screenWidth * 0.06),
+                                        icon: Icon(
+                                          Icons.arrow_drop_down,
+                                          color: AppColors.cinzaClaro,
+                                          size: screenWidth * 0.06,
+                                        ),
                                         underline: const SizedBox.shrink(),
-                                        hint: categorias.isEmpty // Mostra um hint se não houver categorias selecionadas
-                                            ? Text(
-                                                'Selecione uma categoria',
-                                                style: TextStyle(fontFamily: 'Poppins', fontSize: screenWidth * 0.04, color: AppColors.cinzaClaro),
-                                              )
-                                            : null,
-                                        value: null, // Definir como null para sempre mostrar o hint/primeiro item selecionável
-                                        items: todasCategorias
-                                            .where((cat) => !categorias.contains(cat))
-                                            .map((categoria) {
-                                              return DropdownMenuItem<String>(
-                                                value: categoria,
-                                                child: Text(
-                                                  categoria,
-                                                  style: TextStyle(fontFamily: 'Poppins', fontSize: screenWidth * 0.04),
-                                                ),
-                                              );
-                                            }).toList(),
+                                        hint:
+                                            categorias
+                                                    .isEmpty // Mostra um hint se não houver categorias selecionadas
+                                                ? Text(
+                                                  'Selecione uma categoria',
+                                                  style: TextStyle(
+                                                    fontFamily: 'Poppins',
+                                                    fontSize:
+                                                        screenWidth * 0.04,
+                                                    color: AppColors.cinzaClaro,
+                                                  ),
+                                                )
+                                                : null,
+                                        value:
+                                            null, // Definir como null para sempre mostrar o hint/primeiro item selecionável
+                                        items:
+                                            todasCategorias
+                                                .where(
+                                                  (cat) =>
+                                                      !categorias.contains(cat),
+                                                )
+                                                .map((categoria) {
+                                                  return DropdownMenuItem<
+                                                    String
+                                                  >(
+                                                    value: categoria,
+                                                    child: Text(
+                                                      categoria,
+                                                      style: TextStyle(
+                                                        fontFamily: 'Poppins',
+                                                        fontSize:
+                                                            screenWidth * 0.04,
+                                                      ),
+                                                    ),
+                                                  );
+                                                })
+                                                .toList(),
                                         onChanged: (value) {
                                           if (value != null) {
                                             if (categorias.isNotEmpty) {
@@ -837,29 +1108,64 @@ Widget _buildFotoComAcoes({
                                                 context: context,
                                                 builder: (context) {
                                                   return Dialog(
-                                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                                                    shape: RoundedRectangleBorder(
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            20,
+                                                          ),
+                                                    ),
                                                     child: Padding(
-                                                      padding: EdgeInsets.all(horizontalPadding),
+                                                      padding: EdgeInsets.all(
+                                                        horizontalPadding,
+                                                      ),
                                                       child: Column(
-                                                        mainAxisSize: MainAxisSize.min,
+                                                        mainAxisSize:
+                                                            MainAxisSize.min,
                                                         children: [
                                                           Text(
                                                             'Só pode escolher uma categoria',
                                                             style: TextStyle(
-                                                              fontSize: screenWidth * 0.045,
-                                                              fontWeight: FontWeight.bold,
-                                                              fontFamily: 'Poppins',
-                                                              color: AppColors.verdeEscuro1,
+                                                              fontSize:
+                                                                  screenWidth *
+                                                                  0.045,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .bold,
+                                                              fontFamily:
+                                                                  'Poppins',
+                                                              color:
+                                                                  AppColors
+                                                                      .verdeEscuro1,
                                                             ),
                                                           ),
-                                                          SizedBox(height: verticalSpacing),
+                                                          SizedBox(
+                                                            height:
+                                                                verticalSpacing,
+                                                          ),
                                                           ElevatedButton(
                                                             style: ElevatedButton.styleFrom(
-                                                              backgroundColor: AppColors.verdeClaro,
-                                                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                                              backgroundColor:
+                                                                  AppColors
+                                                                      .verdeClaro,
+                                                              shape: RoundedRectangleBorder(
+                                                                borderRadius:
+                                                                    BorderRadius.circular(
+                                                                      12,
+                                                                    ),
+                                                              ),
                                                             ),
-                                                            onPressed: () => Navigator.pop(context),
-                                                            child: Text('OK', style: TextStyle(fontFamily: 'Poppins')),
+                                                            onPressed:
+                                                                () =>
+                                                                    Navigator.pop(
+                                                                      context,
+                                                                    ),
+                                                            child: Text(
+                                                              'OK',
+                                                              style: TextStyle(
+                                                                fontFamily:
+                                                                    'Poppins',
+                                                              ),
+                                                            ),
                                                           ),
                                                         ],
                                                       ),
@@ -885,7 +1191,10 @@ Widget _buildFotoComAcoes({
                                 padding: EdgeInsets.only(top: 4),
                                 child: Text(
                                   categoriaErro!,
-                                  style: TextStyle(color: Colors.red, fontSize: screenWidth * 0.035),
+                                  style: TextStyle(
+                                    color: Colors.red,
+                                    fontSize: screenWidth * 0.035,
+                                  ),
                                 ),
                               ),
 
@@ -899,95 +1208,123 @@ Widget _buildFotoComAcoes({
                       SizedBox(
                         width: buttonWidth,
                         height: 48,
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.vermelhoEscuro1,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(40),
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    elevation: 2,
-                  ),
-                          onPressed: () {
-                            setState(() {
-                              nomeErro = null;
-                              categoriaErro = null;
-                              imagemErro = null;
+                        child: SizedBox(
+                          child: ElevatedButton(
+                            onPressed: () {
+                              setState(() {
+                                nomeErro = null;
+                                categoriaErro = null;
+                                imagemErro = null;
 
-                              // Nome do brinquedo
-                              String nome = nomeController.text.trim();
-                              if (nome.isEmpty) {
-                                nomeErro = 'O nome do brinquedo é obrigatório.';
-                              } else if (nome.length < 3) {
-                                nomeErro = 'O nome é muito curto.';
-                              } else if (nome.length > 50) {
-                                nomeErro = 'O nome é muito longo.';
-                              } else if (RegExp(r'^[0-9]+$').hasMatch(nome)) {
-                                nomeErro = 'Use letras no nome do brinquedo.';
-                              }
+                                // Nome do brinquedo
+                                String nome = nomeController.text.trim();
+                                if (nome.isEmpty) {
+                                  nomeErro =
+                                      'O nome do brinquedo é obrigatório.';
+                                } else if (nome.length < 3) {
+                                  nomeErro = 'O nome é muito curto.';
+                                } else if (nome.length > 50) {
+                                  nomeErro = 'O nome é muito longo.';
+                                } else if (RegExp(r'^[0-9]+$').hasMatch(nome)) {
+                                  nomeErro = 'Use letras no nome do brinquedo.';
+                                }
 
-                              // Categoria
-                              if (categorias.isEmpty) {
-                                categoriaErro = 'Selecione uma categoria.';
-                              }
+                                // Categoria
+                                if (categorias.isEmpty) {
+                                  categoriaErro = 'Selecione uma categoria.';
+                                }
 
-                              // Imagem principal
-                              if (_mainImage == null) {
-                                imagemErro = 'Adicione uma imagem principal.';
-                              }
+                                // Imagem principal
+                                if (_mainImage == null) {
+                                  imagemErro = 'Adicione uma imagem principal.';
+                                }
 
-                              if (nomeErro == null && categoriaErro == null && imagemErro == null) {
-                                // Aqui você pode chamar a função de salvar, ex:
-                                // salvarDoacao();
-                                showDialog(
-                            context: context,
-                            builder: (BuildContext context) {
-                              return Dialog(
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                                child: Padding(
-                                  padding: EdgeInsets.all(screenWidth * 0.05),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(Icons.check_circle_outline, size: screenWidth * 0.15, color: AppColors.verdeClaro),
-                                      SizedBox(height: screenWidth * 0.04),
-                                      Text(
-                                        'Doação atualizada com sucesso!',
-                                        textAlign: TextAlign.center,
-                                        style: TextStyle(
-                                          fontFamily: 'Poppins',
-                                          fontSize: screenWidth * 0.045,
-                                          fontWeight: FontWeight.bold,
-                                          color: AppColors.verdeEscuro1,
+                                if (nomeErro == null &&
+                                    categoriaErro == null &&
+                                    imagemErro == null) {
+                                  // Aqui você pode chamar a função de salvar, ex:
+                                  // salvarDoacao();
+                                  showDialog(
+                                    context: context,
+                                    builder: (BuildContext context) {
+                                      return Dialog(
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            20,
+                                          ),
                                         ),
-                                      ),
-                                      SizedBox(height: screenWidth * 0.05),
-                                      ElevatedButton(
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: AppColors.verdeClaro,
-                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                        child: Padding(
+                                          padding: EdgeInsets.all(
+                                            screenWidth * 0.05,
+                                          ),
+                                          child: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Icon(
+                                                Icons.check_circle_outline,
+                                                size: screenWidth * 0.15,
+                                                color: AppColors.verdeClaro,
+                                              ),
+                                              SizedBox(
+                                                height: screenWidth * 0.04,
+                                              ),
+                                              Text(
+                                                'Doação atualizada com sucesso!',
+                                                textAlign: TextAlign.center,
+                                                style: TextStyle(
+                                                  fontFamily: 'Poppins',
+                                                  fontSize: screenWidth * 0.045,
+                                                  fontWeight: FontWeight.bold,
+                                                  color: AppColors.verdeEscuro1,
+                                                ),
+                                              ),
+                                              SizedBox(
+                                                height: screenWidth * 0.05,
+                                              ),
+                                              ElevatedButton(
+                                                style: ElevatedButton.styleFrom(
+                                                  backgroundColor:
+                                                      AppColors.verdeClaro,
+                                                  shape: RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          12,
+                                                        ),
+                                                  ),
+                                                ),
+                                                onPressed: () {
+                                                  Navigator.of(context).pop();
+                                                },
+                                                child: Text(
+                                                  'OK',
+                                                  style: TextStyle(
+                                                    fontFamily: 'Poppins',
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
                                         ),
-                                        onPressed: () {
-                                          Navigator.of(context).pop();
-                                        },
-                                        child: Text('OK', style: TextStyle(fontFamily: 'Poppins')),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
+                                      );
+                                    },
+                                  );
+                                }
+                              });
                             },
-                          );
-                              }
-                            });
-                          },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.vermelhoEscuro1,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(24),
+                              ),
+                            ),
 
-                          child: Text(
-                            'ALTERAR',
-                            style: TextStyle(
-                              fontFamily: 'Poppins',
-                              color: Colors.white,
-                              fontSize: screenWidth * 0.05,
+                            child: Text(
+                              'ALTERAR',
+                              style: TextStyle(
+                                fontFamily: 'Poppins',
+                                color: Colors.white,
+                                fontSize: screenWidth * 0.05,
+                              ),
                             ),
                           ),
                         ),
@@ -1034,7 +1371,9 @@ Widget _buildFotoComAcoes({
             ),
             BottomNavigationBarItem(
               icon: Icon(
-                _selectedIndex == 1 ? Icons.volunteer_activism : Icons.volunteer_activism_outlined,
+                _selectedIndex == 1
+                    ? Icons.volunteer_activism
+                    : Icons.volunteer_activism_outlined,
               ),
               label: 'Doações',
             ),

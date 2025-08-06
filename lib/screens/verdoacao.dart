@@ -111,25 +111,30 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                   mainAxisSpacing: spacing,
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  children: maisFotosLinks.map((link) {
-                    return ClipRRect(
-                      borderRadius: BorderRadius.circular(spacing),
-                      child: Image.network(
-                        link,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Container(
-                            height: 100,
-                            width: 100,
-                            color: Colors.grey[200],
-                            child: const Center(
-                              child: Icon(Icons.broken_image, color: Colors.grey, size: 48),
-                            ),
-                          );
-                        },
-                      ),
-                    );
-                  }).toList(),
+                  children:
+                      maisFotosLinks.map((link) {
+                        return ClipRRect(
+                          borderRadius: BorderRadius.circular(spacing),
+                          child: Image.network(
+                            link,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) {
+                              return Container(
+                                height: 100,
+                                width: 100,
+                                color: Colors.grey[200],
+                                child: const Center(
+                                  child: Icon(
+                                    Icons.broken_image,
+                                    color: Colors.grey,
+                                    size: 48,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        );
+                      }).toList(),
                 ),
                 SizedBox(height: spacing + 4),
                 ElevatedButton(
@@ -142,7 +147,13 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                   onPressed: () {
                     Navigator.of(context).pop();
                   },
-                  child: const Text('Fechar', style: TextStyle(fontFamily: 'Poppins', color: Colors.white),),
+                  child: const Text(
+                    'Fechar',
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -154,30 +165,36 @@ class _VerDoacaoPageState extends State<VerDoacao> {
 
   bool _doacaoRemovida = false;
 
-void _confirmarRemocaoDoacao() {
-  showDialog(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: const Text('Remover Doação'),
-      content: const Text('Tem certeza que deseja remover esta doação? Essa ação não poderá ser desfeita.'),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(), // cancela
-          child: const Text('Cancelar'),
-        ),
-        TextButton(
-          onPressed: () {
-            Navigator.of(context).pop(); // fecha o dialog
-            setState(() {
-              _doacaoRemovida = true; // esconde conteúdo
-            });
-          },
-          child: const Text('Remover', style: TextStyle(color: Colors.red)),
-        ),
-      ],
-    ),
-  );
-}
+  void _confirmarRemocaoDoacao() {
+    showDialog(
+      context: context,
+      builder:
+          (context) => AlertDialog(
+            title: const Text('Remover Doação'),
+            content: const Text(
+              'Tem certeza que deseja remover esta doação? Essa ação não poderá ser desfeita.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(), // cancela
+                child: const Text('Cancelar'),
+              ),
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop(); // fecha o dialog
+                  setState(() {
+                    _doacaoRemovida = true; // esconde conteúdo
+                  });
+                },
+                child: const Text(
+                  'Remover',
+                  style: TextStyle(color: Colors.red),
+                ),
+              ),
+            ],
+          ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -187,9 +204,18 @@ void _confirmarRemocaoDoacao() {
     // --- AJUSTES DE RESPONSIVIDADE PARA ESPAÇAMENTO ---
     final horizontalPadding = (screenWidth * 0.04).clamp(16.0, 48.0);
     // Ajustes nos espaçamentos verticais para serem mais compactos, mas ainda responsivos
-    final verticalSpacingLarge = (screenHeight * 0.04).clamp(24.0, 56.0); // Levemente reduzido e com max menor
-    final verticalSpacingMedium = (screenHeight * 0.015).clamp(12.0, 24.0); // Mais compacto
-    final verticalSpacingSmall = (screenHeight * 0.005).clamp(4.0, 8.0); // Bem compacto
+    final verticalSpacingLarge = (screenHeight * 0.04).clamp(
+      24.0,
+      56.0,
+    ); // Levemente reduzido e com max menor
+    final verticalSpacingMedium = (screenHeight * 0.015).clamp(
+      12.0,
+      24.0,
+    ); // Mais compacto
+    final verticalSpacingSmall = (screenHeight * 0.005).clamp(
+      4.0,
+      8.0,
+    ); // Bem compacto
 
     // Removido imageSize e clampedImageSize daqui para um ajuste mais dinâmico com FittedBox
     // final imageSize = screenWidth * 0.5;
@@ -212,7 +238,10 @@ void _confirmarRemocaoDoacao() {
                       Align(
                         alignment: Alignment.centerLeft,
                         child: IconButton(
-                          icon: const Icon(Icons.arrow_back_ios_new, color: AppColors.cinzaEscuro3),
+                          icon: const Icon(
+                            Icons.arrow_back_ios_new,
+                            color: AppColors.cinzaEscuro3,
+                          ),
                           onPressed: () {
                             Navigator.pop(context);
                           },
@@ -236,7 +265,6 @@ void _confirmarRemocaoDoacao() {
               ),
             ),
 
-
             // Conteúdo principal rolável (o quadrado da doação)
             Expanded(
               child: FutureBuilder<DonationData>(
@@ -247,11 +275,18 @@ void _confirmarRemocaoDoacao() {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: const [
-                          Icon(Icons.delete_forever, size: 48, color: Colors.redAccent),
+                          Icon(
+                            Icons.delete_forever,
+                            size: 48,
+                            color: Colors.redAccent,
+                          ),
                           SizedBox(height: 16),
                           Text(
                             'Doação removida com sucesso.',
-                            style: TextStyle(fontSize: 18, fontFamily: 'Poppins'),
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontFamily: 'Poppins',
+                            ),
                             textAlign: TextAlign.center,
                           ),
                         ],
@@ -267,13 +302,19 @@ void _confirmarRemocaoDoacao() {
                     );
                   } else if (snapshot.hasError) {
                     return SingleChildScrollView(
-                      padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: horizontalPadding,
+                      ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           SizedBox(height: verticalSpacingLarge),
-                          Icon(Icons.error_outline, color: AppColors.vermelhoEscuro1, size: 48),
+                          Icon(
+                            Icons.error_outline,
+                            color: AppColors.vermelhoEscuro1,
+                            size: 48,
+                          ),
                           SizedBox(height: verticalSpacingMedium),
                           Text(
                             'Ops! ${snapshot.error}',
@@ -292,7 +333,10 @@ void _confirmarRemocaoDoacao() {
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
-                              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 24,
+                                vertical: 12,
+                              ),
                             ),
                             onPressed: () {
                               setState(() {
@@ -301,7 +345,11 @@ void _confirmarRemocaoDoacao() {
                             },
                             child: const Text(
                               'Tentar Novamente',
-                              style: TextStyle(fontFamily: 'Poppins', color: Colors.white, fontSize: 16),
+                              style: TextStyle(
+                                fontFamily: 'Poppins',
+                                color: Colors.white,
+                                fontSize: 16,
+                              ),
                             ),
                           ),
                           SizedBox(height: verticalSpacingLarge * 2),
@@ -311,7 +359,9 @@ void _confirmarRemocaoDoacao() {
                   } else if (snapshot.hasData) {
                     final donation = snapshot.data!;
                     return SingleChildScrollView(
-                      padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: horizontalPadding,
+                      ),
                       child: Column(
                         children: [
                           SizedBox(height: verticalSpacingMedium),
@@ -319,7 +369,9 @@ void _confirmarRemocaoDoacao() {
                             child: ConstrainedBox(
                               constraints: const BoxConstraints(maxWidth: 600),
                               child: Container(
-                                padding: EdgeInsets.all(horizontalPadding * 1.25),
+                                padding: EdgeInsets.all(
+                                  horizontalPadding * 1.25,
+                                ),
                                 decoration: BoxDecoration(
                                   color: Colors.white,
                                   borderRadius: BorderRadius.circular(16),
@@ -331,7 +383,8 @@ void _confirmarRemocaoDoacao() {
                                     ),
                                   ],
                                 ),
-                                child: Column( // Alterado de Stack para Column para melhor fluxo
+                                child: Column(
+                                  // Alterado de Stack para Column para melhor fluxo
                                   mainAxisSize: MainAxisSize.min,
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   crossAxisAlignment: CrossAxisAlignment.center,
@@ -346,25 +399,42 @@ void _confirmarRemocaoDoacao() {
                                             width: screenWidth * 0.4,
                                             height: screenWidth * 0.4,
                                             decoration: BoxDecoration(
-                                              borderRadius: BorderRadius.circular(8),
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
                                               boxShadow: [
                                                 BoxShadow(
-                                                  color: const Color.fromARGB(255, 79, 79, 79).withOpacity(0.50),
+                                                  color: const Color.fromARGB(
+                                                    255,
+                                                    79,
+                                                    79,
+                                                    79,
+                                                  ).withOpacity(0.50),
                                                   blurRadius: 0,
                                                   offset: const Offset(6, 6),
                                                 ),
                                               ],
                                             ),
                                             child: ClipRRect(
-                                              borderRadius: BorderRadius.circular(8),
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
                                               child: Image.network(
                                                 donation.imageUrls[0],
                                                 fit: BoxFit.cover,
-                                                errorBuilder: (context, error, stackTrace) {
+                                                errorBuilder: (
+                                                  context,
+                                                  error,
+                                                  stackTrace,
+                                                ) {
                                                   return Container(
                                                     color: Colors.grey[200],
                                                     child: Center(
-                                                      child: Icon(Icons.broken_image, color: AppColors.cinzaClaro, size: 40),
+                                                      child: Icon(
+                                                        Icons.broken_image,
+                                                        color:
+                                                            AppColors
+                                                                .cinzaClaro,
+                                                        size: 40,
+                                                      ),
                                                     ),
                                                   );
                                                 },
@@ -378,31 +448,51 @@ void _confirmarRemocaoDoacao() {
                                           top: 0,
                                           right: 0,
                                           child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.end,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.end,
                                             children: [
                                               Container(
-                                                margin: const EdgeInsets.only(top: 4, right: 4),
+                                                margin: const EdgeInsets.only(
+                                                  top: 4,
+                                                  right: 4,
+                                                ),
                                                 decoration: BoxDecoration(
                                                   color: AppColors.laranjaClaro,
-                                                  borderRadius: BorderRadius.circular(8),
+                                                  borderRadius:
+                                                      BorderRadius.circular(8),
                                                 ),
                                                 child: IconButton(
-                                                  icon: const Icon(Icons.edit_outlined, color: Colors.white, size: 20),
+                                                  icon: const Icon(
+                                                    Icons.edit_outlined,
+                                                    color: Colors.white,
+                                                    size: 20,
+                                                  ),
                                                   onPressed: () {
-                                                    Navigator.pushNamed(context, '/editardoacao');
+                                                    Navigator.pushNamed(
+                                                      context,
+                                                      '/editardoacao',
+                                                    );
                                                   },
                                                 ),
                                               ),
                                               const SizedBox(height: 4),
                                               Container(
-                                                margin: const EdgeInsets.only(right: 4),
+                                                margin: const EdgeInsets.only(
+                                                  right: 4,
+                                                ),
                                                 decoration: BoxDecoration(
                                                   color: AppColors.cinzaClaro,
-                                                  borderRadius: BorderRadius.circular(8),
+                                                  borderRadius:
+                                                      BorderRadius.circular(8),
                                                 ),
                                                 child: IconButton(
-                                                  icon: const Icon(Icons.delete_outline, color: Colors.white, size: 20),
-                                                  onPressed: _confirmarRemocaoDoacao,
+                                                  icon: const Icon(
+                                                    Icons.delete_outline,
+                                                    color: Colors.white,
+                                                    size: 20,
+                                                  ),
+                                                  onPressed:
+                                                      _confirmarRemocaoDoacao,
                                                 ),
                                               ),
                                             ],
@@ -412,16 +502,25 @@ void _confirmarRemocaoDoacao() {
                                         // Botão de "+fotos" no canto inferior esquerdo da imagem
                                         Positioned(
                                           top: screenWidth * 0.4 - 32,
-                                          left: (screenWidth - (screenWidth * 0.6)) / 2 + 12,
+                                          left:
+                                              (screenWidth -
+                                                      (screenWidth * 0.6)) /
+                                                  2 +
+                                              12,
                                           child: GestureDetector(
                                             onTap: () {
                                               _mostrarMaisFotos(context);
                                             },
                                             child: Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 8,
+                                                    vertical: 4,
+                                                  ),
                                               decoration: BoxDecoration(
                                                 color: Colors.black54,
-                                                borderRadius: BorderRadius.circular(6),
+                                                borderRadius:
+                                                    BorderRadius.circular(6),
                                               ),
                                               child: Text(
                                                 '+${donation.imageUrls.length - 1} fotos',
@@ -436,7 +535,6 @@ void _confirmarRemocaoDoacao() {
                                         ),
                                       ],
                                     ),
-
 
                                     // ESPAÇAMENTO AJUSTADO AQUI
                                     SizedBox(height: verticalSpacingMedium),
@@ -458,15 +556,23 @@ void _confirmarRemocaoDoacao() {
                                       alignment: WrapAlignment.center,
                                       spacing: 8,
                                       runSpacing: 8,
-                                      children: donation.categories.map((cat) => categoriaChip(cat)).toList(),
+                                      children:
+                                          donation.categories
+                                              .map((cat) => categoriaChip(cat))
+                                              .toList(),
                                     ),
                                     // ESPAÇAMENTO AJUSTADO AQUI
                                     SizedBox(height: verticalSpacingMedium),
 
                                     Row(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
-                                        Icon(Icons.child_care, color: AppColors.verdeEscuro1, size: 24),
+                                        Icon(
+                                          Icons.child_care,
+                                          color: AppColors.verdeEscuro1,
+                                          size: 24,
+                                        ),
                                         SizedBox(width: horizontalPadding / 4),
                                         Expanded(
                                           child: RichText(
@@ -479,11 +585,12 @@ void _confirmarRemocaoDoacao() {
                                               children: [
                                                 TextSpan(
                                                   text: 'ONG: ',
-                                                  style: TextStyle(color: AppColors.verdeEscuro1),
+                                                  style: TextStyle(
+                                                    color:
+                                                        AppColors.verdeEscuro1,
+                                                  ),
                                                 ),
-                                                TextSpan(
-                                                  text: donation.ong,
-                                                ),
+                                                TextSpan(text: donation.ong),
                                               ],
                                             ),
                                           ),
@@ -494,17 +601,25 @@ void _confirmarRemocaoDoacao() {
                                         Container(
                                           decoration: BoxDecoration(
                                             color: Colors.white,
-                                            borderRadius: BorderRadius.circular(8),
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
                                             boxShadow: [
                                               BoxShadow(
-                                                color: Colors.grey.withOpacity(0.8),
+                                                color: Colors.grey.withOpacity(
+                                                  0.8,
+                                                ),
                                                 blurRadius: 8,
                                                 offset: const Offset(0, 4),
                                               ),
                                             ],
                                           ),
                                           child: IconButton(
-                                            icon: Icon(Icons.open_in_new, size: 20, color: AppColors.verdeEscuro1),
+                                            icon: Icon(
+                                              Icons.open_in_new,
+                                              size: 20,
+                                              color: AppColors.verdeEscuro1,
+                                            ),
                                             onPressed: () {
                                               // ação do botão aqui
                                             },
@@ -519,9 +634,14 @@ void _confirmarRemocaoDoacao() {
                                     SizedBox(height: verticalSpacingSmall),
 
                                     Row(
-                                      crossAxisAlignment: CrossAxisAlignment.center,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
                                       children: [
-                                        Icon(Icons.info_outline, color: AppColors.vermelhoEscuro1, size: 24),
+                                        Icon(
+                                          Icons.info_outline,
+                                          color: AppColors.vermelhoEscuro1,
+                                          size: 24,
+                                        ),
                                         SizedBox(width: horizontalPadding / 4),
                                         Expanded(
                                           child: RichText(
@@ -534,11 +654,13 @@ void _confirmarRemocaoDoacao() {
                                               children: [
                                                 TextSpan(
                                                   text: 'Status: ',
-                                                  style: TextStyle(color: AppColors.vermelhoEscuro1),
+                                                  style: TextStyle(
+                                                    color:
+                                                        AppColors
+                                                            .vermelhoEscuro1,
+                                                  ),
                                                 ),
-                                                TextSpan(
-                                                  text: donation.status,
-                                                ),
+                                                TextSpan(text: donation.status),
                                               ],
                                             ),
                                           ),
@@ -610,7 +732,9 @@ void _confirmarRemocaoDoacao() {
             ),
             BottomNavigationBarItem(
               icon: Icon(
-                _selectedIndex == 1 ? Icons.volunteer_activism : Icons.volunteer_activism_outlined,
+                _selectedIndex == 1
+                    ? Icons.volunteer_activism
+                    : Icons.volunteer_activism_outlined,
               ),
               label: 'Doações',
             ),
