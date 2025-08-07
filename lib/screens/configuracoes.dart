@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:app_doapego/utils/colors.dart';
+import 'package:app_doapego/utils/custom_bottom_navbar.dart';
 
 class ConfiguracoesPage extends StatefulWidget {
   const ConfiguracoesPage({Key? key}) : super(key: key);
@@ -19,7 +20,7 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
     if (index == 0) {
       Navigator.pushNamed(context, '/home');
     } else if (index == 1) {
-      Navigator.pushNamed(context, '/doar');
+      Navigator.pushNamed(context, '/minhasdoacoes');
     }
   }
 
@@ -82,12 +83,12 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
         return AlertDialog(
           title: const Text(
             'Sucesso',
-            style: TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.bold),
+            style: TextStyle(
+              fontFamily: 'Poppins',
+              fontWeight: FontWeight.bold,
+            ),
           ),
-          content: Text(
-            message,
-            style: const TextStyle(fontFamily: 'Poppins'),
-          ),
+          content: Text(message, style: const TextStyle(fontFamily: 'Poppins')),
           actions: <Widget>[
             TextButton(
               style: TextButton.styleFrom(
@@ -97,10 +98,7 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
                 Navigator.of(context).pop();
                 onOk();
               },
-              child: const Text(
-                'OK',
-                style: TextStyle(fontFamily: 'Poppins'),
-              ),
+              child: const Text('OK', style: TextStyle(fontFamily: 'Poppins')),
             ),
           ],
         );
@@ -134,7 +132,11 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
     try {
       // Implemente a lógica para deletar a conta aqui, por exemplo: await AccountService.deleteAccount();
       await _showSuccessDialog("Conta deletada com sucesso.", () {
-        Navigator.pushNamedAndRemoveUntil(context, '/cadastro', (route) => false);
+        Navigator.pushNamedAndRemoveUntil(
+          context,
+          '/cadastro',
+          (route) => false,
+        );
       });
     } catch (error) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -151,7 +153,7 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
     // Obter as dimensões da tela
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
-    
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -219,21 +221,15 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
                     texto: 'Deletar conta',
                     onPressed: _deleteAccount,
                   ),
-                  // Exemplo adicional para teste
-                  ConfiguracaoBotao(
-                    screenWidth: screenWidth,
-                    icone: Icons.toys,
-                    texto: 'Apenas teste',
-                    onPressed: () {
-                      Navigator.pushNamed(context, '/verdoacao');              
-                    },
-                  ),
                   const Spacer(),
                   Padding(
                     padding: const EdgeInsets.only(bottom: 24.0),
                     child: Text(
                       '© Doapego, 2025',
-                      style: TextStyle(fontSize: 16, color: AppColors.cinzaClaro),
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: AppColors.cinzaClaro,
+                      ),
                     ),
                   ),
                 ],
@@ -243,51 +239,9 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
         ),
       ),
       // Bottom Navigation Bar
-      bottomNavigationBar: Container(
-        height: 76,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withOpacity(0.3),
-              spreadRadius: 1,
-              blurRadius: 8,
-              offset: const Offset(0, -2),
-            ),
-          ],
-        ),
-        child: BottomNavigationBar(
-          currentIndex: _selectedIndex,
-          onTap: _onItemTapped,
-          backgroundColor: Colors.white,
-          selectedItemColor: AppColors.verdeEscuro1,
-          unselectedItemColor: Colors.grey,
-          elevation: 0,
-          selectedFontSize: 16,
-          unselectedFontSize: 14,
-          iconSize: 32,
-          type: BottomNavigationBarType.fixed,
-          items: [
-            BottomNavigationBarItem(
-              icon: Icon(
-                _selectedIndex == 0 ? Icons.home : Icons.home_outlined,
-              ),
-              label: 'Início',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(
-                _selectedIndex == 1 ? Icons.volunteer_activism : Icons.volunteer_activism_outlined,
-              ),
-              label: 'Doações',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(
-                _selectedIndex == 2 ? Icons.person : Icons.person_outline,
-              ),
-              label: 'Perfil',
-            ),
-          ],
-        ),
+      bottomNavigationBar: CustomBottomNavBar(
+        selectedIndex: _selectedIndex,
+        onItemTapped: _onItemTapped,
       ),
     );
   }
@@ -329,19 +283,13 @@ class ConfiguracaoBotao extends StatelessWidget {
       ),
       child: TextButton(
         style: TextButton.styleFrom(
-          padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 24),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
         onPressed: onPressed,
         child: Row(
           children: [
-            Icon(
-              icone,
-              color: const Color(0xFFD83A6A),
-              size: 24,
-            ),
+            Icon(icone, color: const Color(0xFFD83A6A), size: 24),
             const SizedBox(width: 24),
             Expanded(
               child: Text(

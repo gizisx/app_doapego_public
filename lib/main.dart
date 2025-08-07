@@ -13,7 +13,6 @@ import 'package:app_doapego/screens/recuperarsenha.dart';
 import 'package:app_doapego/screens/novasenha.dart';
 import 'package:app_doapego/screens/ajuda.dart';
 import 'package:app_doapego/screens/home.dart';
-
 import 'package:app_doapego/screens/minhasdoacoes.dart';
 
 void main() {
@@ -22,7 +21,11 @@ void main() {
 
 class WhiteGlowScrollBehavior extends MaterialScrollBehavior {
   @override
-  Widget buildOverscrollIndicator(BuildContext context, Widget child, ScrollableDetails details) {
+  Widget buildOverscrollIndicator(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) {
     return GlowingOverscrollIndicator(
       color: Colors.white,
       axisDirection: details.direction,
@@ -30,7 +33,6 @@ class WhiteGlowScrollBehavior extends MaterialScrollBehavior {
     );
   }
 }
-
 
 class DoapegoApp extends StatelessWidget {
   const DoapegoApp({super.key});
@@ -45,10 +47,7 @@ class DoapegoApp extends StatelessWidget {
         primarySwatch: Colors.pink,
         scaffoldBackgroundColor: Colors.white,
         textTheme: const TextTheme(
-          titleLarge: TextStyle(
-            fontSize: 22,
-            color: AppColors.verdeEscuro1,
-          ),
+          titleLarge: TextStyle(fontSize: 22, color: AppColors.verdeEscuro1),
           bodyMedium: TextStyle(fontSize: 16),
         ),
         elevatedButtonTheme: ElevatedButtonThemeData(
@@ -72,9 +71,8 @@ class DoapegoApp extends StatelessWidget {
         ),
       ),
 
-
       // Aqui definimos a tela inicial via rota
-        initialRoute: '/onboarding',
+      initialRoute: '/onboarding',
 
       // Aqui ficam todas as rotas
       routes: {
@@ -94,8 +92,6 @@ class DoapegoApp extends StatelessWidget {
         '/home': (context) => Home(),
         '/minhasdoacoes': (context) => MinhasDoacoes(),
       },
-
-      
     );
   }
 }

@@ -191,7 +191,7 @@ class _LoginPageState extends State<LoginPage> {
                               fontSize: 16,
                             ),
                             filled: true,
-                            fillColor: Colors.grey[100],
+                            fillColor: Colors.white,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(
                                 borderRadiusValue,
@@ -273,7 +273,7 @@ class _LoginPageState extends State<LoginPage> {
                               fontSize: 16,
                             ),
                             filled: true,
-                            fillColor: Colors.grey[100],
+                            fillColor: Colors.white,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(
                                 borderRadiusValue,
