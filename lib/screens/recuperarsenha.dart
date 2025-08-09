@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:app_doapego/utils/colors.dart';
 
 class RecuperacaoSenhaPage extends StatefulWidget {
+  const RecuperacaoSenhaPage({super.key});
+
   @override
   _RecuperacaoSenhaPageState createState() => _RecuperacaoSenhaPageState();
 }
@@ -66,11 +68,7 @@ class _RecuperacaoSenhaPageState extends State<RecuperacaoSenhaPage> {
       return;
     }
 
-    Navigator.pushNamed(
-      context,
-      '/verificar',
-      arguments: email,
-    );
+    Navigator.pushNamed(context, '/verificar', arguments: email);
   }
 
   @override

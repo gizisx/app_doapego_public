@@ -5,7 +5,7 @@ import 'dart:io' show File;
 import 'package:image_picker/image_picker.dart';
 
 class EditarDoacao extends StatefulWidget {
-  const EditarDoacao({Key? key}) : super(key: key);
+  const EditarDoacao({super.key});
 
   @override
   State<EditarDoacao> createState() => _EditarDoacaoState();
@@ -60,7 +60,7 @@ class _EditarDoacaoState extends State<EditarDoacao> {
   }
 
   Future<void> _adicionarMaisFotos(StateSetter dialogSetState) async {
-    final List<XFile>? pickedFiles = await _picker.pickMultiImage();
+    final List<XFile> pickedFiles = await _picker.pickMultiImage();
     if (pickedFiles != null && pickedFiles.isNotEmpty) {
       dialogSetState(() {
         // Usa o setState do diálogo

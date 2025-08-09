@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:app_doapego/utils/colors.dart';
+import 'package:app_doapego/services/authservice.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -18,34 +19,8 @@ class _LoginPageState extends State<LoginPage> {
     return RegExp(r"^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$").hasMatch(email);
   }
 
-  // Função de simulação do login que retorna mensagens de erro semelhantes ao web.
   Future<String?> realizarLogin(String email, String senha) async {
-    // Simulação de delay de conexão com o servidor.
-    await Future.delayed(const Duration(seconds: 1));
-
-    // Possíveis simulações de erro baseadas no conteúdo do e-mail.
-    // Obs.: Os validadores inline já garantem que o e‑mail e a senha não estão vazios.
-    if (email == "invalido@exemplo.com") {
-      return "Requisição inválida. Verifique os dados e tente novamente.";
-    }
-    if (email == "desativada@exemplo.com") {
-      return "Sua conta está desativada. Entre em contato com um administrador.";
-    }
-    if (email == "servererror@exemplo.com") {
-      return "Erro interno no servidor. Tente novamente mais tarde.";
-    }
-    if (email == "naoconectado@exemplo.com") {
-      return "Não foi possível conectar ao servidor.";
-    }
-    if (email == "inesperado@exemplo.com") {
-      return "Ocorreu um erro inesperado. Tente novamente.";
-    }
-    // Login de sucesso quando as credenciais forem específicas.
-    if (email == "usuario@exemplo.com" && senha == "senhaCorreta") {
-      return null; // Sem erro, login sucedido.
-    }
-    // Caso padrão para erros de autenticação.
-    return "E‑mail ou senha incorretos.";
+    return AuthService.loginUser(email, senha);
   }
 
   void showErrorDialog(String message) {

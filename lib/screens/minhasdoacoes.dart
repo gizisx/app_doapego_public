@@ -6,7 +6,7 @@ import 'package:app_doapego/utils/colors.dart';
 import 'package:http/http.dart' as http;
 
 class MinhasDoacoes extends StatefulWidget {
-  const MinhasDoacoes({Key? key}) : super(key: key);
+  const MinhasDoacoes({super.key});
 
   @override
   State<MinhasDoacoes> createState() => _MinhasDoacoesState();
@@ -36,11 +36,41 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
   Future<List<Map<String, String>>> carregarDoacoes() async {
     await Future.delayed(const Duration(seconds: 1));
     return [
-      {'titulo': 'Pelúcia de cabra','ong': 'Criança Esperança','status': 'Aprovado','data': '22/03/2024','imagem': 'assets/fotos/brinquedo.jpg',},
-      {'titulo': 'Boneca de pano', 'ong': 'Brinquedos do Bem', 'status': 'Aguardando aprovação', 'data': '15/02/2024', 'imagem': 'assets/fotos/brinquedo.jpg'},
-      {'titulo': 'Carrinho de brinquedo', 'ong': 'Ação Solidária', 'status': 'Recusado', 'data': '10/01/2024', 'imagem': 'assets/fotos/brinquedo.jpg'},
-      {'titulo': 'Jogo de tabuleiro', 'ong': 'Diversão para Todos', 'status': 'Aguardando aprovação', 'data': '05/12/2023', 'imagem': 'assets/fotos/brinquedo.jpg'},
-      {'titulo': 'Ursinho de pelúcia', 'ong': 'Amigos da Criança', 'status': 'Aprovado', 'data': '20/11/2023', 'imagem': 'assets/fotos/brinquedo.jpg'},
+      {
+        'titulo': 'Pelúcia de cabra',
+        'ong': 'Criança Esperança',
+        'status': 'Aprovado',
+        'data': '22/03/2024',
+        'imagem': 'assets/fotos/brinquedo.jpg',
+      },
+      {
+        'titulo': 'Boneca de pano',
+        'ong': 'Brinquedos do Bem',
+        'status': 'Aguardando aprovação',
+        'data': '15/02/2024',
+        'imagem': 'assets/fotos/brinquedo.jpg',
+      },
+      {
+        'titulo': 'Carrinho de brinquedo',
+        'ong': 'Ação Solidária',
+        'status': 'Recusado',
+        'data': '10/01/2024',
+        'imagem': 'assets/fotos/brinquedo.jpg',
+      },
+      {
+        'titulo': 'Jogo de tabuleiro',
+        'ong': 'Diversão para Todos',
+        'status': 'Aguardando aprovação',
+        'data': '05/12/2023',
+        'imagem': 'assets/fotos/brinquedo.jpg',
+      },
+      {
+        'titulo': 'Ursinho de pelúcia',
+        'ong': 'Amigos da Criança',
+        'status': 'Aprovado',
+        'data': '20/11/2023',
+        'imagem': 'assets/fotos/brinquedo.jpg',
+      },
     ];
   }
 
@@ -96,8 +126,11 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
                 const SizedBox(height: 16),
                 Expanded(
                   child: NotificationListener<OverscrollIndicatorNotification>(
-                    onNotification: (OverscrollIndicatorNotification overscroll) {
-                      overscroll.disallowIndicator(); // remove o efeito cinza azul do overscroll
+                    onNotification: (
+                      OverscrollIndicatorNotification overscroll,
+                    ) {
+                      overscroll
+                          .disallowIndicator(); // remove o efeito cinza azul do overscroll
                       return true;
                     },
                     child: ListView.builder(
@@ -109,7 +142,9 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
                         return GestureDetector(
                           onTap: () {
                             Navigator.pushNamed(context, '/verdoacao');
-                            print("vc clicou na ${doacao['titulo']} uhullll parabens ");
+                            print(
+                              "vc clicou na ${doacao['titulo']} uhullll parabens ",
+                            );
                           },
                           child: Container(
                             margin: const EdgeInsets.symmetric(vertical: 8),
@@ -117,10 +152,18 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
                             decoration: BoxDecoration(
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: const Color.fromARGB(125, 224, 224, 224), width: 1),
+                              border: Border.all(
+                                color: const Color.fromARGB(125, 224, 224, 224),
+                                width: 1,
+                              ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: const Color.fromARGB(255, 116, 116, 116).withOpacity(0.3),
+                                  color: const Color.fromARGB(
+                                    255,
+                                    116,
+                                    116,
+                                    116,
+                                  ).withOpacity(0.3),
                                   blurRadius: 6,
                                   offset: const Offset(0, 2),
                                 ),
@@ -133,18 +176,25 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
                                   borderRadius: BorderRadius.circular(8),
                                   child: Image.asset(
                                     doacao['imagem']!,
-                                    width: MediaQuery.of(context).size.width * 0.25,
-                                    height: MediaQuery.of(context).size.width * 0.25,
+                                    width:
+                                        MediaQuery.of(context).size.width *
+                                        0.25,
+                                    height:
+                                        MediaQuery.of(context).size.width *
+                                        0.25,
                                     fit: BoxFit.cover,
                                   ),
                                 ),
                                 const SizedBox(width: 16),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Padding(
-                                        padding: const EdgeInsets.only(top: 16.0),
+                                        padding: const EdgeInsets.only(
+                                          top: 16.0,
+                                        ),
                                         child: Text(
                                           doacao['titulo']!,
                                           style: const TextStyle(
@@ -158,8 +208,11 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
                                       const SizedBox(height: 8),
                                       Row(
                                         children: [
-                                          const Icon(Icons.volunteer_activism,
-                                              color: AppColors.verdeEscuro1, size: 20),
+                                          const Icon(
+                                            Icons.volunteer_activism,
+                                            color: AppColors.verdeEscuro1,
+                                            size: 20,
+                                          ),
                                           const SizedBox(width: 8),
                                           Text(
                                             doacao['ong']!,
@@ -174,8 +227,11 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
                                       const SizedBox(height: 8),
                                       Row(
                                         children: [
-                                          const Icon(Icons.info_outline,
-                                              color: AppColors.vermelhoEscuro1, size: 20),
+                                          const Icon(
+                                            Icons.info_outline,
+                                            color: AppColors.vermelhoEscuro1,
+                                            size: 20,
+                                          ),
                                           const SizedBox(width: 8),
                                           Text(
                                             '${doacao['status']}',
@@ -273,7 +329,9 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
             ),
             BottomNavigationBarItem(
               icon: Icon(
-                _selectedIndex == 1 ? Icons.volunteer_activism : Icons.volunteer_activism_outlined,
+                _selectedIndex == 1
+                    ? Icons.volunteer_activism
+                    : Icons.volunteer_activism_outlined,
               ),
               label: 'Doações',
             ),

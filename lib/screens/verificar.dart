@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:app_doapego/utils/colors.dart';
 
 class VerificacaoEmailPage extends StatefulWidget {
+  const VerificacaoEmailPage({super.key});
+
   @override
   _VerificacaoEmailPageState createState() => _VerificacaoEmailPageState();
 }
@@ -25,18 +27,29 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
     String codigo = _codigoController.text.trim();
 
     if (codigo.isEmpty) {
-      _mostrarSnackBar('Por favor, insira o código para continuar', AppColors.cinzaEscuro);
+      _mostrarSnackBar(
+        'Por favor, insira o código para continuar',
+        AppColors.cinzaEscuro,
+      );
       return;
     }
 
-    if (codigo.length != 6) { // exemplo: código deve ter 6 caracteres
-      _mostrarSnackBar('O código deve conter 6 caracteres', AppColors.cinzaEscuro);
+    if (codigo.length != 6) {
+      // exemplo: código deve ter 6 caracteres
+      _mostrarSnackBar(
+        'O código deve conter 6 caracteres',
+        AppColors.cinzaEscuro,
+      );
       return;
     }
 
     // Simula validação do código
-    if (codigo != "123456") { // Exemplo fixo, substitua pela sua validação real
-      _mostrarSnackBar('Código inválido, tente novamente', AppColors.cinzaEscuro);
+    if (codigo != "123456") {
+      // Exemplo fixo, substitua pela sua validação real
+      _mostrarSnackBar(
+        'Código inválido, tente novamente',
+        AppColors.cinzaEscuro,
+      );
       return;
     }
 
@@ -77,9 +90,7 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
         backgroundColor: corFundo,
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         duration: const Duration(seconds: 3),
         elevation: 10,
       ),
@@ -215,9 +226,14 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
               TextButton(
                 onPressed: _reenviarAtivo ? _reenviarCodigo : null,
                 child: Text(
-                  _reenviarAtivo ? 'Reenviar código' : 'Aguarde para reenviar...',
+                  _reenviarAtivo
+                      ? 'Reenviar código'
+                      : 'Aguarde para reenviar...',
                   style: TextStyle(
-                    color: _reenviarAtivo ? AppColors.cinzaEscuro2 : AppColors.cinzaClaro,
+                    color:
+                        _reenviarAtivo
+                            ? AppColors.cinzaEscuro2
+                            : AppColors.cinzaClaro,
                     fontWeight: FontWeight.w600,
                     fontSize: 16,
                     decoration: TextDecoration.underline,

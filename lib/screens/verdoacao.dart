@@ -20,7 +20,7 @@ class DonationData {
 }
 
 class VerDoacao extends StatefulWidget {
-  const VerDoacao({Key? key}) : super(key: key);
+  const VerDoacao({super.key});
 
   @override
   State<VerDoacao> createState() => _VerDoacaoPageState();

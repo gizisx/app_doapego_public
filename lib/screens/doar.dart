@@ -9,7 +9,7 @@ import 'package:dotted_border/dotted_border.dart';
 import 'package:app_doapego/utils/custom_bottom_navbar.dart';
 
 class Doar extends StatefulWidget {
-  const Doar({Key? key}) : super(key: key);
+  const Doar({super.key});
 
   @override
   State<Doar> createState() => _CriarDoacaoPageState();
@@ -478,7 +478,7 @@ class _CriarDoacaoPageState extends State<Doar> {
                                   }
                                 },
                               );
-                            }).toList(),
+                            }),
 
                             // Botão adicionar imagem (pequeno, quadrado, borda cinza)
                             GestureDetector(
@@ -677,7 +677,7 @@ class _CriarDoacaoPageState extends State<Doar> {
                                           .toList(),
                                   onChanged: (value) {
                                     if (value != null) {
-                                      if (categorias.length >= 1) {
+                                      if (categorias.isNotEmpty) {
                                         showDialog(
                                           context: context,
                                           builder: (context) {

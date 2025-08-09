@@ -3,7 +3,7 @@ import 'package:app_doapego/utils/colors.dart';
 import 'package:app_doapego/utils/custom_bottom_navbar.dart';
 
 class ConfiguracoesPage extends StatefulWidget {
-  const ConfiguracoesPage({Key? key}) : super(key: key);
+  const ConfiguracoesPage({super.key});
 
   @override
   State<ConfiguracoesPage> createState() => _ConfiguracoesPageState();
@@ -254,12 +254,12 @@ class ConfiguracaoBotao extends StatelessWidget {
   final double screenWidth;
 
   const ConfiguracaoBotao({
-    Key? key,
+    super.key,
     required this.icone,
     required this.texto,
     required this.onPressed,
     required this.screenWidth,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

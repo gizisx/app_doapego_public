@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:app_doapego/utils/colors.dart';
 
 class NovaSenhaPage extends StatefulWidget {
+  const NovaSenhaPage({super.key});
+
   @override
   _NovaSenhaPageState createState() => _NovaSenhaPageState();
 }
 
 class _NovaSenhaPageState extends State<NovaSenhaPage> {
   final TextEditingController _senhaController = TextEditingController();
-  final TextEditingController _confirmarSenhaController = TextEditingController();
+  final TextEditingController _confirmarSenhaController =
+      TextEditingController();
 
   bool _senhaVisivel = false;
   bool _confirmarSenhaVisivel = false;
@@ -28,9 +31,7 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
         backgroundColor: cor,
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         duration: const Duration(seconds: 3),
         elevation: 10,
       ),
@@ -38,7 +39,9 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
   }
 
   bool _validarSenha(String senha) {
-    final regexSenha = RegExp(r'^(?=.*[0-9]).+$'); // Exemplo: pelo menos 1 número
+    final regexSenha = RegExp(
+      r'^(?=.*[0-9]).+$',
+    ); // Exemplo: pelo menos 1 número
     return regexSenha.hasMatch(senha);
   }
 
@@ -52,7 +55,10 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
     }
 
     if (!_validarSenha(senha)) {
-      _mostrarSnackBar('A senha deve conter pelo menos um número.', AppColors.cinzaEscuro);
+      _mostrarSnackBar(
+        'A senha deve conter pelo menos um número.',
+        AppColors.cinzaEscuro,
+      );
       return;
     }
 
@@ -174,7 +180,8 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
                       _senhaVisivel ? Icons.visibility : Icons.visibility_off,
                       color: AppColors.cinzaEscuro,
                     ),
-                    onPressed: () => setState(() => _senhaVisivel = !_senhaVisivel),
+                    onPressed:
+                        () => setState(() => _senhaVisivel = !_senhaVisivel),
                   ),
                 ),
                 cursorColor: AppColors.cinzaEscuro,
@@ -218,10 +225,16 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
                   fillColor: Colors.white,
                   suffixIcon: IconButton(
                     icon: Icon(
-                      _confirmarSenhaVisivel ? Icons.visibility : Icons.visibility_off,
+                      _confirmarSenhaVisivel
+                          ? Icons.visibility
+                          : Icons.visibility_off,
                       color: AppColors.cinzaEscuro,
                     ),
-                    onPressed: () => setState(() => _confirmarSenhaVisivel = !_confirmarSenhaVisivel),
+                    onPressed:
+                        () => setState(
+                          () =>
+                              _confirmarSenhaVisivel = !_confirmarSenhaVisivel,
+                        ),
                   ),
                 ),
                 cursorColor: AppColors.cinzaEscuro,
@@ -239,24 +252,25 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     elevation: 0,
                   ),
-                  child: _isLoading
-                      ? const SizedBox(
-                          height: 24,
-                          width: 24,
-                          child: CircularProgressIndicator(
-                            color: Colors.white,
-                            strokeWidth: 3,
+                  child:
+                      _isLoading
+                          ? const SizedBox(
+                            height: 24,
+                            width: 24,
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 3,
+                            ),
+                          )
+                          : const Text(
+                            'SALVAR',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontFamily: 'Poppins',
+                              fontSize: 24,
+                              color: Colors.white,
+                            ),
                           ),
-                        )
-                      : const Text(
-                          'SALVAR',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontFamily: 'Poppins',
-                            fontSize: 24,
-                            color: Colors.white,
-                          ),
-                        ),
                 ),
               ),
             ],
