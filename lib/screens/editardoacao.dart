@@ -550,14 +550,22 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
                           ),
+                          padding:
+                              EdgeInsets
+                                  .zero, // remove padding para alinhamento perfeito
                         ),
                         onPressed: () {
                           setState(() {});
                           Navigator.of(context).pop();
                         },
-                        child: Text(
-                          'Fechar',
-                          style: TextStyle(fontFamily: 'Poppins', fontSize: 20),
+                        child: Center(
+                          child: Text(
+                            'Fechar',
+                            style: const TextStyle(
+                              fontFamily: 'Poppins',
+                              fontSize: 20,
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -1058,6 +1066,7 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                                         ),
                                       ),
                                       DropdownButton<String>(
+                                        dropdownColor: Colors.white,
                                         icon: Icon(
                                           Icons.arrow_drop_down,
                                           color: AppColors.cinzaClaro,
@@ -1114,6 +1123,8 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                                                             20,
                                                           ),
                                                     ),
+                                                    backgroundColor:
+                                                        Colors.white,
                                                     child: Padding(
                                                       padding: EdgeInsets.all(
                                                         horizontalPadding,
@@ -1203,121 +1214,119 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                         ),
                       ),
 
-                      // Botão ALTERAR fora do card, cor rosa
+                      // Botão ALTERAR
                       SizedBox(height: 32),
                       SizedBox(
                         width: buttonWidth,
                         height: 48,
-                        child: SizedBox(
-                          child: ElevatedButton(
-                            onPressed: () {
-                              setState(() {
-                                nomeErro = null;
-                                categoriaErro = null;
-                                imagemErro = null;
+                        child: ElevatedButton(
+                          onPressed: () {
+                            setState(() {
+                              nomeErro = null;
+                              categoriaErro = null;
+                              imagemErro = null;
 
-                                // Nome do brinquedo
-                                String nome = nomeController.text.trim();
-                                if (nome.isEmpty) {
-                                  nomeErro =
-                                      'O nome do brinquedo é obrigatório.';
-                                } else if (nome.length < 3) {
-                                  nomeErro = 'O nome é muito curto.';
-                                } else if (nome.length > 50) {
-                                  nomeErro = 'O nome é muito longo.';
-                                } else if (RegExp(r'^[0-9]+$').hasMatch(nome)) {
-                                  nomeErro = 'Use letras no nome do brinquedo.';
-                                }
+                              // Nome do brinquedo
+                              String nome = nomeController.text.trim();
+                              if (nome.isEmpty) {
+                                nomeErro = 'O nome do brinquedo é obrigatório.';
+                              } else if (nome.length < 3) {
+                                nomeErro = 'O nome é muito curto.';
+                              } else if (nome.length > 50) {
+                                nomeErro = 'O nome é muito longo.';
+                              } else if (RegExp(r'^[0-9]+$').hasMatch(nome)) {
+                                nomeErro = 'Use letras no nome do brinquedo.';
+                              }
 
-                                // Categoria
-                                if (categorias.isEmpty) {
-                                  categoriaErro = 'Selecione uma categoria.';
-                                }
+                              // Categoria
+                              if (categorias.isEmpty) {
+                                categoriaErro = 'Selecione uma categoria.';
+                              }
 
-                                // Imagem principal
-                                if (_mainImage == null) {
-                                  imagemErro = 'Adicione uma imagem principal.';
-                                }
+                              // Imagem principal
+                              if (_mainImage == null) {
+                                imagemErro = 'Adicione uma imagem principal.';
+                              }
 
-                                if (nomeErro == null &&
-                                    categoriaErro == null &&
-                                    imagemErro == null) {
-                                  // Aqui você pode chamar a função de salvar, ex:
-                                  // salvarDoacao();
-                                  showDialog(
-                                    context: context,
-                                    builder: (BuildContext context) {
-                                      return Dialog(
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            20,
-                                          ),
+                              if (nomeErro == null &&
+                                  categoriaErro == null &&
+                                  imagemErro == null) {
+                                // Aqui você pode chamar a função de salvar, ex:
+                                // salvarDoacao();
+                                showDialog(
+                                  context: context,
+                                  builder: (BuildContext context) {
+                                    return Dialog(
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(20),
+                                      ),
+                                      child: Padding(
+                                        padding: EdgeInsets.all(
+                                          screenWidth * 0.05,
                                         ),
-                                        child: Padding(
-                                          padding: EdgeInsets.all(
-                                            screenWidth * 0.05,
-                                          ),
-                                          child: Column(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Icon(
-                                                Icons.check_circle_outline,
-                                                size: screenWidth * 0.15,
-                                                color: AppColors.verdeClaro,
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(
+                                              Icons.check_circle_outline,
+                                              size: screenWidth * 0.15,
+                                              color: AppColors.verdeClaro,
+                                            ),
+                                            SizedBox(
+                                              height: screenWidth * 0.04,
+                                            ),
+                                            Text(
+                                              'Doação atualizada com sucesso!',
+                                              textAlign: TextAlign.center,
+                                              style: TextStyle(
+                                                fontFamily: 'Poppins',
+                                                fontSize: screenWidth * 0.045,
+                                                fontWeight: FontWeight.bold,
+                                                color: AppColors.verdeEscuro1,
                                               ),
-                                              SizedBox(
-                                                height: screenWidth * 0.04,
+                                            ),
+                                            SizedBox(
+                                              height: screenWidth * 0.05,
+                                            ),
+                                            ElevatedButton(
+                                              style: ElevatedButton.styleFrom(
+                                                backgroundColor:
+                                                    AppColors.verdeClaro,
+                                                shape: RoundedRectangleBorder(
+                                                  borderRadius:
+                                                      BorderRadius.circular(12),
+                                                ),
                                               ),
-                                              Text(
-                                                'Doação atualizada com sucesso!',
-                                                textAlign: TextAlign.center,
+                                              onPressed: () {
+                                                Navigator.of(context).pop();
+                                              },
+                                              child: Text(
+                                                'OK',
                                                 style: TextStyle(
                                                   fontFamily: 'Poppins',
-                                                  fontSize: screenWidth * 0.045,
-                                                  fontWeight: FontWeight.bold,
-                                                  color: AppColors.verdeEscuro1,
                                                 ),
                                               ),
-                                              SizedBox(
-                                                height: screenWidth * 0.05,
-                                              ),
-                                              ElevatedButton(
-                                                style: ElevatedButton.styleFrom(
-                                                  backgroundColor:
-                                                      AppColors.verdeClaro,
-                                                  shape: RoundedRectangleBorder(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                          12,
-                                                        ),
-                                                  ),
-                                                ),
-                                                onPressed: () {
-                                                  Navigator.of(context).pop();
-                                                },
-                                                child: Text(
-                                                  'OK',
-                                                  style: TextStyle(
-                                                    fontFamily: 'Poppins',
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
+                                            ),
+                                          ],
                                         ),
-                                      );
-                                    },
-                                  );
-                                }
-                              });
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.vermelhoEscuro1,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(24),
-                              ),
+                                      ),
+                                    );
+                                  },
+                                );
+                              }
+                            });
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.vermelhoEscuro1,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(24),
                             ),
-
+                            padding:
+                                EdgeInsets
+                                    .zero, // remove padding extra que desalinhar o texto
+                          ),
+                          child: Center(
+                            // garante que o texto fique no meio
                             child: Text(
                               'ALTERAR',
                               style: TextStyle(
@@ -1329,6 +1338,7 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                           ),
                         ),
                       ),
+
                       SizedBox(height: verticalSpacing * 3),
                     ],
                   ),

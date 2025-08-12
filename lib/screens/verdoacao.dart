@@ -675,7 +675,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                       'Doação feita em: ${donation.donationDate}',
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
-                                        fontSize: 16,
+                                        fontSize: 14,
                                         fontFamily: 'Poppins',
                                         color: AppColors.cinzaClaro,
                                       ),

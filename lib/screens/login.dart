@@ -139,167 +139,170 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                       SizedBox(height: screenHeight * 0.06),
                       // Campo E-mail
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: const Text(
-                          'E-mail',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            fontFamily: 'Poppins',
-                            color: AppColors.cinzaEscuro,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      SizedBox(
-                        height: fieldHeight,
-                        child: TextFormField(
-                          controller: emailController,
-                          keyboardType: TextInputType.emailAddress,
-                          cursorColor: AppColors.cinzaEscuro,
-                          decoration: InputDecoration(
-                            hintText: 'example@email.com',
-                            hintStyle: const TextStyle(
-                              color: AppColors.cinzaClaro,
-                              fontFamily: 'Poppins',
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'E-mail',
+                            style: TextStyle(
                               fontSize: 16,
-                            ),
-                            filled: true,
-                            fillColor: Colors.white,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(
-                                borderRadiusValue,
-                              ),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(
-                                borderRadiusValue,
-                              ),
-                              borderSide: const BorderSide(
-                                color: AppColors.cinzaClaro,
-                              ),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(
-                                borderRadiusValue,
-                              ),
-                              borderSide: const BorderSide(
-                                color: AppColors.cinzaClaro,
-                              ),
-                            ),
-                            errorBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(
-                                borderRadiusValue,
-                              ),
-                              borderSide: const BorderSide(
-                                color: Colors.red,
-                                width: 2.0,
-                              ),
-                            ),
-                            focusedErrorBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(
-                                borderRadiusValue,
-                              ),
-                              borderSide: const BorderSide(
-                                color: Colors.red,
-                                width: 2.0,
-                              ),
+                              fontWeight: FontWeight.w600,
+                              fontFamily: 'Poppins',
+                              color: AppColors.cinzaEscuro,
                             ),
                           ),
-                          style: const TextStyle(fontSize: 16),
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return 'Por favor, informe seu e‑mail.';
-                            }
-                            if (!isEmailValid(value)) {
-                              return 'E‑mail inválido. Insira um e‑mail no formato correto.';
-                            }
-                            return null;
-                          },
-                        ),
+                          const SizedBox(height: 8),
+                          TextFormField(
+                            controller: emailController,
+                            keyboardType: TextInputType.emailAddress,
+                            cursorColor: AppColors.cinzaEscuro,
+                            decoration: InputDecoration(
+                              hintText: 'example@email.com',
+                              hintStyle: const TextStyle(
+                                color: AppColors.cinzaClaro,
+                                fontFamily: 'Poppins',
+                                fontSize: 16,
+                              ),
+                              errorStyle: const TextStyle(
+                                color: Colors.red,
+                                fontSize: 16.0,
+                              ),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: const BorderSide(
+                                  color: AppColors.cinzaClaro,
+                                ),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: const BorderSide(
+                                  color: AppColors.cinzaClaro,
+                                ),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: const BorderSide(
+                                  color: AppColors.cinzaEscuro,
+                                ),
+                              ),
+                              errorBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: const BorderSide(
+                                  color: Colors.red,
+                                  width: 1.0,
+                                ),
+                              ),
+                              focusedErrorBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: const BorderSide(
+                                  color: Colors.red,
+                                  width: 1.0,
+                                ),
+                              ),
+                              filled: true,
+                              fillColor: Colors.white,
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 16,
+                              ),
+                            ),
+                            style: const TextStyle(fontSize: 16),
+                            validator: (value) {
+                              if (value == null || value.trim().isEmpty) {
+                                return 'Por favor, informe seu e-mail.';
+                              }
+                              if (!isEmailValid(value)) {
+                                return 'E-mail inválido. Insira um e-mail no formato correto.';
+                              }
+                              return null;
+                            },
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 16),
-                      // Campo Senha
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: const Text(
-                          'Senha',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            fontFamily: 'Poppins',
-                            color: AppColors.cinzaEscuro,
+                      // Campo Senha (estilo igual ao da tela Doar)
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Senha',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontFamily: 'Poppins',
+                              color: AppColors.cinzaEscuro,
+                            ),
                           ),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      SizedBox(
-                        height: fieldHeight,
-                        child: TextFormField(
-                          controller: senhaController,
-                          obscureText: true,
-                          cursorColor: AppColors.cinzaEscuro,
-                          decoration: InputDecoration(
-                            hintText: '******',
-                            hintStyle: const TextStyle(
-                              color: AppColors.cinzaClaro,
+                          const SizedBox(height: 8),
+                          TextFormField(
+                            controller: senhaController,
+                            obscureText: true,
+                            cursorColor: AppColors.cinzaEscuro,
+                            style: const TextStyle(
                               fontFamily: 'Poppins',
                               fontSize: 16,
+                              color: AppColors.cinzaEscuro,
                             ),
-                            filled: true,
-                            fillColor: Colors.white,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(
-                                borderRadiusValue,
-                              ),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(
-                                borderRadiusValue,
-                              ),
-                              borderSide: const BorderSide(
+                            decoration: InputDecoration(
+                              hintText: '******',
+                              hintStyle: const TextStyle(
                                 color: AppColors.cinzaClaro,
+                                fontFamily: 'Poppins',
+                                fontSize: 16,
+                              ),
+                              errorStyle: const TextStyle(
+                                color: Colors.red,
+                                fontSize: 16.0,
+                              ),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: const BorderSide(
+                                  color: AppColors.cinzaClaro,
+                                ),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: const BorderSide(
+                                  color: AppColors.cinzaClaro,
+                                ),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: const BorderSide(
+                                  color: AppColors.cinzaEscuro,
+                                ),
+                              ),
+                              errorBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: const BorderSide(
+                                  color: Colors.red,
+                                  width: 1.0,
+                                ),
+                              ),
+                              focusedErrorBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: const BorderSide(
+                                  color: Colors.red,
+                                  width: 1.0,
+                                ),
+                              ),
+                              filled: true,
+                              fillColor: Colors.white,
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 16,
                               ),
                             ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(
-                                borderRadiusValue,
-                              ),
-                              borderSide: const BorderSide(
-                                color: AppColors.cinzaClaro,
-                              ),
-                            ),
-                            errorBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(
-                                borderRadiusValue,
-                              ),
-                              borderSide: const BorderSide(
-                                color: Colors.redAccent,
-                                width: 2.0,
-                              ),
-                            ),
-                            focusedErrorBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(
-                                borderRadiusValue,
-                              ),
-                              borderSide: const BorderSide(
-                                color: Colors.redAccent,
-                                width: 2.0,
-                              ),
-                            ),
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Por favor, informe sua senha.';
+                              }
+                              if (value.length < 6) {
+                                return 'A senha deve ter pelo menos 6 caracteres.';
+                              }
+                              return null;
+                            },
                           ),
-                          style: const TextStyle(fontSize: 16),
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return 'Por favor, informe sua senha.';
-                            }
-                            if (value.length < 6) {
-                              return 'A senha deve ter pelo menos 6 caracteres.';
-                            }
-                            return null;
-                          },
-                        ),
+                        ],
                       ),
                       const SizedBox(height: 24),
                       TextButton(

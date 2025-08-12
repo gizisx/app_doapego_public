@@ -268,14 +268,14 @@ class ConfiguracaoBotao extends StatelessWidget {
     final horizontalMargin = screenWidth * 0.05;
     return Container(
       width: buttonWidth,
-      margin: EdgeInsets.symmetric(horizontal: horizontalMargin, vertical: 8),
+      margin: EdgeInsets.symmetric(horizontal: horizontalMargin, vertical: 10),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.cinza, width: 1),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: AppColors.cinza, width: 0.9),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.2),
+            color: Colors.grey.withOpacity(0.4),
             blurRadius: 5,
             offset: const Offset(0, 2),
           ),
@@ -283,7 +283,7 @@ class ConfiguracaoBotao extends StatelessWidget {
       ),
       child: TextButton(
         style: TextButton.styleFrom(
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+          padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 24),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
         onPressed: onPressed,
@@ -296,8 +296,9 @@ class ConfiguracaoBotao extends StatelessWidget {
                 texto,
                 style: const TextStyle(
                   fontSize: 16,
-                  color: Color(0xFF4A4A4A),
+                  color: AppColors.cinzaEscuro,
                   fontWeight: FontWeight.w600,
+                  fontFamily: 'Poppins',
                 ),
               ),
             ),
