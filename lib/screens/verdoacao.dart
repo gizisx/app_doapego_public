@@ -100,7 +100,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.cinzaEscuro,
+                    color: AppColors.verdeClaro,
                     fontFamily: 'Poppins',
                   ),
                 ),
@@ -139,7 +139,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                 SizedBox(height: spacing + 4),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.laranjaClaro,
+                    backgroundColor: AppColors.vermelhoClaro,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(spacing + 4),
                     ),

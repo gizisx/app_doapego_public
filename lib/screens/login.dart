@@ -325,31 +325,37 @@ class _LoginPageState extends State<LoginPage> {
                       SizedBox(
                         width: buttonWidth,
                         height: 48,
-                        child: SizedBox(
-                          child: ElevatedButton(
-                            onPressed: _loading ? null : _handleLogin,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.vermelhoEscuro1,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(24),
-                              ),
+                        child: ElevatedButton(
+                          onPressed: _loading ? null : _handleLogin,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.vermelhoEscuro1,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(24),
                             ),
-                            child:
-                                _loading
-                                    ? const CircularProgressIndicator(
-                                      valueColor: AlwaysStoppedAnimation<Color>(
-                                        Colors.white,
-                                      ),
-                                    )
-                                    : const Text(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 0,
+                            ), // evita corte
+                          ),
+                          child:
+                              _loading
+                                  ? const CircularProgressIndicator(
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                      Colors.white,
+                                    ),
+                                  )
+                                  : const Center(
+                                    // garante alinhamento
+                                    child: Text(
                                       'ENTRAR',
                                       style: TextStyle(
                                         fontFamily: 'Poppins',
                                         fontSize: 20,
+                                        height: 1.2, // ajusta altura da linha
                                         color: Colors.white,
                                       ),
+                                      textAlign: TextAlign.center,
                                     ),
-                          ),
+                                  ),
                         ),
                       ),
                       SizedBox(height: screenHeight * 0.050),

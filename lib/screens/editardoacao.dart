@@ -541,31 +541,21 @@ class _EditarDoacaoState extends State<EditarDoacao> {
 
                     SizedBox(height: screenWidth * 0.03),
 
-                    SizedBox(
-                      width: buttonWidth,
-                      height: 48,
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.vermelhoEscuro1,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          padding:
-                              EdgeInsets
-                                  .zero, // remove padding para alinhamento perfeito
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.vermelhoClaro,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
                         ),
-                        onPressed: () {
-                          setState(() {});
-                          Navigator.of(context).pop();
-                        },
-                        child: Center(
-                          child: Text(
-                            'Fechar',
-                            style: const TextStyle(
-                              fontFamily: 'Poppins',
-                              fontSize: 20,
-                            ),
-                          ),
+                      ),
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                      },
+                      child: const Text(
+                        'Fechar',
+                        style: TextStyle(
+                          fontFamily: 'Poppins',
+                          color: Colors.white,
                         ),
                       ),
                     ),
