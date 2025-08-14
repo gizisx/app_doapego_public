@@ -14,6 +14,7 @@ import 'package:app_doapego/screens/novasenha.dart';
 import 'package:app_doapego/screens/ajuda.dart';
 import 'package:app_doapego/screens/home.dart';
 import 'package:app_doapego/screens/minhasdoacoes.dart';
+import 'package:app_doapego/screens/meuperfil.dart';
 
 void main() {
   runApp(const DoapegoApp());
@@ -91,6 +92,7 @@ class DoapegoApp extends StatelessWidget {
         '/ajuda': (context) => AjudaPage(),
         '/home': (context) => Home(),
         '/minhasdoacoes': (context) => MinhasDoacoes(),
+        '/meuperfil': (context) => MeuPerfil(),
       },
     );
   }

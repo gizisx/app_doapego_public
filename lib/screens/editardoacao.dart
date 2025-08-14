@@ -13,6 +13,7 @@ class EditarDoacao extends StatefulWidget {
 
 class _EditarDoacaoState extends State<EditarDoacao> {
   int _selectedIndex = 1;
+  final spacing = 8.0;
   final TextEditingController nomeController = TextEditingController(
     text: 'Pelúcia de cabra',
   );
@@ -541,11 +542,16 @@ class _EditarDoacaoState extends State<EditarDoacao> {
 
                     SizedBox(height: screenWidth * 0.03),
 
+                    SizedBox(height: spacing + 4),
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.vermelhoClaro,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: spacing * 2,
+                          vertical: spacing + 4,
+                        ),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(spacing + 4),
                         ),
                       ),
                       onPressed: () {
@@ -556,6 +562,7 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                         style: TextStyle(
                           fontFamily: 'Poppins',
                           color: Colors.white,
+                          fontSize: 14,
                         ),
                       ),
                     ),

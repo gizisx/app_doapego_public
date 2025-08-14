@@ -16,6 +16,7 @@ dependencies:
   flutter_native_splash: ^2.4.0
   http: ^0.13.6
   shared_preferences: ^2.2.3
+  flutter_launcher_icons: ^0.13.1
 
 dev_dependencies:
   flutter_test:
@@ -36,9 +37,14 @@ flutter:
 
 flutter_native_splash:
   color: "#FFFFFF"
-  image: assets/fotos/logo.png
+  image: assets/fotos/splashpage.png
   android: true
   ios: true
   fullscreen: true
   ios_content_mode: scaleAspectFill
   android_gravity: center
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/fotos/logo.png"

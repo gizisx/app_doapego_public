@@ -168,16 +168,33 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
               child: Column(
                 children: [
                   const SizedBox(height: 32),
-                  const Center(
-                    child: Text(
-                      'DOAPEGO',
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'Nunito',
-                        color: AppColors.amareloClaro,
+                  Stack(
+                    children: [
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: IconButton(
+                          icon: const Icon(
+                            Icons.arrow_back_ios_new,
+                            color: AppColors.cinzaEscuro3,
+                            size: 24,
+                          ),
+                          onPressed: () {
+                            Navigator.pop(context);
+                          },
+                        ),
                       ),
-                    ),
+                      const Center(
+                        child: Text(
+                          'DOAPEGO',
+                          style: TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                            fontFamily: 'Nunito',
+                            color: AppColors.amareloClaro,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 24),
                   const Center(

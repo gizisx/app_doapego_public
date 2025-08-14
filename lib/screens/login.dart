@@ -206,7 +206,11 @@ class _LoginPageState extends State<LoginPage> {
                                 vertical: 16,
                               ),
                             ),
-                            style: const TextStyle(fontSize: 16),
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontFamily: 'Poppins',
+                              color: AppColors.cinzaEscuro,
+                            ),
                             validator: (value) {
                               if (value == null || value.trim().isEmpty) {
                                 return 'Por favor, informe seu e-mail.';

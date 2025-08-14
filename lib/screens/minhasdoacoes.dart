@@ -26,7 +26,7 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
     setState(() {
       _selectedIndex = index;
       if (index == 2) {
-        Navigator.pushNamed(context, '/configuracoes');
+        Navigator.pushNamed(context, '/meuperfil');
       } else if (index == 0) {
         Navigator.pushNamed(context, '/home');
       }
