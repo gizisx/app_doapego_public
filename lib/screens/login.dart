@@ -27,43 +27,42 @@ class _LoginPageState extends State<LoginPage> {
     showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder:
-          (context) => AlertDialog(
-            backgroundColor: Colors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+      builder: (context) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+        title: const Text(
+          "Atenção",
+          style: TextStyle(
+            color: AppColors.verdeEscuro1,
+            fontFamily: 'Poppins',
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        content: Text(
+          message,
+          style: const TextStyle(
+            color: AppColors.cinzaEscuro,
+            fontFamily: 'Poppins',
+          ),
+        ),
+        actions: [
+          TextButton(
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.vermelhoEscuro1,
             ),
-            title: const Text(
-              "Atenção",
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text(
+              "OK",
               style: TextStyle(
-                color: AppColors.verdeEscuro1,
                 fontFamily: 'Poppins',
                 fontWeight: FontWeight.bold,
               ),
             ),
-            content: Text(
-              message,
-              style: const TextStyle(
-                color: AppColors.cinzaEscuro,
-                fontFamily: 'Poppins',
-              ),
-            ),
-            actions: [
-              TextButton(
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.vermelhoEscuro1,
-                ),
-                onPressed: () => Navigator.of(context).pop(),
-                child: const Text(
-                  "OK",
-                  style: TextStyle(
-                    fontFamily: 'Poppins',
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ],
           ),
+        ],
+      ),
     );
   }
 
@@ -209,7 +208,7 @@ class _LoginPageState extends State<LoginPage> {
                             style: const TextStyle(
                               fontSize: 16,
                               fontFamily: 'Poppins',
-                              color: AppColors.cinzaEscuro,
+                              color: AppColors.cinzaEscuro2,
                             ),
                             validator: (value) {
                               if (value == null || value.trim().isEmpty) {
@@ -310,9 +309,8 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                       const SizedBox(height: 24),
                       TextButton(
-                        onPressed:
-                            () =>
-                                Navigator.pushNamed(context, '/recuperarsenha'),
+                        onPressed: () =>
+                            Navigator.pushNamed(context, '/recuperarsenha'),
                         child: const Text(
                           'Esqueceu sua senha?',
                           style: TextStyle(
@@ -340,26 +338,25 @@ class _LoginPageState extends State<LoginPage> {
                               vertical: 0,
                             ), // evita corte
                           ),
-                          child:
-                              _loading
-                                  ? const CircularProgressIndicator(
-                                    valueColor: AlwaysStoppedAnimation<Color>(
-                                      Colors.white,
-                                    ),
-                                  )
-                                  : const Center(
-                                    // garante alinhamento
-                                    child: Text(
-                                      'ENTRAR',
-                                      style: TextStyle(
-                                        fontFamily: 'Poppins',
-                                        fontSize: 20,
-                                        height: 1.2, // ajusta altura da linha
-                                        color: Colors.white,
-                                      ),
-                                      textAlign: TextAlign.center,
-                                    ),
+                          child: _loading
+                              ? const CircularProgressIndicator(
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    Colors.white,
                                   ),
+                                )
+                              : const Center(
+                                  // garante alinhamento
+                                  child: Text(
+                                    'ENTRAR',
+                                    style: TextStyle(
+                                      fontFamily: 'Poppins',
+                                      fontSize: 20,
+                                      height: 1.2, // ajusta altura da linha
+                                      color: Colors.white,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
                         ),
                       ),
                       SizedBox(height: screenHeight * 0.050),
