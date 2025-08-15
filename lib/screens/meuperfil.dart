@@ -17,7 +17,7 @@ class _MeuPerfilState extends State<MeuPerfil> {
   final String _telefoneUsuario = '(11) 99999-9999';
   final String _cpfUsuario = '557.562.789-55';
   final String _logradouroUsuario = 'Rua falsa, n°22, Bloco B apto 13, Jardim Belval, Barueri/SP-06423-960';
-  final String _fotoUsuario = 'assets/fotos/usuario.jpg';
+  final String _fotoUsuario = 'assets/fotos/brinquedo.jpg';
 
   void _onItemTapped(int index) {
     setState(() {
@@ -99,10 +99,10 @@ class _MeuPerfilState extends State<MeuPerfil> {
                     child: Text(
                       'Nome:',
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: 16,
                         fontWeight: FontWeight.w600,
                         fontFamily: 'Poppins',
-                        color: AppColors.verdeEscuro1,
+                        color: AppColors.cinzaEscuro,
                       ),
                     ),
                   ),
@@ -114,7 +114,7 @@ class _MeuPerfilState extends State<MeuPerfil> {
                       style: const TextStyle(
                         fontSize: 16,
                         fontFamily: 'Poppins',
-                        color: AppColors.preto,
+                        color: AppColors.cinzaClaro,
                       ),
                     ),
                   ),
@@ -124,13 +124,41 @@ class _MeuPerfilState extends State<MeuPerfil> {
                     child: Text(
                       'Email:',
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: 16,
                         fontWeight: FontWeight.w600,
                         fontFamily: 'Poppins',
-                        color: AppColors.verdeEscuro1,
+                        color: AppColors.cinzaEscuro,
                       ),
                     ),
                   ),
+                const SizedBox(height: 16),
+                  const Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'CPF:',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        fontFamily: 'Poppins',
+                        color: AppColors.cinzaEscuro,
+                      ),
+                    ),
+                  ),
+                const SizedBox(height: 16),
+                  const Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'Endereço:',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        fontFamily: 'Poppins',
+                        color: AppColors.cinzaEscuro,
+                      ),
+                    ),
+                  ),
+
+
                   const SizedBox(height: 4),
                   Align(
                     alignment: Alignment.centerLeft,
@@ -139,7 +167,7 @@ class _MeuPerfilState extends State<MeuPerfil> {
                       style: const TextStyle(
                         fontSize: 16,
                         fontFamily: 'Poppins',
-                        color: AppColors.preto,
+                        color: AppColors.cinzaClaro,
                       ),
                     ),
                   ),
@@ -149,10 +177,10 @@ class _MeuPerfilState extends State<MeuPerfil> {
                     child: Text(
                       'Telefone:',
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: 16,
                         fontWeight: FontWeight.w600,
                         fontFamily: 'Poppins',
-                        color: AppColors.verdeEscuro1,
+                        color: AppColors.cinzaEscuro,
                       ),
                     ),
                   ),
@@ -164,10 +192,37 @@ class _MeuPerfilState extends State<MeuPerfil> {
                       style: const TextStyle(
                         fontSize: 16,
                         fontFamily: 'Poppins',
-                        color: AppColors.preto,
+                        color: AppColors.cinzaClaro,
                       ),
                     ),
                   ),
+
+                  const SizedBox(height: 4),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      _cpfUsuario,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontFamily: 'Poppins',
+                        color: AppColors.cinzaClaro,
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 4),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      _logradouroUsuario,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontFamily: 'Poppins',
+                        color: AppColors.cinzaClaro,
+                      ),
+                    ),
+                  ),
+
                 ],
               ),
             ),
@@ -191,7 +246,7 @@ class _MeuPerfilState extends State<MeuPerfil> {
           currentIndex: _selectedIndex,
           onTap: _onItemTapped,
           backgroundColor: Colors.white,
-          selectedItemColor: AppColors.verdeEscuro1,
+          selectedItemColor: AppColors.cinzaEscuro,
           unselectedItemColor: Colors.grey,
           elevation: 0,
           selectedFontSize: 16,
