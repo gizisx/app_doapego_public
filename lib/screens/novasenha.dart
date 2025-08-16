@@ -79,8 +79,77 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
 
     setState(() => _isLoading = false);
 
-    _mostrarSnackBar('Senha salva com sucesso!', AppColors.verdeEscuro1);
-    Navigator.pushReplacementNamed(context, '/login');
+    _mostrarSucessoDialogo();
+  }
+
+  void _mostrarSucessoDialogo() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          backgroundColor: Colors.white,
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 350),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 24,
+                    horizontal: 16,
+                  ),
+                  alignment: Alignment.center,
+                  child: const Text(
+                    'Senha redefinida com sucesso!\nFaça login com a nova senha.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontWeight: FontWeight.w600,
+                      fontSize: 18,
+                      color: AppColors.cinzaEscuro2,
+                    ),
+                  ),
+                ),
+                const Divider(
+                  color: AppColors.cinzaClaro,
+                  thickness: 1,
+                  height: 1,
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: 180,
+                  child: TextButton(
+                    style: TextButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      shape: const RoundedRectangleBorder(),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      Navigator.pushReplacementNamed(context, '/login');
+                    },
+                    child: const Text(
+                      'LOGIN',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   @override
