@@ -288,7 +288,7 @@ class ConfiguracaoBotao extends StatelessWidget {
       margin: EdgeInsets.symmetric(horizontal: horizontalMargin, vertical: 10),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.cinza, width: 0.9),
         boxShadow: [
           BoxShadow(

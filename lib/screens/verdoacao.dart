@@ -96,7 +96,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Mais Fotos',
+                  'Mais fotos',
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
@@ -111,29 +111,30 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                   mainAxisSpacing: spacing,
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  children: maisFotosLinks.map((link) {
-                    return ClipRRect(
-                      borderRadius: BorderRadius.circular(spacing),
-                      child: Image.network(
-                        link,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Container(
-                            height: 100,
-                            width: 100,
-                            color: Colors.grey[200],
-                            child: const Center(
-                              child: Icon(
-                                Icons.broken_image,
-                                color: Colors.grey,
-                                size: 48,
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    );
-                  }).toList(),
+                  children:
+                      maisFotosLinks.map((link) {
+                        return ClipRRect(
+                          borderRadius: BorderRadius.circular(spacing),
+                          child: Image.network(
+                            link,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) {
+                              return Container(
+                                height: 100,
+                                width: 100,
+                                color: Colors.grey[200],
+                                child: const Center(
+                                  child: Icon(
+                                    Icons.broken_image,
+                                    color: Colors.grey,
+                                    size: 48,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        );
+                      }).toList(),
                 ),
                 SizedBox(height: spacing + 4),
                 ElevatedButton(
@@ -172,30 +173,31 @@ class _VerDoacaoPageState extends State<VerDoacao> {
   void _confirmarRemocaoDoacao() {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Remover Doação'),
-        content: const Text(
-          'Tem certeza que deseja remover esta doação? Essa ação não poderá ser desfeita.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(), // cancela
-            child: const Text('Cancelar'),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.of(context).pop(); // fecha o dialog
-              setState(() {
-                _doacaoRemovida = true; // esconde conteúdo
-              });
-            },
-            child: const Text(
-              'Remover',
-              style: TextStyle(color: Colors.red),
+      builder:
+          (context) => AlertDialog(
+            title: const Text('Remover Doação'),
+            content: const Text(
+              'Tem certeza que deseja remover esta doação? Essa ação não poderá ser desfeita.',
             ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(), // cancela
+                child: const Text('Cancelar'),
+              ),
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop(); // fecha o dialog
+                  setState(() {
+                    _doacaoRemovida = true; // esconde conteúdo
+                  });
+                },
+                child: const Text(
+                  'Remover',
+                  style: TextStyle(color: Colors.red),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
     );
   }
 
@@ -433,8 +435,9 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                     child: Center(
                                                       child: Icon(
                                                         Icons.broken_image,
-                                                        color: AppColors
-                                                            .cinzaClaro,
+                                                        color:
+                                                            AppColors
+                                                                .cinzaClaro,
                                                         size: 40,
                                                       ),
                                                     ),
@@ -465,12 +468,12 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                   boxShadow: [
                                                     BoxShadow(
                                                       color: Colors.grey
-                                                          .withOpacity(
-                                                        0.8,
-                                                      ),
+                                                          .withOpacity(0.8),
                                                       blurRadius: 8,
-                                                      offset:
-                                                          const Offset(0, 2),
+                                                      offset: const Offset(
+                                                        0,
+                                                        2,
+                                                      ),
                                                     ),
                                                   ],
                                                 ),
@@ -498,12 +501,12 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                   boxShadow: [
                                                     BoxShadow(
                                                       color: Colors.grey
-                                                          .withOpacity(
-                                                        0.8,
-                                                      ),
+                                                          .withOpacity(0.8),
                                                       blurRadius: 8,
-                                                      offset:
-                                                          const Offset(0, 2),
+                                                      offset: const Offset(
+                                                        0,
+                                                        2,
+                                                      ),
                                                     ),
                                                   ],
                                                   borderRadius:
@@ -526,7 +529,8 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                         // Botão de "+fotos" no canto inferior esquerdo da imagem
                                         Positioned(
                                           top: screenWidth * 0.4 - 32,
-                                          left: (screenWidth -
+                                          left:
+                                              (screenWidth -
                                                       (screenWidth * 0.6)) /
                                                   2 +
                                               12,
@@ -537,9 +541,9 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                             child: Container(
                                               padding:
                                                   const EdgeInsets.symmetric(
-                                                horizontal: 8,
-                                                vertical: 4,
-                                              ),
+                                                    horizontal: 8,
+                                                    vertical: 4,
+                                                  ),
                                               decoration: BoxDecoration(
                                                 color: Colors.black54,
                                                 borderRadius:
@@ -579,9 +583,10 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                       alignment: WrapAlignment.center,
                                       spacing: 8,
                                       runSpacing: 8,
-                                      children: donation.categories
-                                          .map((cat) => categoriaChip(cat))
-                                          .toList(),
+                                      children:
+                                          donation.categories
+                                              .map((cat) => categoriaChip(cat))
+                                              .toList(),
                                     ),
                                     // ESPAÇAMENTO AJUSTADO AQUI
                                     SizedBox(height: verticalSpacingMedium + 2),
@@ -677,8 +682,9 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                 TextSpan(
                                                   text: 'Status: ',
                                                   style: TextStyle(
-                                                    color: AppColors
-                                                        .vermelhoEscuro1,
+                                                    color:
+                                                        AppColors
+                                                            .vermelhoEscuro1,
                                                   ),
                                                 ),
                                                 TextSpan(text: donation.status),

@@ -116,7 +116,7 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'Mais Fotos',
+                      'Mais fotos',
                       style: TextStyle(
                         fontSize: screenWidth * 0.06,
                         fontWeight: FontWeight.bold,
