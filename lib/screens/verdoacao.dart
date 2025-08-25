@@ -399,7 +399,6 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                     Stack(
                                       clipBehavior: Clip.none,
                                       children: [
-                                        // Imagem principal com clique para ver mais fotos
                                         Align(
                                           alignment: Alignment.topCenter,
                                           child: GestureDetector(
@@ -409,6 +408,9 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                               ); // mostra todas as fotos
                                             },
                                             child: Container(
+                                              margin: const EdgeInsets.only(
+                                                bottom: 16.0,
+                                              ), // Ajuste o valor aqui
                                               width: screenWidth * 0.4,
                                               height: screenWidth * 0.4,
                                               decoration: BoxDecoration(

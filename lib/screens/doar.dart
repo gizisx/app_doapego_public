@@ -529,7 +529,7 @@ class _CriarDoacaoPageState extends State<Doar> {
                             controller: nomeController,
                             decoration: InputDecoration(
                               hintStyle: const TextStyle(
-                                color: AppColors.cinzaClaro,
+                                color: AppColors.cinzaEscuro2,
                                 fontFamily: 'Poppins',
                               ),
                               errorStyle: const TextStyle(
@@ -549,7 +549,7 @@ class _CriarDoacaoPageState extends State<Doar> {
                             style: const TextStyle(
                               fontSize: 16,
                               fontFamily: 'Poppins',
-                              color: AppColors.cinzaClaro,
+                              color: AppColors.cinzaEscuro2,
                             ),
                             cursorColor: AppColors.cinzaEscuro,
                             validator: (value) {
@@ -863,7 +863,7 @@ class _CriarDoacaoPageState extends State<Doar> {
                                         style: const TextStyle(
                                           color:
                                               AppColors
-                                                  .cinzaClaro, // itens da lista cinzaClaro
+                                                  .cinzaEscuro2, // itens da lista cinzaClaro
                                           fontFamily: 'Poppins',
                                           fontSize: 16,
                                         ),
