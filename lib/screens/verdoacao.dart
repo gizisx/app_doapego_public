@@ -139,6 +139,8 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                             );
                           }).toList(),
                     ),
+
+                    SizedBox(height: spacing + 4),
                   ],
                 ),
               ),
@@ -575,7 +577,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                     ),
 
                                     // ESPAÇAMENTO AJUSTADO AQUI
-                                    SizedBox(height: verticalSpacingMedium * 2),
+                                    SizedBox(height: verticalSpacingMedium + 2),
 
                                     Text(
                                       donation.title,

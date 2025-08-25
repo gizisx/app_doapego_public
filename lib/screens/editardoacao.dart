@@ -803,25 +803,30 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                                       ],
                                       borderRadius: BorderRadius.circular(8),
                                     ),
-                                    child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(8),
-                                      child:
-                                          _mainImage != null
-                                              ? _buildImage(
-                                                _mainImage,
-                                                screenWidth * 0.5,
-                                              )
-                                              : Container(
-                                                // Fallback para quando não há imagem principal
-                                                color: Colors.grey[200],
-                                                width: screenWidth * 0.5,
-                                                height: screenWidth * 0.5,
-                                                child: Icon(
-                                                  Icons.image,
-                                                  size: screenWidth * 0.2,
-                                                  color: AppColors.cinzaClaro,
+                                    child: GestureDetector(
+                                      onTap:
+                                          () =>
+                                              _mostrarMaisFotosEditar(context),
+                                      child: ClipRRect(
+                                        borderRadius: BorderRadius.circular(8),
+                                        child:
+                                            _mainImage != null
+                                                ? _buildImage(
+                                                  _mainImage,
+                                                  screenWidth * 0.5,
+                                                )
+                                                : Container(
+                                                  // Fallback para quando não há imagem principal
+                                                  color: Colors.grey[200],
+                                                  width: screenWidth * 0.5,
+                                                  height: screenWidth * 0.5,
+                                                  child: Icon(
+                                                    Icons.image,
+                                                    size: screenWidth * 0.2,
+                                                    color: AppColors.cinzaClaro,
+                                                  ),
                                                 ),
-                                              ),
+                                      ),
                                     ),
                                   ),
                                   Positioned(
