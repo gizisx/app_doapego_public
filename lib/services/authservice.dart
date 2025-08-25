@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart';
+import 'package:jwt_decoder/jwt_decoder.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthService {
@@ -17,28 +18,46 @@ class AuthService {
       debugPrint('Status Code: ${response.statusCode}');
       debugPrint('Response Body: ${response.body}');
 
-      switch (response.statusCode) {
-        case 200:
-          final token = response.body;
-          await _saveToken(token);
-          return null;
-        case 401:
-          return 'E‑mail ou senha incorretos.';
-        case 403:
-          return 'Sua conta está desativada. Entre em contato com um administrador.';
-        case 500:
-          return 'Erro interno no servidor. Tente novamente mais tarde.';
-        default:
-          return 'Erro inesperado. Código: ${response.statusCode}';
+      if (response.statusCode == 200) {
+        final token = response.body; // token puro do backend
+        await _saveToken(token);
+
+        // Decodifica o token para pegar o id
+        final decoded = JwtDecoder.decode(token);
+        final userId = decoded['id']; // pega o id do payload
+        await _saveUserId(userId);
+
+        return null;
+      } else if (response.statusCode == 401) {
+        return 'E‑mail ou senha incorretos.';
+      } else if (response.statusCode == 403) {
+        return 'Sua conta está desativada.';
+      } else {
+        return 'Erro inesperado. Código: ${response.statusCode}';
       }
     } catch (e) {
       debugPrint('Erro na requisição: $e');
-      return 'Não foi possível conectar ao servidor. Verifique sua conexão.';
+      return 'Não foi possível conectar ao servidor.';
     }
   }
 
   static Future<void> _saveToken(String token) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('jwt_token', token);
+  }
+
+  static Future<void> _saveUserId(int userId) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('userId', userId);
+  }
+
+  static Future<String?> getToken() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString('jwt_token');
+  }
+
+  static Future<int?> getUserId() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getInt('userId');
   }
 }

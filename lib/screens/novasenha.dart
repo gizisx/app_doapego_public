@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:app_doapego/utils/colors.dart';
+import 'package:app_doapego/services/authservice.dart';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
 
 class NovaSenhaPage extends StatefulWidget {
   const NovaSenhaPage({super.key});
@@ -17,35 +20,42 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
   bool _confirmarSenhaVisivel = false;
   bool _isLoading = false;
 
-  void _mostrarSnackBar(String mensagem, Color cor) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          mensagem,
-          style: const TextStyle(
-            fontFamily: 'Poppins',
-            fontWeight: FontWeight.w600,
-            color: Colors.white,
-          ),
-        ),
-        backgroundColor: cor,
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        duration: const Duration(seconds: 3),
-        elevation: 10,
-      ),
-    );
+  Future<void> _redefinirSenha() async {
+    setState(() => _isLoading = true);
+
+    final novaSenha = _senhaController.text.trim();
+    final userId = await AuthService.getUserId();
+    final token = await AuthService.getToken();
+
+    if (userId == null || token == null) {
+      _mostrarSnackBar('Usuário não logado', Colors.red);
+      setState(() => _isLoading = false);
+      return;
+    }
+
+    try {
+      final response = await http.patch(
+        Uri.parse('http://localhost:8080/usuarios/$userId'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({'senha': novaSenha}),
+      );
+
+      if (response.statusCode == 200) {
+        _mostrarSucessoDialogo();
+      } else {
+        _mostrarSnackBar('Erro ao redefinir senha', Colors.red);
+      }
+    } catch (e) {
+      _mostrarSnackBar('Erro de conexão: $e', Colors.red);
+    } finally {
+      setState(() => _isLoading = false);
+    }
   }
 
-  bool _validarSenha(String senha) {
-    final regexSenha = RegExp(
-      r'^(?=.*[0-9]).+$',
-    ); // Exemplo: pelo menos 1 número
-    return regexSenha.hasMatch(senha);
-  }
-
-  void _onSalvarPressed() async {
+  void _onSalvarPressed() {
     String senha = _senhaController.text.trim();
     String confirmar = _confirmarSenhaController.text.trim();
 
@@ -72,14 +82,33 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
       return;
     }
 
-    setState(() => _isLoading = true);
+    _redefinirSenha();
+  }
 
-    // Simula processo de salvar senha
-    await Future.delayed(const Duration(seconds: 2));
+  bool _validarSenha(String senha) {
+    final regexSenha = RegExp(r'^(?=.*[0-9]).+$');
+    return regexSenha.hasMatch(senha);
+  }
 
-    setState(() => _isLoading = false);
-
-    _mostrarSucessoDialogo();
+  void _mostrarSnackBar(String mensagem, Color cor) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          mensagem,
+          style: const TextStyle(
+            fontFamily: 'Poppins',
+            fontWeight: FontWeight.w600,
+            color: Colors.white,
+          ),
+        ),
+        backgroundColor: cor,
+        behavior: SnackBarBehavior.floating,
+        margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        duration: const Duration(seconds: 3),
+        elevation: 10,
+      ),
+    );
   }
 
   void _mostrarSucessoDialogo() {
