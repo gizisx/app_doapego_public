@@ -9,11 +9,87 @@ class LoginPage extends StatefulWidget {
   State<LoginPage> createState() => _LoginPageState();
 }
 
+class SenhaFormField extends StatefulWidget {
+  const SenhaFormField({super.key, required this.controller, this.validator});
+
+  final TextEditingController controller;
+  final String? Function(String?)? validator;
+
+  @override
+  State<SenhaFormField> createState() => _SenhaFormFieldState();
+}
+
+class _SenhaFormFieldState extends State<SenhaFormField> {
+  bool _visivel = false; // mesma lógica do _senhaVisivel da tela que funciona
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      controller: widget.controller,
+      obscureText: !_visivel,
+      cursorColor: AppColors.cinzaEscuro,
+      style: const TextStyle(
+        fontFamily: 'Poppins',
+        fontSize: 16,
+        color: AppColors.cinzaClaro,
+      ),
+      decoration: InputDecoration(
+        hintText: '******',
+        hintStyle: const TextStyle(
+          color: AppColors.cinzaClaro,
+          fontFamily: 'Poppins',
+          fontSize: 16,
+        ),
+        errorStyle: const TextStyle(color: Colors.red, fontSize: 16.0),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: AppColors.cinzaClaro),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: AppColors.cinzaClaro),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: AppColors.cinzaEscuro),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Colors.red, width: 1.0),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Colors.red, width: 1.0),
+        ),
+        filled: true,
+        fillColor: Colors.white,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 16,
+        ),
+        suffixIcon: IconButton(
+          icon: Icon(
+            _visivel ? Icons.visibility : Icons.visibility_off,
+            color: AppColors.cinzaEscuro,
+          ),
+          onPressed: () => setState(() => _visivel = !_visivel),
+          tooltip: _visivel ? 'Ocultar senha' : 'Mostrar senha',
+        ),
+      ),
+      validator: widget.validator,
+      // Dica opcional: desative sugestões/auto-correção para senha
+      enableSuggestions: false,
+      autocorrect: false,
+    );
+  }
+}
+
 class _LoginPageState extends State<LoginPage> {
   final emailController = TextEditingController();
   final senhaController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   bool _loading = false;
+  bool _senhaVisivel = false;
 
   bool isEmailValid(String email) {
     return RegExp(r"^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$").hasMatch(email);
@@ -27,42 +103,43 @@ class _LoginPageState extends State<LoginPage> {
     showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
-        title: const Text(
-          "Atenção",
-          style: TextStyle(
-            color: AppColors.verdeEscuro1,
-            fontFamily: 'Poppins',
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        content: Text(
-          message,
-          style: const TextStyle(
-            color: AppColors.cinzaEscuro,
-            fontFamily: 'Poppins',
-          ),
-        ),
-        actions: [
-          TextButton(
-            style: TextButton.styleFrom(
-              foregroundColor: AppColors.vermelhoEscuro1,
+      builder:
+          (context) => AlertDialog(
+            backgroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
             ),
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text(
-              "OK",
+            title: const Text(
+              "Atenção",
               style: TextStyle(
+                color: AppColors.verdeEscuro1,
                 fontFamily: 'Poppins',
                 fontWeight: FontWeight.bold,
               ),
             ),
+            content: Text(
+              message,
+              style: const TextStyle(
+                color: AppColors.cinzaEscuro,
+                fontFamily: 'Poppins',
+              ),
+            ),
+            actions: [
+              TextButton(
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.vermelhoEscuro1,
+                ),
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text(
+                  "OK",
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
     );
   }
 
@@ -116,7 +193,7 @@ class _LoginPageState extends State<LoginPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      SizedBox(height: screenHeight * 0.03),
+                      SizedBox(height: screenHeight * 0.002),
                       const Text(
                         'DOAPEGO',
                         style: TextStyle(
@@ -126,7 +203,7 @@ class _LoginPageState extends State<LoginPage> {
                           color: AppColors.amareloClaro,
                         ),
                       ),
-                      SizedBox(height: screenHeight * 0.080),
+                      SizedBox(height: screenHeight * 0.06),
                       const Text(
                         'LOGIN',
                         style: TextStyle(
@@ -236,65 +313,8 @@ class _LoginPageState extends State<LoginPage> {
                             ),
                           ),
                           const SizedBox(height: 8),
-                          TextFormField(
+                          SenhaFormField(
                             controller: senhaController,
-                            obscureText: true,
-                            cursorColor: AppColors.cinzaEscuro,
-                            style: const TextStyle(
-                              fontFamily: 'Poppins',
-                              fontSize: 16,
-                              color: AppColors.cinzaEscuro,
-                            ),
-                            decoration: InputDecoration(
-                              hintText: '******',
-                              hintStyle: const TextStyle(
-                                color: AppColors.cinzaClaro,
-                                fontFamily: 'Poppins',
-                                fontSize: 16,
-                              ),
-                              errorStyle: const TextStyle(
-                                color: Colors.red,
-                                fontSize: 16.0,
-                              ),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8),
-                                borderSide: const BorderSide(
-                                  color: AppColors.cinzaClaro,
-                                ),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8),
-                                borderSide: const BorderSide(
-                                  color: AppColors.cinzaClaro,
-                                ),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8),
-                                borderSide: const BorderSide(
-                                  color: AppColors.cinzaEscuro,
-                                ),
-                              ),
-                              errorBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8),
-                                borderSide: const BorderSide(
-                                  color: Colors.red,
-                                  width: 1.0,
-                                ),
-                              ),
-                              focusedErrorBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8),
-                                borderSide: const BorderSide(
-                                  color: Colors.red,
-                                  width: 1.0,
-                                ),
-                              ),
-                              filled: true,
-                              fillColor: Colors.white,
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 16,
-                              ),
-                            ),
                             validator: (value) {
                               if (value == null || value.isEmpty) {
                                 return 'Por favor, informe sua senha.';
@@ -309,8 +329,9 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                       const SizedBox(height: 24),
                       TextButton(
-                        onPressed: () =>
-                            Navigator.pushNamed(context, '/recuperarsenha'),
+                        onPressed:
+                            () =>
+                                Navigator.pushNamed(context, '/recuperarsenha'),
                         child: const Text(
                           'Esqueceu sua senha?',
                           style: TextStyle(
@@ -338,25 +359,26 @@ class _LoginPageState extends State<LoginPage> {
                               vertical: 0,
                             ), // evita corte
                           ),
-                          child: _loading
-                              ? const CircularProgressIndicator(
-                                  valueColor: AlwaysStoppedAnimation<Color>(
-                                    Colors.white,
-                                  ),
-                                )
-                              : const Center(
-                                  // garante alinhamento
-                                  child: Text(
-                                    'ENTRAR',
-                                    style: TextStyle(
-                                      fontFamily: 'Poppins',
-                                      fontSize: 20,
-                                      height: 1.2, // ajusta altura da linha
-                                      color: Colors.white,
+                          child:
+                              _loading
+                                  ? const CircularProgressIndicator(
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                      Colors.white,
                                     ),
-                                    textAlign: TextAlign.center,
+                                  )
+                                  : const Center(
+                                    // garante alinhamento
+                                    child: Text(
+                                      'ENTRAR',
+                                      style: TextStyle(
+                                        fontFamily: 'Poppins',
+                                        fontSize: 20,
+                                        height: 1.2, // ajusta altura da linha
+                                        color: Colors.white,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
                                   ),
-                                ),
                         ),
                       ),
                       SizedBox(height: screenHeight * 0.050),
@@ -368,7 +390,7 @@ class _LoginPageState extends State<LoginPage> {
 
             // Footer fixo (vai ficar sempre embaixo)
             Padding(
-              padding: const EdgeInsets.only(bottom: 32),
+              padding: const EdgeInsets.only(bottom: 16),
               child: Column(
                 children: [
                   const Text(
