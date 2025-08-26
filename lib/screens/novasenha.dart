@@ -13,8 +13,7 @@ class NovaSenhaPage extends StatefulWidget {
 
 class _NovaSenhaPageState extends State<NovaSenhaPage> {
   final TextEditingController _senhaController = TextEditingController();
-  final TextEditingController _confirmarSenhaController =
-      TextEditingController();
+  final TextEditingController _confirmarSenhaController = TextEditingController();
 
   bool _senhaVisivel = false;
   bool _confirmarSenhaVisivel = false;
@@ -68,26 +67,17 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
     });
 
     if (senha.isEmpty) {
-      setState(() {
-        _senhaErro = 'Por favor, insira a senha.';
-      });
+      setState(() => _senhaErro = 'Por favor, insira a senha.');
       return;
     }
-
     if (senha.length < 6 || senha.length > 20) {
-      setState(() {
-        _senhaErro = 'A senha deve ter entre 6 e 20 caracteres.';
-      });
+      setState(() => _senhaErro = 'A senha deve ter entre 6 e 20 caracteres.');
       return;
     }
-
     if (confirmar.isEmpty) {
-      setState(() {
-        _confirmarSenhaErro = 'Por favor, confirme a senha.';
-      });
+      setState(() => _confirmarSenhaErro = 'Por favor, confirme a senha.');
       return;
     }
-
     if (senha != confirmar) {
       setState(() {
         _senhaErro = 'As senhas não coincidem!';
@@ -124,69 +114,58 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (BuildContext context) {
-        return Dialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          backgroundColor: Colors.white,
-          child: Container(
-            constraints: const BoxConstraints(maxWidth: 350),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 24,
-                    horizontal: 16,
+      builder: (ctx) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: Colors.white,
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 350),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+                alignment: Alignment.center,
+                child: const Text(
+                  'Senha redefinida com sucesso!\nFaça login com a nova senha.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontWeight: FontWeight.w600,
+                    fontSize: 18,
+                    color: AppColors.cinzaEscuro2,
                   ),
-                  alignment: Alignment.center,
+                ),
+              ),
+              const Divider(color: AppColors.cinzaClaro, thickness: 1, height: 1),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: 180,
+                child: TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                    Navigator.pushReplacementNamed(context, '/login');
+                  },
+                  style: TextButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                  ),
                   child: const Text(
-                    'Senha redefinida com sucesso!\nFaça login com a nova senha.',
-                    textAlign: TextAlign.center,
+                    'LOGIN',
                     style: TextStyle(
                       fontFamily: 'Poppins',
-                      fontWeight: FontWeight.w600,
-                      fontSize: 18,
-                      color: AppColors.cinzaEscuro2,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black,
                     ),
                   ),
                 ),
-                const Divider(
-                  color: AppColors.cinzaClaro,
-                  thickness: 1,
-                  height: 1,
-                ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  width: 180,
-                  child: TextButton(
-                    style: TextButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      shape: const RoundedRectangleBorder(),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                    ),
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                      Navigator.pushReplacementNamed(context, '/login');
-                    },
-                    child: const Text(
-                      'LOGIN',
-                      style: TextStyle(
-                        fontFamily: 'Poppins',
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-              ],
-            ),
+              ),
+              const SizedBox(height: 16),
+            ],
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 
@@ -200,41 +179,40 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
   @override
   Widget build(BuildContext context) {
     final larguraTela = MediaQuery.of(context).size.width;
+    final double buttonWidth = (larguraTela * 0.8 > 216 ? 216 : larguraTela * 0.8);
 
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 32.0),
+          padding:
+              const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const SizedBox(height: 24),
-              const Align(
-                alignment: Alignment.topCenter,
-                child: Text(
-                  'DOAPEGO',
-                  style: TextStyle(
-                    fontFamily: 'Nunito',
-                    fontSize: 24,
-                    fontWeight: FontWeight.w900,
-                    color: AppColors.amareloClaro,
-                  ),
+              const SizedBox(height: 8),
+              // Título DOAPEGO com estilo consistente
+              const Text(
+                'DOAPEGO',
+                style: TextStyle(
+                  fontFamily: 'Nunito',
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.amareloClaro,
                 ),
               ),
               const SizedBox(height: 32),
-              const Center(
-                child: Text(
-                  'NOVA SENHA',
-                  style: TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 32,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.verdeEscuro1,
-                  ),
+              const Text(
+                'NOVA SENHA',
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 32,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.verdeEscuro1,
                 ),
+                textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 16),
               const Text(
                 'Escolha uma nova senha segura\ne clique em salvar.',
                 textAlign: TextAlign.center,
@@ -245,7 +223,7 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
                   color: AppColors.cinzaEscuro2,
                 ),
               ),
-              const SizedBox(height: 56),
+              const SizedBox(height: 24),
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
@@ -262,6 +240,7 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
               TextField(
                 controller: _senhaController,
                 obscureText: !_senhaVisivel,
+                cursorColor: AppColors.cinzaEscuro,
                 decoration: InputDecoration(
                   hintText: '******',
                   errorText: _senhaErro,
@@ -269,30 +248,42 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
                     color: AppColors.cinzaClaro,
                     fontFamily: 'Poppins',
                   ),
+                  errorStyle: TextStyle(
+                    color: AppColors.vermelhoEscuro1,
+                    fontFamily: 'Poppins',
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                  ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
-                    borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                    borderSide:
+                        const BorderSide(color: AppColors.cinzaClaro),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
-                    borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                    borderSide:
+                        const BorderSide(color: AppColors.cinzaClaro),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
-                    borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                    borderSide:
+                        const BorderSide(color: AppColors.cinzaEscuro),
                   ),
                   filled: true,
                   fillColor: Colors.white,
                   suffixIcon: IconButton(
                     icon: Icon(
-                      _senhaVisivel ? Icons.visibility : Icons.visibility_off,
+                      _senhaVisivel
+                          ? Icons.visibility
+                          : Icons.visibility_off,
                       color: AppColors.cinzaEscuro,
                     ),
-                    onPressed:
-                        () => setState(() => _senhaVisivel = !_senhaVisivel),
+                    onPressed: () =>
+                        setState(() => _senhaVisivel = !_senhaVisivel),
                   ),
+                  contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16, vertical: 16),
                 ),
-                cursorColor: AppColors.cinzaEscuro,
               ),
               const SizedBox(height: 24),
               Align(
@@ -311,6 +302,7 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
               TextField(
                 controller: _confirmarSenhaController,
                 obscureText: !_confirmarSenhaVisivel,
+                cursorColor: AppColors.cinzaEscuro,
                 decoration: InputDecoration(
                   hintText: '******',
                   errorText: _confirmarSenhaErro,
@@ -318,17 +310,26 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
                     color: AppColors.cinzaClaro,
                     fontFamily: 'Poppins',
                   ),
+                  errorStyle: TextStyle(
+                    color: AppColors.vermelhoEscuro1,
+                    fontFamily: 'Poppins',
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                  ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
-                    borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                    borderSide:
+                        const BorderSide(color: AppColors.cinzaClaro),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
-                    borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                    borderSide:
+                        const BorderSide(color: AppColors.cinzaClaro),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
-                    borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                    borderSide:
+                        const BorderSide(color: AppColors.cinzaEscuro),
                   ),
                   filled: true,
                   fillColor: Colors.white,
@@ -339,52 +340,46 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
                           : Icons.visibility_off,
                       color: AppColors.cinzaEscuro,
                     ),
-                    onPressed:
-                        () => setState(
-                          () =>
-                              _confirmarSenhaVisivel = !_confirmarSenhaVisivel,
-                        ),
+                    onPressed: () => setState(
+                        () => _confirmarSenhaVisivel =
+                            !_confirmarSenhaVisivel),
                   ),
+                  contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16, vertical: 16),
                 ),
-                cursorColor: AppColors.cinzaEscuro,
               ),
-              const SizedBox(height: 96),
+              const SizedBox(height: 72),
               SizedBox(
-                width: larguraTela * 0.8 > 216 ? 216 : larguraTela * 0.8,
+                width: buttonWidth,
                 height: 48,
                 child: ElevatedButton(
                   onPressed: _isLoading ? null : _onSalvarPressed,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.vermelhoEscuro1,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(24),
-                    ),
+                        borderRadius: BorderRadius.circular(24)),
                     padding: const EdgeInsets.symmetric(vertical: 0),
                     elevation: 0,
                   ),
-                  child:
-                      _isLoading
-                          ? const SizedBox(
-                            height: 24,
-                            width: 24,
-                            child: CircularProgressIndicator(
-                              color: Colors.white,
-                              strokeWidth: 3,
-                            ),
-                          )
-                          : const Center(
-                            child: Text(
-                              'SALVAR',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
+                  child: _isLoading
+                      ? const SizedBox(
+                          height: 24,
+                          width: 24,
+                          child: CircularProgressIndicator(
+                              color: Colors.white, strokeWidth: 3),
+                        )
+                      : const Center(
+                          child: Text(
+                            'SALVAR',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
                                 fontFamily: 'Poppins',
                                 fontSize: 20,
                                 height: 1.2,
-                                color: Colors.white,
-                              ),
-                            ),
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white),
                           ),
+                        ),
                 ),
               ),
             ],

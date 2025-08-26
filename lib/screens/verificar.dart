@@ -18,24 +18,20 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final args = ModalRoute.of(context)?.settings.arguments;
-    if (args != null && args is String) {
+    if (args is String) {
       _emailRecebido = args;
     }
   }
 
   void _continuar() {
-    final form = _formKey.currentState;
-    if (form != null && form.validate()) {
+    if (_formKey.currentState?.validate() == true) {
       _mostrarSucessoDialogo();
     }
   }
 
   void _reenviarCodigo() {
     if (!_reenviarAtivo) return;
-
-    setState(() {
-      _reenviarAtivo = false;
-    });
+    setState(() => _reenviarAtivo = false);
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -57,11 +53,7 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
     );
 
     Future.delayed(const Duration(seconds: 30), () {
-      if (mounted) {
-        setState(() {
-          _reenviarAtivo = true;
-        });
-      }
+      if (mounted) setState(() => _reenviarAtivo = true);
     });
   }
 
@@ -70,69 +62,57 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (BuildContext context) {
-        return Dialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          backgroundColor: Colors.white,
-          child: Container(
-            constraints: const BoxConstraints(maxWidth: 350),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 24,
-                    horizontal: 16,
+      builder: (_) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: Colors.white,
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 350),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+                alignment: Alignment.center,
+                child: const Text(
+                  'E-mail verificado com sucesso!',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontWeight: FontWeight.w600,
+                    fontSize: 18,
+                    color: AppColors.cinzaEscuro2,
                   ),
-                  alignment: Alignment.center,
+                ),
+              ),
+              const Divider(color: AppColors.cinzaClaro, thickness: 1, height: 1),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: 180,
+                child: TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                    Navigator.pushNamed(context, '/novasenha');
+                  },
+                  style: TextButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                  ),
                   child: const Text(
-                    'E-mail verificado com sucesso!',
-                    textAlign: TextAlign.center,
+                    'CONTINUAR',
                     style: TextStyle(
                       fontFamily: 'Poppins',
-                      fontWeight: FontWeight.w600,
-                      fontSize: 18,
-                      color: AppColors.cinzaEscuro2,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black,
                     ),
                   ),
                 ),
-                const Divider(
-                  color: AppColors.cinzaClaro,
-                  thickness: 1,
-                  height: 1,
-                ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  width: 180,
-                  child: TextButton(
-                    style: TextButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      shape: const RoundedRectangleBorder(),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                    ),
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                      Navigator.pushNamed(context, '/novasenha');
-                    },
-                    child: const Text(
-                      'CONTINUAR',
-                      style: TextStyle(
-                        fontFamily: 'Poppins',
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-              ],
-            ),
+              ),
+              const SizedBox(height: 16),
+            ],
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 
@@ -214,10 +194,7 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
                     counterText: "",
                     filled: true,
                     fillColor: Colors.white,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 16,
-                    ),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                     hintStyle: const TextStyle(
                       color: AppColors.cinzaClaro,
                       fontFamily: 'Poppins',
@@ -271,9 +248,7 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
                     onPressed: _continuar,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.vermelhoEscuro1,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(24),
-                      ),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
                       padding: const EdgeInsets.symmetric(vertical: 0),
                       elevation: 0,
                     ),
@@ -292,29 +267,33 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 32),
-                const Text(
-                  'O código não chegou?',
-                  style: TextStyle(
-                    color: AppColors.cinzaClaro,
-                    fontFamily: 'Poppins',
-                    fontSize: 16,
-                  ),
-                ),
-                TextButton(
-                  onPressed: _reenviarAtivo ? _reenviarCodigo : null,
-                  child: Text(
-                    _reenviarAtivo
-                        ? 'Reenviar código'
-                        : 'Aguarde para reenviar...',
-                    style: TextStyle(
-                      color: _reenviarAtivo ? AppColors.cinzaEscuro2 : AppColors.cinzaClaro,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 16,
-                      decoration: TextDecoration.underline,
-                      fontFamily: 'Poppins',
+                const SizedBox(height: 40),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      'O código não chegou?',
+                      style: TextStyle(
+                        color: AppColors.cinzaClaro,
+                        fontFamily: 'Poppins',
+                        fontSize: 16,
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 4),
+                    TextButton(
+                      onPressed: _reenviarAtivo ? _reenviarCodigo : null,
+                      child: Text(
+                        _reenviarAtivo ? 'Reenviar código' : 'Aguarde para reenviar...',
+                        style: TextStyle(
+                          color: _reenviarAtivo ? AppColors.cinzaEscuro2 : AppColors.cinzaClaro,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 16,
+                          decoration: TextDecoration.underline,
+                          fontFamily: 'Poppins',
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
