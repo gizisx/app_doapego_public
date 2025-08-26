@@ -492,7 +492,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                 ),
                                                 child: IconButton(
                                                   icon: const Icon(
-                                                    Icons.edit,
+                                                    Icons.edit_outlined,
                                                     color: Colors.white,
                                                     size: 20,
                                                   ),
@@ -527,8 +527,8 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                 ),
                                                 child: IconButton(
                                                   icon: const Icon(
-                                                    Icons.delete,
-                                                    color: Colors.red,
+                                                    Icons.delete_outline,
+                                                    color: Colors.white,
                                                     size: 20,
                                                   ),
                                                   onPressed:
@@ -590,7 +590,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                       ),
                                     ),
                                     // ESPAÇAMENTO AJUSTADO AQUI
-                                    SizedBox(height: verticalSpacingMedium + 2),
+                                    SizedBox(height: verticalSpacingSmall),
 
                                     Wrap(
                                       alignment: WrapAlignment.center,
@@ -602,7 +602,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                               .toList(),
                                     ),
                                     // ESPAÇAMENTO AJUSTADO AQUI
-                                    SizedBox(height: verticalSpacingMedium + 2),
+                                    SizedBox(height: verticalSpacingMedium),
 
                                     Row(
                                       crossAxisAlignment:
@@ -709,7 +709,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                     ),
 
                                     // ESPAÇAMENTO AJUSTADO AQUI
-                                    SizedBox(height: verticalSpacingMedium + 8),
+                                    SizedBox(height: verticalSpacingMedium),
 
                                     Text(
                                       'Doação feita em: ${donation.donationDate}',
@@ -738,6 +738,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
           ],
         ),
       ),
+
       bottomNavigationBar: Container(
         height: 76,
         decoration: BoxDecoration(
@@ -791,7 +792,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
 
   Widget categoriaChip(String texto) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
         color: Colors.white,
         border: Border.all(color: AppColors.laranjaClaro),

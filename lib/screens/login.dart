@@ -285,7 +285,7 @@ class _LoginPageState extends State<LoginPage> {
                             style: const TextStyle(
                               fontSize: 16,
                               fontFamily: 'Poppins',
-                              color: AppColors.cinzaEscuro2,
+                              color: AppColors.cinzaEscuro,
                             ),
                             validator: (value) {
                               if (value == null || value.trim().isEmpty) {
