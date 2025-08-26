@@ -20,6 +20,9 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
   bool _confirmarSenhaVisivel = false;
   bool _isLoading = false;
 
+  String? _senhaErro;
+  String? _confirmarSenhaErro;
+
   Future<void> _redefinirSenha() async {
     setState(() => _isLoading = true);
 
@@ -59,35 +62,41 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
     String senha = _senhaController.text.trim();
     String confirmar = _confirmarSenhaController.text.trim();
 
+    setState(() {
+      _senhaErro = null;
+      _confirmarSenhaErro = null;
+    });
+
     if (senha.isEmpty) {
-      _mostrarSnackBar('Por favor, insira a senha.', AppColors.cinzaEscuro);
+      setState(() {
+        _senhaErro = 'Por favor, insira a senha.';
+      });
       return;
     }
 
-    if (!_validarSenha(senha)) {
-      _mostrarSnackBar(
-        'A senha deve conter pelo menos um número.',
-        AppColors.cinzaEscuro,
-      );
+    if (senha.length < 6 || senha.length > 20) {
+      setState(() {
+        _senhaErro = 'A senha deve ter entre 6 e 20 caracteres.';
+      });
       return;
     }
 
     if (confirmar.isEmpty) {
-      _mostrarSnackBar('Por favor, confirme a senha.', AppColors.cinzaEscuro);
+      setState(() {
+        _confirmarSenhaErro = 'Por favor, confirme a senha.';
+      });
       return;
     }
 
     if (senha != confirmar) {
-      _mostrarSnackBar('As senhas não coincidem!', AppColors.cinzaEscuro);
+      setState(() {
+        _senhaErro = 'As senhas não coincidem!';
+        _confirmarSenhaErro = 'As senhas não coincidem!';
+      });
       return;
     }
 
     _redefinirSenha();
-  }
-
-  bool _validarSenha(String senha) {
-    final regexSenha = RegExp(r'^(?=.*[0-9]).+$');
-    return regexSenha.hasMatch(senha);
   }
 
   void _mostrarSnackBar(String mensagem, Color cor) {
@@ -225,7 +234,7 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
                   ),
                 ),
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: 24),
               const Text(
                 'Escolha uma nova senha segura\ne clique em salvar.',
                 textAlign: TextAlign.center,
@@ -236,7 +245,7 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
                   color: AppColors.cinzaEscuro2,
                 ),
               ),
-              const SizedBox(height: 72),
+              const SizedBox(height: 56),
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
@@ -255,6 +264,7 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
                 obscureText: !_senhaVisivel,
                 decoration: InputDecoration(
                   hintText: '******',
+                  errorText: _senhaErro,
                   hintStyle: const TextStyle(
                     color: AppColors.cinzaClaro,
                     fontFamily: 'Poppins',
@@ -303,6 +313,7 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
                 obscureText: !_confirmarSenhaVisivel,
                 decoration: InputDecoration(
                   hintText: '******',
+                  errorText: _confirmarSenhaErro,
                   hintStyle: const TextStyle(
                     color: AppColors.cinzaClaro,
                     fontFamily: 'Poppins',
@@ -337,17 +348,18 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
                 ),
                 cursorColor: AppColors.cinzaEscuro,
               ),
-              const SizedBox(height: 104),
+              const SizedBox(height: 96),
               SizedBox(
                 width: larguraTela * 0.8 > 216 ? 216 : larguraTela * 0.8,
+                height: 48,
                 child: ElevatedButton(
                   onPressed: _isLoading ? null : _onSalvarPressed,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.vermelhoEscuro1,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(40),
+                      borderRadius: BorderRadius.circular(24),
                     ),
-                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    padding: const EdgeInsets.symmetric(vertical: 0),
                     elevation: 0,
                   ),
                   child:
@@ -360,13 +372,17 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
                               strokeWidth: 3,
                             ),
                           )
-                          : const Text(
-                            'SALVAR',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontFamily: 'Poppins',
-                              fontSize: 24,
-                              color: Colors.white,
+                          : const Center(
+                            child: Text(
+                              'SALVAR',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontFamily: 'Poppins',
+                                fontSize: 20,
+                                height: 1.2,
+                                color: Colors.white,
+                              ),
                             ),
                           ),
                 ),

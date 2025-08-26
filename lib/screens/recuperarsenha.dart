@@ -73,7 +73,9 @@ class _RecuperacaoSenhaPageState extends State<RecuperacaoSenhaPage> {
 
   @override
   Widget build(BuildContext context) {
-    final larguraTela = MediaQuery.of(context).size.width;
+    final double larguraTela = MediaQuery.of(context).size.width;
+    final double buttonWidth =
+        larguraTela * 0.8 > 280 ? 280 : larguraTela * 0.8;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -109,7 +111,7 @@ class _RecuperacaoSenhaPageState extends State<RecuperacaoSenhaPage> {
                   ),
                 ),
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: 24),
               const Text(
                 'Informe o e-mail associado à sua\nconta e clique em “enviar código”.\n\nUm código de verificação será\nenviado para o seu e-mail.',
                 textAlign: TextAlign.center,
@@ -120,7 +122,7 @@ class _RecuperacaoSenhaPageState extends State<RecuperacaoSenhaPage> {
                   color: AppColors.cinzaEscuro2,
                 ),
               ),
-              const SizedBox(height: 72),
+              const SizedBox(height: 56),
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
@@ -136,11 +138,19 @@ class _RecuperacaoSenhaPageState extends State<RecuperacaoSenhaPage> {
               const SizedBox(height: 8),
               TextField(
                 controller: _emailController,
+                keyboardType: TextInputType.emailAddress,
+                cursorColor: AppColors.cinzaEscuro,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontFamily: 'Poppins',
+                  color: AppColors.cinzaEscuro2,
+                ),
                 decoration: InputDecoration(
                   hintText: 'exemplo@email.com',
                   hintStyle: const TextStyle(
                     color: AppColors.cinzaClaro,
                     fontFamily: 'Poppins',
+                    fontSize: 16,
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
@@ -152,34 +162,40 @@ class _RecuperacaoSenhaPageState extends State<RecuperacaoSenhaPage> {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
-                    borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                    borderSide: const BorderSide(color: AppColors.cinzaEscuro),
                   ),
                   filled: true,
                   fillColor: Colors.white,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 16,
+                  ),
                 ),
-                keyboardType: TextInputType.emailAddress,
-                cursorColor: AppColors.cinzaEscuro,
               ),
-              const SizedBox(height: 104),
+              const SizedBox(height: 96),
               SizedBox(
-                width: larguraTela * 0.8 > 280 ? 280 : larguraTela * 0.8,
+                width: buttonWidth,
+                height: 48,
                 child: ElevatedButton(
                   onPressed: _enviarCodigo,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.vermelhoEscuro1,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(40),
+                      borderRadius: BorderRadius.circular(24),
                     ),
-                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    padding: const EdgeInsets.symmetric(vertical: 0),
                     elevation: 0,
                   ),
-                  child: const Text(
-                    'ENVIAR CÓDIGO',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontFamily: 'Poppins',
-                      fontSize: 24,
-                      color: Colors.white,
+                  child: const Center(
+                    child: Text(
+                      'ENVIAR CÓDIGO',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 20,
+                        height: 1.2,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ),

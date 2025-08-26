@@ -43,16 +43,14 @@ class _AjudaPageState extends State<AjudaPage> {
   }
 
   void _onItemTapped(int index) {
-    setState(() {
-      _selectedIndex = index;
-    });
+    setState(() => _selectedIndex = index);
 
     switch (index) {
       case 0:
         Navigator.pushReplacementNamed(context, '/home');
         break;
       case 1:
-        Navigator.pushReplacementNamed(context, '/doacoes');
+        Navigator.pushReplacementNamed(context, '/minhasdoacoes');
         break;
       case 2:
         Navigator.pushReplacementNamed(context, '/perfil');
@@ -70,27 +68,39 @@ class _AjudaPageState extends State<AjudaPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        toolbarHeight: 100,
-        leadingWidth: 72,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new,
-            color: AppColors.cinzaEscuro3,
-            size: 24,
+
+      // AppBar com sombra sutil
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(100),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
+              ),
+            ],
           ),
-          onPressed: () {
-            Navigator.pushReplacementNamed(context, '/configuracoes'); // Aqui
-          },
-        ),
-        titleSpacing: 0,
-        title: const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(height: 0),
-            Text(
+          child: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            toolbarHeight: 100,
+            leadingWidth: 72,
+            automaticallyImplyLeading: false,
+            leading: IconButton(
+              icon: const Icon(
+                Icons.arrow_back_ios_new,
+                color: AppColors.cinzaEscuro3,
+                size: 24,
+              ),
+              onPressed: () {
+                Navigator.pushReplacementNamed(context, '/configuracoes');
+              },
+            ),
+            titleSpacing: 0,
+            title: const Text(
               'DOAPEGO',
               style: TextStyle(
                 fontFamily: 'Nunito',
@@ -99,10 +109,11 @@ class _AjudaPageState extends State<AjudaPage> {
                 color: AppColors.amareloClaro,
               ),
             ),
-          ],
+            centerTitle: true,
+          ),
         ),
-        centerTitle: true,
       ),
+
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 24.0),
         child: Column(
@@ -118,6 +129,8 @@ class _AjudaPageState extends State<AjudaPage> {
               ),
             ),
             const SizedBox(height: 40),
+
+            // Perguntas com animação e acessibilidade
             ...List.generate(perguntasERespostas.length, (index) {
               final pergunta = perguntasERespostas[index]['pergunta']!;
               final resposta = perguntasERespostas[index]['resposta']!;
@@ -125,61 +138,83 @@ class _AjudaPageState extends State<AjudaPage> {
 
               return Padding(
                 padding: const EdgeInsets.only(bottom: 16.0),
-                child: InkWell(
-                  onTap: () => _toggleExpand(index),
-                  borderRadius: BorderRadius.circular(16),
-                  child: Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: AppColors.cinzaClaro),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            const Icon(Icons.help_outline,
-                                color: AppColors.vermelhoEscuro1),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: Text(
-                                pergunta,
-                                style: const TextStyle(
-                                  fontFamily: 'Poppins',
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.cinzaEscuro3,
+                child: Semantics(
+                  container: true,
+                  label: 'Pergunta ${index + 1}: $pergunta',
+                  hint:
+                      isExpanded
+                          ? 'Toque para recolher a resposta'
+                          : 'Toque para ver a resposta',
+                  child: InkWell(
+                    onTap: () => _toggleExpand(index),
+                    borderRadius: BorderRadius.circular(16),
+                    child: Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: AppColors.cinzaClaro),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.help_outline,
+                                color: AppColors.vermelhoEscuro1,
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: Text(
+                                  pergunta,
+                                  style: const TextStyle(
+                                    fontFamily: 'Poppins',
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.cinzaEscuro3,
+                                  ),
+                                ),
+                              ),
+                              Icon(
+                                isExpanded
+                                    ? Icons.keyboard_arrow_up
+                                    : Icons.keyboard_arrow_down,
+                                color: AppColors.vermelhoEscuro1,
+                                size: 24,
+                              ),
+                            ],
+                          ),
+                          AnimatedCrossFade(
+                            firstChild: const SizedBox.shrink(),
+                            secondChild: Padding(
+                              padding: const EdgeInsets.only(top: 16),
+                              child: Semantics(
+                                label: 'Resposta',
+                                child: Text(
+                                  resposta,
+                                  style: const TextStyle(
+                                    fontFamily: 'Poppins',
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w400,
+                                    color: AppColors.cinzaEscuro2,
+                                  ),
                                 ),
                               ),
                             ),
-                            Icon(
-                              isExpanded
-                                  ? Icons.keyboard_arrow_up
-                                  : Icons.keyboard_arrow_down,
-                              color: AppColors.vermelhoEscuro1,
-                              size: 24,
-                            ),
-                          ],
-                        ),
-                        if (isExpanded) ...[
-                          const SizedBox(height: 16),
-                          Text(
-                            resposta,
-                            style: const TextStyle(
-                              fontFamily: 'Poppins',
-                              fontSize: 14,
-                              fontWeight: FontWeight.w400,
-                              color: AppColors.cinzaEscuro2,
-                            ),
+                            crossFadeState:
+                                isExpanded
+                                    ? CrossFadeState.showSecond
+                                    : CrossFadeState.showFirst,
+                            duration: const Duration(milliseconds: 300),
                           ),
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 ),
               );
             }),
+
             const SizedBox(height: 24),
             const Text(
               'Há alguma dúvida que não foi respondida?\nEntre em contato: (11) 84002-8022',
@@ -195,6 +230,7 @@ class _AjudaPageState extends State<AjudaPage> {
           ],
         ),
       ),
+
       bottomNavigationBar: Container(
         height: 72,
         decoration: BoxDecoration(
@@ -222,18 +258,22 @@ class _AjudaPageState extends State<AjudaPage> {
           items: [
             BottomNavigationBarItem(
               icon: Icon(
-                  _selectedIndex == 0 ? Icons.home : Icons.home_outlined),
+                _selectedIndex == 0 ? Icons.home : Icons.home_outlined,
+              ),
               label: 'Início',
             ),
             BottomNavigationBarItem(
-              icon: Icon(_selectedIndex == 1
-                  ? Icons.volunteer_activism
-                  : Icons.volunteer_activism_outlined),
+              icon: Icon(
+                _selectedIndex == 1
+                    ? Icons.volunteer_activism
+                    : Icons.volunteer_activism_outlined,
+              ),
               label: 'Doações',
             ),
             BottomNavigationBarItem(
-              icon:
-                  Icon(_selectedIndex == 2 ? Icons.person : Icons.person_outline),
+              icon: Icon(
+                _selectedIndex == 2 ? Icons.person : Icons.person_outline,
+              ),
               label: 'Perfil',
             ),
           ],
