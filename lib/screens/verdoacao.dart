@@ -492,7 +492,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                 ),
                                                 child: IconButton(
                                                   icon: const Icon(
-                                                    Icons.edit_outlined,
+                                                    Icons.edit,
                                                     color: Colors.white,
                                                     size: 20,
                                                   ),
@@ -527,8 +527,8 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                 ),
                                                 child: IconButton(
                                                   icon: const Icon(
-                                                    Icons.delete_outline,
-                                                    color: Colors.white,
+                                                    Icons.delete,
+                                                    color: Colors.red,
                                                     size: 20,
                                                   ),
                                                   onPressed:
