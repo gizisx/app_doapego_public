@@ -287,6 +287,7 @@ class ConfiguracaoBotao extends StatelessWidget {
       width: buttonWidth,
       margin: EdgeInsets.symmetric(horizontal: horizontalMargin, vertical: 10),
       decoration: BoxDecoration(
+        
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.cinza, width: 0.9),
@@ -300,6 +301,7 @@ class ConfiguracaoBotao extends StatelessWidget {
       ),
       child: TextButton(
         style: TextButton.styleFrom(
+          foregroundColor: AppColors.cinzaEscuro2,
           padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 24),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),

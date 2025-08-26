@@ -84,7 +84,7 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
         shadowColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
-        toolbarHeight: 124,
+        toolbarHeight: 104,
         leadingWidth: 88,
         title: const Text(
           'Minhas Doações',
