@@ -86,82 +86,86 @@ class _VerDoacaoPageState extends State<VerDoacao> {
         return Dialog(
           backgroundColor: Colors.transparent,
           insetPadding: EdgeInsets.all(dialogPadding),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(borderRadius),
-            ),
-            padding: EdgeInsets.all(spacing * 2),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Mais Fotos',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.verdeClaro,
-                    fontFamily: 'Poppins',
-                  ),
+          child: Stack(
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(borderRadius),
                 ),
-                SizedBox(height: spacing + 4),
-                GridView.count(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: spacing,
-                  mainAxisSpacing: spacing,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  children:
-                      maisFotosLinks.map((link) {
-                        return ClipRRect(
-                          borderRadius: BorderRadius.circular(spacing),
-                          child: Image.network(
-                            link,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) {
-                              return Container(
-                                height: 100,
-                                width: 100,
-                                color: Colors.grey[200],
-                                child: const Center(
-                                  child: Icon(
-                                    Icons.broken_image,
-                                    color: Colors.grey,
-                                    size: 48,
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        );
-                      }).toList(),
+                padding: EdgeInsets.all(spacing * 2),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(height: 2),
+                    Text(
+                      'Mais fotos',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.cinzaEscuro,
+                        fontFamily: 'Poppins',
+                      ),
+                    ),
+                    SizedBox(height: spacing + 4),
+                    GridView.count(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: spacing,
+                      mainAxisSpacing: spacing,
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      children:
+                          maisFotosLinks.map((link) {
+                            return ClipRRect(
+                              borderRadius: BorderRadius.circular(spacing),
+                              child: Image.network(
+                                link,
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) {
+                                  return Container(
+                                    height: 100,
+                                    width: 100,
+                                    color: Colors.grey[200],
+                                    child: const Center(
+                                      child: Icon(
+                                        Icons.broken_image,
+                                        color: Colors.grey,
+                                        size: 48,
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            );
+                          }).toList(),
+                    ),
+
+                    SizedBox(height: spacing + 4),
+                  ],
                 ),
-                SizedBox(height: spacing + 4),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.vermelhoClaro,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: spacing * 2,
-                      vertical: spacing + 4,
+              ),
+              Positioned(
+                top: spacing + 4,
+                right: spacing + 4,
+                child: GestureDetector(
+                  onTap: () => Navigator.of(context).pop(),
+                  child: Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: AppColors.vermelhoClaro,
+                      shape: BoxShape.rectangle,
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(spacing + 4),
-                    ),
-                  ),
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                  },
-                  child: const Text(
-                    'Fechar',
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
+                    child: const Icon(
+                      Icons.close,
+                      size: 20,
                       color: Colors.white,
-                      fontSize: 14,
                     ),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         );
       },
@@ -186,10 +190,34 @@ class _VerDoacaoPageState extends State<VerDoacao> {
               ),
               TextButton(
                 onPressed: () {
-                  Navigator.of(context).pop(); // fecha o dialog
+                  Navigator.of(context).pop(); // fecha o diálogo de confirmação
                   setState(() {
                     _doacaoRemovida = true; // esconde conteúdo
                   });
+
+                  // Mostra o diálogo de sucesso
+                  showDialog(
+                    context: context,
+                    builder:
+                        (context) => AlertDialog(
+                          title: const Text('Sucesso'),
+                          content: const Text('Doação removida com sucesso!'),
+                          actions: [
+                            TextButton(
+                              onPressed: () {
+                                Navigator.of(
+                                  context,
+                                ).pop(); // fecha o diálogo de sucesso
+                                // Navega para a tela Minhas Doações
+                                Navigator.of(
+                                  context,
+                                ).pushReplacementNamed('/minhasdoacoes');
+                              },
+                              child: const Text('OK'),
+                            ),
+                          ],
+                        ),
+                  );
                 },
                 child: const Text(
                   'Remover',
@@ -275,30 +303,6 @@ class _VerDoacaoPageState extends State<VerDoacao> {
               child: FutureBuilder<DonationData>(
                 future: _donationData,
                 builder: (context, snapshot) {
-                  if (_doacaoRemovida) {
-                    return Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: const [
-                          Icon(
-                            Icons.delete_forever,
-                            size: 48,
-                            color: Colors.redAccent,
-                          ),
-                          SizedBox(height: 16),
-                          Text(
-                            'Doação removida com sucesso.',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontFamily: 'Poppins',
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
-                    );
-                  }
-
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     return Center(
                       child: CircularProgressIndicator(
@@ -397,52 +401,61 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                     Stack(
                                       clipBehavior: Clip.none,
                                       children: [
-                                        // Imagem
                                         Align(
                                           alignment: Alignment.topCenter,
-                                          child: Container(
-                                            width: screenWidth * 0.4,
-                                            height: screenWidth * 0.4,
-                                            decoration: BoxDecoration(
-                                              borderRadius:
-                                                  BorderRadius.circular(8),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: const Color.fromARGB(
-                                                    255,
-                                                    79,
-                                                    79,
-                                                    79,
-                                                  ).withOpacity(0.50),
-                                                  blurRadius: 0,
-                                                  offset: const Offset(6, 6),
-                                                ),
-                                              ],
-                                            ),
-                                            child: ClipRRect(
-                                              borderRadius:
-                                                  BorderRadius.circular(8),
-                                              child: Image.network(
-                                                donation.imageUrls[0],
-                                                fit: BoxFit.cover,
-                                                errorBuilder: (
-                                                  context,
-                                                  error,
-                                                  stackTrace,
-                                                ) {
-                                                  return Container(
-                                                    color: Colors.grey[200],
-                                                    child: Center(
-                                                      child: Icon(
-                                                        Icons.broken_image,
-                                                        color:
-                                                            AppColors
-                                                                .cinzaClaro,
-                                                        size: 40,
+                                          child: GestureDetector(
+                                            onTap: () {
+                                              _mostrarMaisFotos(
+                                                context,
+                                              ); // mostra todas as fotos
+                                            },
+                                            child: Container(
+                                              margin: const EdgeInsets.only(
+                                                bottom: 16.0,
+                                              ), // Ajuste o valor aqui
+                                              width: screenWidth * 0.4,
+                                              height: screenWidth * 0.4,
+                                              decoration: BoxDecoration(
+                                                borderRadius:
+                                                    BorderRadius.circular(8),
+                                                boxShadow: [
+                                                  BoxShadow(
+                                                    color: const Color.fromARGB(
+                                                      255,
+                                                      79,
+                                                      79,
+                                                      79,
+                                                    ).withOpacity(0.50),
+                                                    blurRadius: 0,
+                                                    offset: const Offset(6, 6),
+                                                  ),
+                                                ],
+                                              ),
+                                              child: ClipRRect(
+                                                borderRadius:
+                                                    BorderRadius.circular(8),
+                                                child: Image.network(
+                                                  donation.imageUrls[0],
+                                                  fit: BoxFit.cover,
+                                                  errorBuilder: (
+                                                    context,
+                                                    error,
+                                                    stackTrace,
+                                                  ) {
+                                                    return Container(
+                                                      color: Colors.grey[200],
+                                                      child: Center(
+                                                        child: Icon(
+                                                          Icons.broken_image,
+                                                          color:
+                                                              AppColors
+                                                                  .cinzaClaro,
+                                                          size: 40,
+                                                        ),
                                                       ),
-                                                    ),
-                                                  );
-                                                },
+                                                    );
+                                                  },
+                                                ),
                                               ),
                                             ),
                                           ),
@@ -465,6 +478,17 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                   color: AppColors.laranjaClaro,
                                                   borderRadius:
                                                       BorderRadius.circular(8),
+                                                  boxShadow: [
+                                                    BoxShadow(
+                                                      color: Colors.grey
+                                                          .withOpacity(0.8),
+                                                      blurRadius: 8,
+                                                      offset: const Offset(
+                                                        0,
+                                                        2,
+                                                      ),
+                                                    ),
+                                                  ],
                                                 ),
                                                 child: IconButton(
                                                   icon: const Icon(
@@ -486,7 +510,18 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                   right: 4,
                                                 ),
                                                 decoration: BoxDecoration(
-                                                  color: AppColors.cinzaClaro,
+                                                  color: Colors.white,
+                                                  boxShadow: [
+                                                    BoxShadow(
+                                                      color: Colors.grey
+                                                          .withOpacity(0.8),
+                                                      blurRadius: 8,
+                                                      offset: const Offset(
+                                                        0,
+                                                        2,
+                                                      ),
+                                                    ),
+                                                  ],
                                                   borderRadius:
                                                       BorderRadius.circular(8),
                                                 ),
@@ -542,7 +577,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                     ),
 
                                     // ESPAÇAMENTO AJUSTADO AQUI
-                                    SizedBox(height: verticalSpacingMedium),
+                                    SizedBox(height: verticalSpacingMedium + 2),
 
                                     Text(
                                       donation.title,

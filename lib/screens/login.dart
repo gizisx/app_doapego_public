@@ -9,11 +9,87 @@ class LoginPage extends StatefulWidget {
   State<LoginPage> createState() => _LoginPageState();
 }
 
+class SenhaFormField extends StatefulWidget {
+  const SenhaFormField({super.key, required this.controller, this.validator});
+
+  final TextEditingController controller;
+  final String? Function(String?)? validator;
+
+  @override
+  State<SenhaFormField> createState() => _SenhaFormFieldState();
+}
+
+class _SenhaFormFieldState extends State<SenhaFormField> {
+  bool _visivel = false; // mesma lógica do _senhaVisivel da tela que funciona
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      controller: widget.controller,
+      obscureText: !_visivel,
+      cursorColor: AppColors.cinzaEscuro,
+      style: const TextStyle(
+        fontFamily: 'Poppins',
+        fontSize: 16,
+        color: AppColors.cinzaClaro,
+      ),
+      decoration: InputDecoration(
+        hintText: '******',
+        hintStyle: const TextStyle(
+          color: AppColors.cinzaClaro,
+          fontFamily: 'Poppins',
+          fontSize: 16,
+        ),
+        errorStyle: const TextStyle(color: Colors.red, fontSize: 16.0),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: AppColors.cinzaClaro),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: AppColors.cinzaClaro),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: AppColors.cinzaEscuro),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Colors.red, width: 1.0),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Colors.red, width: 1.0),
+        ),
+        filled: true,
+        fillColor: Colors.white,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 16,
+        ),
+        suffixIcon: IconButton(
+          icon: Icon(
+            _visivel ? Icons.visibility : Icons.visibility_off,
+            color: AppColors.cinzaEscuro,
+          ),
+          onPressed: () => setState(() => _visivel = !_visivel),
+          tooltip: _visivel ? 'Ocultar senha' : 'Mostrar senha',
+        ),
+      ),
+      validator: widget.validator,
+      // Dica opcional: desative sugestões/auto-correção para senha
+      enableSuggestions: false,
+      autocorrect: false,
+    );
+  }
+}
+
 class _LoginPageState extends State<LoginPage> {
   final emailController = TextEditingController();
   final senhaController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   bool _loading = false;
+  bool _senhaVisivel = false;
 
   bool isEmailValid(String email) {
     return RegExp(r"^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$").hasMatch(email);
@@ -117,7 +193,7 @@ class _LoginPageState extends State<LoginPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      SizedBox(height: screenHeight * 0.03),
+                      SizedBox(height: screenHeight * 0.002),
                       const Text(
                         'DOAPEGO',
                         style: TextStyle(
@@ -127,7 +203,7 @@ class _LoginPageState extends State<LoginPage> {
                           color: AppColors.amareloClaro,
                         ),
                       ),
-                      SizedBox(height: screenHeight * 0.080),
+                      SizedBox(height: screenHeight * 0.06),
                       const Text(
                         'LOGIN',
                         style: TextStyle(
@@ -237,65 +313,8 @@ class _LoginPageState extends State<LoginPage> {
                             ),
                           ),
                           const SizedBox(height: 8),
-                          TextFormField(
+                          SenhaFormField(
                             controller: senhaController,
-                            obscureText: true,
-                            cursorColor: AppColors.cinzaEscuro,
-                            style: const TextStyle(
-                              fontFamily: 'Poppins',
-                              fontSize: 16,
-                              color: AppColors.cinzaEscuro,
-                            ),
-                            decoration: InputDecoration(
-                              hintText: '******',
-                              hintStyle: const TextStyle(
-                                color: AppColors.cinzaClaro,
-                                fontFamily: 'Poppins',
-                                fontSize: 16,
-                              ),
-                              errorStyle: const TextStyle(
-                                color: Colors.red,
-                                fontSize: 16.0,
-                              ),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8),
-                                borderSide: const BorderSide(
-                                  color: AppColors.cinzaClaro,
-                                ),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8),
-                                borderSide: const BorderSide(
-                                  color: AppColors.cinzaClaro,
-                                ),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8),
-                                borderSide: const BorderSide(
-                                  color: AppColors.cinzaEscuro,
-                                ),
-                              ),
-                              errorBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8),
-                                borderSide: const BorderSide(
-                                  color: Colors.red,
-                                  width: 1.0,
-                                ),
-                              ),
-                              focusedErrorBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8),
-                                borderSide: const BorderSide(
-                                  color: Colors.red,
-                                  width: 1.0,
-                                ),
-                              ),
-                              filled: true,
-                              fillColor: Colors.white,
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 16,
-                              ),
-                            ),
                             validator: (value) {
                               if (value == null || value.isEmpty) {
                                 return 'Por favor, informe sua senha.';
@@ -371,7 +390,7 @@ class _LoginPageState extends State<LoginPage> {
 
             // Footer fixo (vai ficar sempre embaixo)
             Padding(
-              padding: const EdgeInsets.only(bottom: 32),
+              padding: const EdgeInsets.only(bottom: 16),
               child: Column(
                 children: [
                   const Text(

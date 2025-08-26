@@ -23,7 +23,7 @@ class Cadastro extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // TEXTO DOAPEGO
-              const Center( 
+              const Center(
                 child: Text(
                   'DOAPEGO',
                   style: TextStyle(
@@ -51,7 +51,8 @@ class Cadastro extends StatelessWidget {
 
               // 1 CAIXINHA
               const SizedBox(height: 25),
-              const Text('Nome completo', 
+              const Text(
+                'Nome completo',
                 style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 18,
@@ -80,7 +81,7 @@ class Cadastro extends StatelessWidget {
                     borderSide: const BorderSide(color: AppColors.cinzaClaro),
                   ),
                   filled: true,
-                          fillColor: Colors.grey[100],
+                  fillColor: Colors.grey[100],
                 ),
                 keyboardType: TextInputType.emailAddress,
                 cursorColor: AppColors.cinzaEscuro,
@@ -88,7 +89,8 @@ class Cadastro extends StatelessWidget {
 
               // 2 CAIXINHA
               const SizedBox(height: 25),
-              const Text('CPF',
+              const Text(
+                'CPF',
                 style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 18,
@@ -117,14 +119,15 @@ class Cadastro extends StatelessWidget {
                     borderSide: const BorderSide(color: AppColors.cinzaClaro),
                   ),
                   filled: true,
-                          fillColor: Colors.grey[100],
+                  fillColor: Colors.grey[100],
                 ),
                 cursorColor: AppColors.cinzaEscuro,
               ),
 
               // 3 CAIXINHA
               const SizedBox(height: 25),
-              const Text('E-mail',
+              const Text(
+                'E-mail',
                 style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 18,
@@ -154,7 +157,7 @@ class Cadastro extends StatelessWidget {
                     borderSide: const BorderSide(color: AppColors.cinzaClaro),
                   ),
                   filled: true,
-                          fillColor: Colors.grey[100],
+                  fillColor: Colors.grey[100],
                 ),
                 keyboardType: TextInputType.emailAddress,
                 cursorColor: AppColors.cinzaEscuro,
@@ -162,7 +165,8 @@ class Cadastro extends StatelessWidget {
 
               // 4 CAIXINHA
               const SizedBox(height: 25),
-              const Text('Senha',
+              const Text(
+                'Senha',
                 style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 18,
@@ -192,15 +196,18 @@ class Cadastro extends StatelessWidget {
                     borderSide: const BorderSide(color: AppColors.cinzaClaro),
                   ),
                   filled: true,
-                          fillColor: Colors.grey[100],
+                  fillColor: Colors.grey[100],
                 ),
                 keyboardType: TextInputType.emailAddress,
                 cursorColor: AppColors.cinzaEscuro,
                 obscureText: true,
               ),
-              
+
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 80), // margem maior
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 40,
+                  vertical: 80,
+                ), // margem maior
                 child: Center(
                   child: SizedBox(
                     width: 150,
@@ -222,7 +229,10 @@ class Cadastro extends StatelessWidget {
                               ),
                               backgroundColor: AppColors.cinzaEscuro,
                               behavior: SnackBarBehavior.floating,
-                              margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                              margin: const EdgeInsets.symmetric(
+                                horizontal: 24,
+                                vertical: 16,
+                              ),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
@@ -246,7 +256,10 @@ class Cadastro extends StatelessWidget {
                               ),
                               backgroundColor: AppColors.cinzaEscuro,
                               behavior: SnackBarBehavior.floating,
-                              margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                              margin: const EdgeInsets.symmetric(
+                                horizontal: 24,
+                                vertical: 16,
+                              ),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
@@ -257,31 +270,34 @@ class Cadastro extends StatelessWidget {
                           return;
                         }
 
-                          if (senha.length < 8) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: const Text(
-                                  'A senha deve ter pelo menos 8 caracteres',
-                                  style: TextStyle(
-                                    fontFamily: 'Poppins',
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.white,
-                                  ),
+                        if (senha.length < 8) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: const Text(
+                                'A senha deve ter pelo menos 8 caracteres',
+                                style: TextStyle(
+                                  fontFamily: 'Poppins',
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white,
                                 ),
-                                backgroundColor: AppColors.cinzaEscuro,
-                                behavior: SnackBarBehavior.floating,
-                                margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                duration: const Duration(seconds: 3),
-                                elevation: 10,
                               ),
-                            );
-                            return;
-                          }
-                          Navigator.pushNamed(context, '/home');
-                          
+                              backgroundColor: AppColors.cinzaEscuro,
+                              behavior: SnackBarBehavior.floating,
+                              margin: const EdgeInsets.symmetric(
+                                horizontal: 24,
+                                vertical: 16,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              duration: const Duration(seconds: 3),
+                              elevation: 10,
+                            ),
+                          );
+                          return;
+                        }
+                        Navigator.pushNamed(context, '/home');
+
                         // ação de cadastro
                         print('Usuário tentou se cadastrar');
                       },
@@ -307,16 +323,16 @@ class Cadastro extends StatelessWidget {
                 ),
               ),
 
-              
-
               const SizedBox(height: 5),
               const Center(
-                child: Text('Já possui uma conta?',
-                style: TextStyle(color: AppColors.cinzaClaro,
+                child: Text(
+                  'Já possui uma conta?',
+                  style: TextStyle(
+                    color: AppColors.cinzaClaro,
                     fontFamily: 'Poppins',
                     fontSize: 16,
+                  ),
                 ),
-                    ),
               ),
               Center(
                 child: TextButton(
@@ -335,11 +351,7 @@ class Cadastro extends StatelessWidget {
                   ),
                 ),
               ),
-            
-            
             ],
-            
-            
           ),
         ),
       ),

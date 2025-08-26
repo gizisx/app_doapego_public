@@ -38,6 +38,7 @@ class _CriarDoacaoPageState extends State<Doar> {
     'Carro',
   ];
   List<String> ongs = ['Brinquedos do Bem', 'ONG Alegria', 'Criança Feliz'];
+  String? categoriaSelecionada;
 
   Future<void> _selecionarImagem() async {
     final ImagePicker picker = ImagePicker();
@@ -262,8 +263,8 @@ class _CriarDoacaoPageState extends State<Doar> {
                             child:
                                 _imagemBytes != null
                                     ? Container(
-                                      width: 176,
-                                      height: 176,
+                                      width: 152,
+                                      height: 152,
                                       decoration: BoxDecoration(
                                         color: Colors.white,
                                         borderRadius: BorderRadius.circular(16),
@@ -287,8 +288,8 @@ class _CriarDoacaoPageState extends State<Doar> {
                                       radius: const Radius.circular(16),
                                       strokeWidth: 2,
                                       child: Container(
-                                        width: 176,
-                                        height: 176,
+                                        width: 152,
+                                        height: 152,
                                         decoration: BoxDecoration(
                                           color: Colors.white,
                                           borderRadius: BorderRadius.circular(
@@ -304,7 +305,7 @@ class _CriarDoacaoPageState extends State<Doar> {
                                     ),
                           ),
 
-                          const SizedBox(height: 12),
+                          const SizedBox(height: 8),
 
                           if (imagemErro != null)
                             Padding(
@@ -528,7 +529,7 @@ class _CriarDoacaoPageState extends State<Doar> {
                             controller: nomeController,
                             decoration: InputDecoration(
                               hintStyle: const TextStyle(
-                                color: AppColors.cinzaClaro,
+                                color: AppColors.cinzaEscuro2,
                                 fontFamily: 'Poppins',
                               ),
                               errorStyle: const TextStyle(
@@ -544,6 +545,11 @@ class _CriarDoacaoPageState extends State<Doar> {
                                 horizontal: 16,
                                 vertical: 16,
                               ),
+                            ),
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontFamily: 'Poppins',
+                              color: AppColors.cinzaEscuro2,
                             ),
                             cursorColor: AppColors.cinzaEscuro,
                             validator: (value) {
@@ -574,8 +580,8 @@ class _CriarDoacaoPageState extends State<Doar> {
                           const SizedBox(height: 8),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 8,
+                              horizontal: 12,
+                              vertical: 4,
                             ),
                             decoration: BoxDecoration(
                               color: Colors.white,
@@ -596,8 +602,8 @@ class _CriarDoacaoPageState extends State<Doar> {
                                               ),
                                               padding:
                                                   const EdgeInsets.symmetric(
-                                                    horizontal: 12,
-                                                    vertical: 8,
+                                                    horizontal: 10,
+                                                    vertical: 4,
                                                   ),
                                               decoration: BoxDecoration(
                                                 color: Colors.white,
@@ -614,6 +620,7 @@ class _CriarDoacaoPageState extends State<Doar> {
                                                     categoria,
                                                     style: const TextStyle(
                                                       fontFamily: 'Poppins',
+                                                      fontSize: 14,
                                                       color:
                                                           AppColors
                                                               .laranjaClaro,
@@ -650,6 +657,7 @@ class _CriarDoacaoPageState extends State<Doar> {
                                   ),
                                 ),
                                 DropdownButton<String>(
+                                  dropdownColor: Colors.white,
                                   icon: const Icon(
                                     Icons.arrow_drop_down,
                                     color: AppColors.cinzaClaro,
@@ -657,7 +665,7 @@ class _CriarDoacaoPageState extends State<Doar> {
                                   ),
                                   underline: const SizedBox.shrink(),
                                   hint: const SizedBox.shrink(),
-                                  value: categorias.isEmpty ? null : null,
+                                  value: null,
                                   items:
                                       todasCategorias
                                           .where(
@@ -670,6 +678,7 @@ class _CriarDoacaoPageState extends State<Doar> {
                                                 categoria,
                                                 style: const TextStyle(
                                                   fontFamily: 'Poppins',
+                                                  fontSize: 14,
                                                 ),
                                               ),
                                             );
@@ -770,6 +779,7 @@ class _CriarDoacaoPageState extends State<Doar> {
                               ],
                             ),
                           ),
+
                           if (categorias.isEmpty && _showCategoriaError)
                             Padding(
                               padding: const EdgeInsets.only(top: 8),
@@ -806,55 +816,72 @@ class _CriarDoacaoPageState extends State<Doar> {
                             ),
                           ),
                           const SizedBox(height: 8),
-                          DropdownButtonFormField<String>(
-                            decoration: InputDecoration(
-                              hintText: 'Selecione uma ONG',
-                              hintStyle: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
+                          SizedBox(
+                            width:
+                                double
+                                    .infinity, // largura igual aos outros campos
+                            child: DropdownButtonFormField<String>(
+                              dropdownColor: Colors.white,
+                              value: ongSelecionada,
+                              hint: const Text(
+                                'Selecione uma ONG',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  fontFamily: 'Poppins',
+                                  color:
+                                      AppColors
+                                          .cinzaClaro, // hint continua cinzaClaro
+                                ),
+                              ),
+                              isExpanded:
+                                  true, // garante que a seta e o texto fiquem alinhados
+                              decoration: InputDecoration(
+                                filled: true,
+                                fillColor: Colors.white,
+                                border: defaultOutlineInputBorder,
+                                enabledBorder: defaultOutlineInputBorder,
+                                focusedBorder: defaultOutlineInputBorder,
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 16,
+                                ),
+                              ),
+                              style: const TextStyle(
+                                color:
+                                    AppColors
+                                        .cinzaClaro, // texto selecionado cinzaClaro
                                 fontFamily: 'Poppins',
-                                color: AppColors.cinza,
+                                fontSize: 16,
                               ),
-                              filled: true,
-                              fillColor: Colors.white,
-                              border: defaultOutlineInputBorder,
-                              enabledBorder: defaultOutlineInputBorder,
-                              focusedBorder: defaultOutlineInputBorder,
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 12,
-                              ),
-                            ),
-                            style: const TextStyle(
-                              color: AppColors.cinzaEscuro,
-                              fontFamily: 'Poppins',
-                              fontSize: 16,
-                            ),
-                            items:
-                                ongs.map((String ong) {
-                                  return DropdownMenuItem<String>(
-                                    value: ong,
-                                    child: Text(
-                                      ong,
-                                      style: const TextStyle(
-                                        color: AppColors.cinzaClaro,
-                                        fontFamily: 'Poppins',
-                                        fontSize: 16,
+                              items:
+                                  ongs.map((String ong) {
+                                    return DropdownMenuItem<String>(
+                                      value: ong,
+                                      child: Text(
+                                        ong,
+                                        style: const TextStyle(
+                                          color:
+                                              AppColors
+                                                  .cinzaEscuro2, // itens da lista cinzaClaro
+                                          fontFamily: 'Poppins',
+                                          fontSize: 16,
+                                        ),
                                       ),
-                                    ),
-                                  );
-                                }).toList(),
-                            onChanged: (value) {
-                              setState(() {
-                                ongSelecionada = value;
-                              });
-                            },
-                            validator: (value) {
-                              if (value == null || value.isEmpty) {
-                                return 'Por favor, selecione uma ONG.';
-                              }
-                              return null;
-                            },
+                                    );
+                                  }).toList(),
+                              onChanged: (value) {
+                                setState(() {
+                                  ongSelecionada = value;
+                                });
+                              },
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return 'Por favor, selecione uma ONG.';
+                                }
+                                return null;
+                              },
+                            ),
                           ),
                         ],
                       ),
@@ -875,10 +902,10 @@ class _CriarDoacaoPageState extends State<Doar> {
                 ),
               ),
 
-              const SizedBox(height: 56),
+              const SizedBox(height: 40),
               SizedBox(
                 width: buttonWidth,
-                height: 48,
+                height: 52,
                 child: ElevatedButton(
                   onPressed: _validarEEnviar,
                   style: ElevatedButton.styleFrom(
@@ -886,16 +913,20 @@ class _CriarDoacaoPageState extends State<Doar> {
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(40),
                     ),
-                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    padding: EdgeInsets.zero, // garante alinhamento vertical
                     elevation: 2,
                   ),
-                  child: const Text(
-                    'DOAR',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontFamily: 'Poppins',
-                      fontSize: 24,
-                      color: Colors.white,
+                  child: const Center(
+                    // força centralização
+                    child: Text(
+                      'DOAR',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontFamily: 'Poppins',
+                        fontSize: 24, // reduzi para caber melhor em 48px
+                        color: Colors.white,
+                        height: 1.2, // evita corte no topo/baixo
+                      ),
                     ),
                   ),
                 ),
