@@ -26,10 +26,7 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
   void _continuar() {
     final form = _formKey.currentState;
     if (form != null && form.validate()) {
-      print('Código correto, exibindo diálogo.');
       _mostrarSucessoDialogo();
-    } else {
-      print('Código inválido, não exibe diálogo.');
     }
   }
 
@@ -39,8 +36,6 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
     setState(() {
       _reenviarAtivo = false;
     });
-
-    print('Código reenviado para o e-mail $_emailRecebido.');
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -76,7 +71,6 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) {
-        print('Dialogo mostrado');
         return Dialog(
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
@@ -145,47 +139,42 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
   @override
   Widget build(BuildContext context) {
     final larguraTela = MediaQuery.of(context).size.width;
+    final double buttonWidth = (larguraTela * 0.8 > 280 ? 280 : larguraTela * 0.8).toDouble();
 
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 32.0),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                const Align(
-                  alignment: Alignment.topCenter,
-                  child: Padding(
-                    padding: EdgeInsets.only(top: 40.0),
-                    child: Text(
-                      'DOAPEGO',
-                      style: TextStyle(
-                        fontFamily: 'Nunito',
-                        fontSize: 24,
-                        fontWeight: FontWeight.w900,
-                        color: AppColors.amareloClaro,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 40),
-                const Center(
-                  child: Text(
-                    'VERIFICAR E-MAIL',
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 32,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.verdeEscuro1,
-                    ),
+                const SizedBox(height: 8),
+                const Text(
+                  'DOAPEGO',
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: 'Nunito',
+                    color: AppColors.amareloClaro,
                   ),
                 ),
                 const SizedBox(height: 32),
+                const Text(
+                  'VERIFICAR E-MAIL',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 32,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.verdeEscuro1,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 16),
                 Text(
-                  'Informe o código de verificação\nque enviamos para o e-mail\n${_emailRecebido ?? "seu email"}',
+                  'Informe o código de verificação\nque enviamos para o e-mail\n${_emailRecebido ?? "seu e-mail"}',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 16,
@@ -194,8 +183,8 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
                     color: AppColors.cinzaEscuro2,
                   ),
                 ),
-                const SizedBox(height: 24),
-                const Align(
+                const SizedBox(height: 38),
+                Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
                     'Código',
@@ -234,8 +223,10 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
                       fontFamily: 'Poppins',
                       fontSize: 16,
                     ),
-                    errorStyle: const TextStyle(
-                      color: Colors.red,
+                    errorStyle: TextStyle(
+                      color: AppColors.vermelhoEscuro1,
+                      fontFamily: 'Poppins',
+                      fontWeight: FontWeight.w600,
                       fontSize: 14,
                     ),
                     border: OutlineInputBorder(
@@ -248,17 +239,15 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(
-                        color: AppColors.cinzaEscuro,
-                      ),
+                      borderSide: const BorderSide(color: AppColors.cinzaEscuro),
                     ),
                     errorBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: Colors.red),
+                      borderSide: BorderSide(color: AppColors.vermelhoEscuro1, width: 2),
                     ),
                     focusedErrorBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: Colors.red),
+                      borderSide: BorderSide(color: AppColors.vermelhoEscuro1, width: 2),
                     ),
                   ),
                   validator: (value) {
@@ -274,9 +263,9 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
                     return null;
                   },
                 ),
-                const SizedBox(height: 96),
+                const SizedBox(height: 72),
                 SizedBox(
-                  width: larguraTela * 0.8 > 216 ? 216 : larguraTela * 0.8,
+                  width: buttonWidth,
                   height: 48,
                   child: ElevatedButton(
                     onPressed: _continuar,
@@ -293,17 +282,17 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
                         'CONTINUAR',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontWeight: FontWeight.bold,
                           fontFamily: 'Poppins',
                           fontSize: 20,
                           height: 1.2,
+                          fontWeight: FontWeight.bold,
                           color: Colors.white,
                         ),
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(height: 72),
+                const SizedBox(height: 32),
                 const Text(
                   'O código não chegou?',
                   style: TextStyle(
@@ -319,10 +308,7 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
                         ? 'Reenviar código'
                         : 'Aguarde para reenviar...',
                     style: TextStyle(
-                      color:
-                          _reenviarAtivo
-                              ? AppColors.cinzaEscuro2
-                              : AppColors.cinzaClaro,
+                      color: _reenviarAtivo ? AppColors.cinzaEscuro2 : AppColors.cinzaClaro,
                       fontWeight: FontWeight.w600,
                       fontSize: 16,
                       decoration: TextDecoration.underline,
