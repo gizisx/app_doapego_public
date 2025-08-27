@@ -15,6 +15,7 @@ import 'package:app_doapego/screens/ajuda.dart';
 import 'package:app_doapego/screens/home.dart';
 import 'package:app_doapego/screens/minhasdoacoes.dart';
 import 'package:app_doapego/screens/meuperfil.dart';
+import 'package:app_doapego/screens/editarperfil.dart';
 
 void main() {
   runApp(const DoapegoApp());
@@ -72,27 +73,55 @@ class DoapegoApp extends StatelessWidget {
         ),
       ),
 
-      // Aqui definimos a tela inicial via rota
       initialRoute: '/onboarding',
 
-      // Aqui ficam todas as rotas
-      routes: {
-        '/onboarding': (context) => const OnboardingScreen(),
-        '/login': (context) => LoginPage(), // <- Isso aqui é essencial
-        // você pode adicionar /home, /final, etc, conforme precisar
-        '/cadastro': (context) => Cadastro(),
-        '/configuracoes': (context) => const ConfiguracoesPage(),
-        '/termos': (context) => const Termos(),
-        '/doar': (context) => const Doar(),
-        '/verdoacao': (context) => const VerDoacao(),
-        '/editardoacao': (context) => const EditarDoacao(),
-        '/verificar': (context) => VerificacaoEmailPage(),
-        '/recuperarsenha': (context) => RecuperacaoSenhaPage(),
-        '/novasenha': (context) => NovaSenhaPage(),
-        '/ajuda': (context) => AjudaPage(),
-        '/home': (context) => Home(),
-        '/minhasdoacoes': (context) => MinhasDoacoes(),
-        '/meuperfil': (context) => MeuPerfil(),
+      // Usando onGenerateRoute para aceitar argumentos dinamicamente
+      onGenerateRoute: (settings) {
+        if (settings.name == '/editarperfil') {
+          final args = settings.arguments as Map<String, String>?;
+
+          return MaterialPageRoute(
+            builder:
+                (context) => EditarPerfilPage(
+                  nome: args?['nome'] ?? '',
+                  email: args?['email'] ?? '',
+                  telefone: args?['telefone'] ?? '',
+                  cpf: args?['cpf'] ?? '',
+                  endereco: args?['endereco'] ?? '',
+                ),
+          );
+        }
+
+        // Rotas estáticas
+        final routes = <String, WidgetBuilder>{
+          '/onboarding': (context) => const OnboardingScreen(),
+          '/login': (context) => LoginPage(),
+          '/cadastro': (context) => Cadastro(),
+          '/configuracoes': (context) => const ConfiguracoesPage(),
+          '/termos': (context) => const Termos(),
+          '/doar': (context) => const Doar(),
+          '/verdoacao': (context) => const VerDoacao(),
+          '/editardoacao': (context) => const EditarDoacao(),
+          '/verificar': (context) => VerificacaoEmailPage(),
+          '/recuperarsenha': (context) => RecuperacaoSenhaPage(),
+          '/novasenha': (context) => NovaSenhaPage(),
+          '/ajuda': (context) => AjudaPage(),
+          '/home': (context) => Home(),
+          '/minhasdoacoes': (context) => MinhasDoacoes(),
+          '/meuperfil': (context) => MeuPerfil(),
+        };
+
+        if (routes.containsKey(settings.name)) {
+          return MaterialPageRoute(builder: routes[settings.name]!);
+        }
+
+        // Página não encontrada
+        return MaterialPageRoute(
+          builder:
+              (_) => const Scaffold(
+                body: Center(child: Text('Página não encontrada')),
+              ),
+        );
       },
     );
   }
