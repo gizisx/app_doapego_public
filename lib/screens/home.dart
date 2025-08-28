@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:app_doapego/utils/colors.dart';
+import 'package:app_doapego/screens/detalhesong.dart';
 
 class Ong {
   final String nome;
@@ -274,7 +275,16 @@ class _HomeState extends State<Home> {
                                           SizedBox(
                                             width: 104,
                                             child: ElevatedButton(
-                                              onPressed: () => Navigator.pushNamed(context, '/'), // ver mais
+                                              onPressed: () => Navigator.push(
+                                                context,
+                                                MaterialPageRoute(
+                                                  builder: (context) => DetalhesOng(
+                                                    nomeOng: ong.nome,
+                                                    localOng: ong.local,
+                                                    imagemOng: ong.imagem,
+                                                  ),
+                                                ),
+                                              ),
                                               style: ElevatedButton.styleFrom(
                                                 backgroundColor: Colors.white,
                                                 foregroundColor: AppColors.vermelhoEscuro1,

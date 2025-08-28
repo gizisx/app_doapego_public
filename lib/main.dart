@@ -16,7 +16,7 @@ import 'package:app_doapego/screens/home.dart';
 import 'package:app_doapego/screens/minhasdoacoes.dart';
 import 'package:app_doapego/screens/meuperfil.dart';
 import 'package:app_doapego/screens/editarperfil.dart';
-
+import 'package:app_doapego/screens/detalhesong.dart';
 void main() {
   runApp(const DoapegoApp());
 }
@@ -109,6 +109,7 @@ class DoapegoApp extends StatelessWidget {
           '/home': (context) => Home(),
           '/minhasdoacoes': (context) => MinhasDoacoes(),
           '/meuperfil': (context) => MeuPerfil(),
+          '/detalhesong': (context) => const DetalhesOng(),
         };
 
         if (routes.containsKey(settings.name)) {
