@@ -57,62 +57,42 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
     });
   }
 
-  void _mostrarSucessoDialogo() {
+  void _mostrarSucessoDialogo() async {
     if (!mounted) return;
-    showDialog(
+
+    await showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        backgroundColor: Colors.white,
-        child: Container(
-          constraints: const BoxConstraints(maxWidth: 350),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-                alignment: Alignment.center,
-                child: const Text(
-                  'E-mail verificado com sucesso!',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontFamily: 'Poppins',
-                    fontWeight: FontWeight.w600,
-                    fontSize: 18,
-                    color: AppColors.cinzaEscuro2,
-                  ),
-                ),
-              ),
-              const Divider(color: AppColors.cinzaClaro, thickness: 1, height: 1),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: 180,
-                child: TextButton(
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                    Navigator.pushNamed(context, '/novasenha');
-                  },
-                  style: TextButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                  ),
-                  child: const Text(
-                    'CONTINUAR',
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-            ],
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text(
+            'Sucesso',
+            style: TextStyle(
+              fontFamily: 'Poppins',
+              fontWeight: FontWeight.bold,
+            ),
           ),
-        ),
-      ),
+          content: const Text(
+            'Seu e-mail foi verificado com sucesso.',
+            style: TextStyle(fontFamily: 'Poppins'),
+          ),
+          actions: <Widget>[
+            TextButton(
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.verdeEscuro1,
+              ),
+              onPressed: () {
+                Navigator.of(context).pop();
+                Navigator.pushNamed(context, '/novasenha');
+              },
+              child: const Text(
+                'OK',
+                style: TextStyle(fontFamily: 'Poppins'),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 

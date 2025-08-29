@@ -385,7 +385,7 @@ class _MeuPerfilState extends State<MeuPerfil> {
           currentIndex: _selectedIndex,
           onTap: _onItemTapped,
           backgroundColor: Colors.white,
-          selectedItemColor: AppColors.cinzaEscuro,
+          selectedItemColor: AppColors.verdeEscuro1,
           unselectedItemColor: Colors.grey,
           elevation: 0,
           selectedFontSize: 16,
