@@ -21,6 +21,14 @@ class DetalhesOng extends StatefulWidget {
 class _DetalhesOngState extends State<DetalhesOng> {
   int _selectedIndex = 0;
 
+  // Dados locais da ONG
+  final String _nomeOng = 'Criança Esperança e Prosperidade';
+  final String _emailOng = 'ONGcriancaep@gmail.com';
+  final String _telefoneOng = '+55 (11) 99765-7636';
+  final String _fundacaoOng = '15/04/2015';
+  final String _enderecoOng = 'Rua alegria, n°22, Pioneiros,\nBalneário Camboriú/SC-88331-085';
+  final String _descricaoOng = 'A Criança Esperança e Prosperidade é uma ONG dedicada a levar alegria e dignidade a crianças em situação de vulnerabilidade social por meio da arrecadação e distribuição de brinquedos.\nNossa missão é transformar realidades, proporcionando momentos de felicidade e inclusão para pequenos que enfrentam desafios diários.';
+
   void _onItemTapped(int index) {
     setState(() {
       _selectedIndex = index;
@@ -100,7 +108,7 @@ class _DetalhesOngState extends State<DetalhesOng> {
                       ),
                       const SizedBox(height: 24),
                       Text(
-                        widget.nomeOng ?? 'Criança Esperança e Prosperidade',
+                        _nomeOng,
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           fontSize: 18,
@@ -123,11 +131,11 @@ class _DetalhesOngState extends State<DetalhesOng> {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      const Align(
+                      Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          'ONGcriancaep@gmail.com',
-                          style: TextStyle(
+                          _emailOng,
+                          style: const TextStyle(
                             fontSize: 16,
                             fontFamily: 'Poppins',
                             color: AppColors.cinzaClaro,
@@ -148,11 +156,11 @@ class _DetalhesOngState extends State<DetalhesOng> {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      const Align(
+                      Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          '+55 (11) 99765-7636',
-                          style: TextStyle(
+                          _telefoneOng,
+                          style: const TextStyle(
                             fontSize: 16,
                             fontFamily: 'Poppins',
                             color: AppColors.cinzaClaro,
@@ -173,11 +181,11 @@ class _DetalhesOngState extends State<DetalhesOng> {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      const Align(
+                      Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          '15/04/2015',
-                          style: TextStyle(
+                          _fundacaoOng,
+                          style: const TextStyle(
                             fontSize: 16,
                             fontFamily: 'Poppins',
                             color: AppColors.cinzaClaro,
@@ -198,11 +206,11 @@ class _DetalhesOngState extends State<DetalhesOng> {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      const Align(
+                      Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          'Rua alegria, n°22, Pioneiros,\nBalneário Camboriú/SC-88331-085',
-                          style: TextStyle(
+                          _enderecoOng,
+                          style: const TextStyle(
                             fontSize: 16,
                             fontFamily: 'Poppins',
                             color: AppColors.cinzaClaro,
@@ -210,14 +218,14 @@ class _DetalhesOngState extends State<DetalhesOng> {
                         ),
                       ),
                       const SizedBox(height: 24),
-                      const Align(
+                      Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          'A Criança Esperança e Prosperidade é uma ONG dedicada a levar alegria e dignidade a crianças em situação de vulnerabilidade social por meio da arrecadação e distribuição de brinquedos.\nNossa missão é transformar realidades, proporcionando momentos de felicidade e inclusão para pequenos que enfrentam desafios diários.',
-                          style: TextStyle(
+                          _descricaoOng,
+                          style: const TextStyle(
                             fontSize: 16,
                             fontFamily: 'Poppins',
-                            color: AppColors.cinzaClaro,
+                            color: AppColors.cinzaEscuro,
                             height: 1.5,
                           ),
                         ),
@@ -226,26 +234,30 @@ class _DetalhesOngState extends State<DetalhesOng> {
                   ),
                 ),
                 const SizedBox(height: 24),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                Center(
                   child: SizedBox(
-                    width: double.infinity,
+                    width: MediaQuery.of(context).size.width * 0.40,
+                    height: 52,
                     child: ElevatedButton(
                       onPressed: () => Navigator.pushNamed(context, '/doar'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.vermelhoEscuro1,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(24),
+                          borderRadius: BorderRadius.circular(40),
                         ),
-                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        padding: EdgeInsets.zero,
+                        elevation: 2,
                       ),
-                      child: const Text(
-                        'DOAR',
-                        style: TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                      child: const Center(
+                        child: Text(
+                          'DOAR',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontFamily: 'Poppins',
+                            fontSize: 24,
+                            color: Colors.white,
+                            height: 1.2,
+                          ),
                         ),
                       ),
                     ),
