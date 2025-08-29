@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:app_doapego/utils/colors.dart';
+import 'package:app_doapego/screens/editarperfil.dart';
 
 class MeuPerfil extends StatefulWidget {
   const MeuPerfil({Key? key}) : super(key: key);
@@ -12,13 +13,13 @@ class _MeuPerfilState extends State<MeuPerfil> {
   int _selectedIndex = 2;
 
   // dados locais
-  final String _nomeUsuario = 'João Silva';
-  final String _emailUsuario = 'joao.silva@email.com';
-  final String _telefoneUsuario = '(11) 99999-9999';
-  final String _cpfUsuario = '557.562.789-55';
-  final String _logradouroUsuario =
+  String _nomeUsuario = 'João Silva';
+  String _emailUsuario = 'joao.silva@email.com';
+  String _telefoneUsuario = '(11) 99999-9999';
+  String _cpfUsuario = '557.562.789-55';
+  String _logradouroUsuario =
       'Rua falsa, n°22, Bloco B apto 13, Jardim Belval, Barueri/SP-06423-960';
-  final String _fotoUsuario = 'assets/fotos/brinquedo.jpg';
+  String _fotoUsuario = 'assets/fotos/brinquedo.jpg';
 
   void _onItemTapped(int index) {
     setState(() {
@@ -28,8 +29,33 @@ class _MeuPerfilState extends State<MeuPerfil> {
       } else if (index == 0) {
         Navigator.pushNamed(context, '/home');
       }
-      ;
     });
+  }
+
+  Future<void> _editarPerfil() async {
+    final resultado = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder:
+            (_) => EditarPerfilPage(
+              nome: _nomeUsuario,
+              email: _emailUsuario,
+              telefone: _telefoneUsuario,
+              cpf: _cpfUsuario,
+              endereco: _logradouroUsuario,
+            ),
+      ),
+    );
+
+    if (resultado != null && resultado is Map<String, String>) {
+      setState(() {
+        _nomeUsuario = resultado['nome'] ?? _nomeUsuario;
+        _emailUsuario = resultado['email'] ?? _emailUsuario;
+        _telefoneUsuario = resultado['telefone'] ?? _telefoneUsuario;
+        _cpfUsuario = resultado['cpf'] ?? _cpfUsuario;
+        _logradouroUsuario = resultado['endereco'] ?? _logradouroUsuario;
+      });
+    }
   }
 
   @override
@@ -44,7 +70,6 @@ class _MeuPerfilState extends State<MeuPerfil> {
         surfaceTintColor: Colors.white,
         shadowColor: Colors.transparent,
         elevation: 0,
-        scrolledUnderElevation: 0,
         toolbarHeight: 104,
         leadingWidth: 88,
         title: const Text(
@@ -241,9 +266,7 @@ class _MeuPerfilState extends State<MeuPerfil> {
                         ],
                       ),
                       child: ElevatedButton(
-                        onPressed: () {
-                          Navigator.pushNamed(context, '/editarperfil');
-                        },
+                        onPressed: _editarPerfil,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.white,
                           foregroundColor: AppColors.cinzaEscuro2,

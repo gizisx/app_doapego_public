@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:app_doapego/utils/colors.dart';
+import 'package:app_doapego/utils/custom_bottom_navbar.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 import 'package:flutter/foundation.dart' show Uint8List, kIsWeb;
@@ -25,8 +26,28 @@ class EditarPerfilPage extends StatefulWidget {
   State<EditarPerfilPage> createState() => _EditarPerfilPageState();
 }
 
+// Formatter para CEP
+class CepInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    var digits = newValue.text.replaceAll(RegExp(r'\D'), '');
+    if (digits.length > 8) digits = digits.substring(0, 8);
+    String formatted = digits;
+    if (digits.length > 5) {
+      formatted = digits.substring(0, 5) + '-' + digits.substring(5);
+    }
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
+    );
+  }
+}
+
 class _EditarPerfilPageState extends State<EditarPerfilPage> {
-  int _selectedIndex = 2;
+  int _selectedIndex = 2; // Perfil
   bool _isLoading = false;
 
   final _nomeController = TextEditingController();
@@ -53,7 +74,6 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
       _estadoErro;
 
   bool _emailCampoFocado = false;
-
   Uint8List? _imagemPerfil;
 
   @override
@@ -63,11 +83,41 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
     _emailController.text = widget.email;
     _telefoneController.text = widget.telefone;
     _cpfController.text = widget.cpf;
-    _enderecoController.text = widget.endereco;
+
+    _preencherEndereco(widget.endereco);
 
     _emailController.addListener(() {
       if (_emailCampoFocado) _validarEmail();
     });
+  }
+
+  void _preencherEndereco(String endereco) {
+    try {
+      final partes = endereco.split(',');
+      if (partes.isNotEmpty) _enderecoController.text = partes[0].trim();
+      if (partes.length > 1) {
+        final numero = partes[1].replaceAll(RegExp(r'[^0-9]'), '');
+        _numeroController.text = numero;
+      }
+      if (partes.length > 2) _bairroController.text = partes[2].trim();
+      if (partes.length > 3) {
+        final cidadeEstado = partes[3].split('/');
+        _cidadeController.text = cidadeEstado[0].trim();
+        if (cidadeEstado.length > 1) {
+          final estadoCep = cidadeEstado[1].split('-');
+          _estadoController.text = estadoCep[0].trim();
+          if (estadoCep.length > 1) {
+            String cep = estadoCep[1].replaceAll(RegExp(r'\D'), '');
+            if (cep.length == 8) {
+              _cepController.text =
+                  cep.substring(0, 5) + '-' + cep.substring(5);
+            } else {
+              _cepController.text = cep;
+            }
+          }
+        }
+      }
+    } catch (_) {}
   }
 
   Future<void> _selecionarImagemPerfil() async {
@@ -201,7 +251,20 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
       return;
     }
 
-    await Future.delayed(const Duration(seconds: 2));
+    await Future.delayed(const Duration(seconds: 1));
+
+    final enderecoConcatenado =
+        '${_enderecoController.text}, n°${_numeroController.text}, '
+        '${_bairroController.text}, ${_cidadeController.text}/${_estadoController.text}-${_cepController.text.replaceAll(RegExp(r'\D'), '')}';
+
+    Navigator.pop(context, {
+      'nome': _nomeController.text,
+      'email': _emailController.text,
+      'telefone': _telefoneController.text,
+      'cpf': _cpfController.text,
+      'endereco': enderecoConcatenado,
+    });
+
     setState(() => _isLoading = false);
   }
 
@@ -275,6 +338,7 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
   }
 
   void _onItemTapped(int index) {
+    if (index == _selectedIndex) return;
     setState(() => _selectedIndex = index);
     switch (index) {
       case 0:
@@ -349,7 +413,6 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      // Avatar com seleção de foto
                       Stack(
                         alignment: Alignment.bottomRight,
                         children: [
@@ -432,9 +495,7 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
                               "CEP",
                               erro: _cepErro,
                               keyboardType: TextInputType.number,
-                              inputFormatters: [
-                                FilteringTextInputFormatter.digitsOnly,
-                              ],
+                              inputFormatters: [CepInputFormatter()],
                             ),
                           ),
                         ],
@@ -460,62 +521,6 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
                       const SizedBox(height: 18),
                       buildCampo(_complementoController, "Complemento"),
                     ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 32),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(14),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.4),
-                        blurRadius: 5,
-                        offset: const Offset(0, 2),
-                      ),
-                      BoxShadow(
-                        color: AppColors.cinzaEscuro2.withOpacity(0.25),
-                        blurRadius: 8,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: ElevatedButton(
-                    onPressed:
-                        () => Navigator.pushNamed(context, '/alterarsenha'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: AppColors.cinzaEscuro,
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 24,
-                        horizontal: 24,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                    child: const Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        Icon(
-                          Icons.vpn_key,
-                          color: AppColors.vermelhoEscuro1,
-                          size: 24,
-                        ),
-                        SizedBox(width: 8),
-                        Text(
-                          'Alterar senha',
-                          style: TextStyle(
-                            fontFamily: 'Poppins',
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.cinzaEscuro,
-                          ),
-                        ),
-                      ],
-                    ),
                   ),
                 ),
                 const SizedBox(height: 32),
@@ -558,45 +563,9 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
           ),
         ),
       ),
-      bottomNavigationBar: Container(
-        height: 72,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withOpacity(0.3),
-              spreadRadius: 1,
-              blurRadius: 8,
-              offset: const Offset(0, -2),
-            ),
-          ],
-        ),
-        child: BottomNavigationBar(
-          currentIndex: _selectedIndex,
-          onTap: _onItemTapped,
-          backgroundColor: Colors.white,
-          selectedItemColor: AppColors.cinzaEscuro,
-          unselectedItemColor: Colors.grey,
-          elevation: 0,
-          selectedFontSize: 16,
-          unselectedFontSize: 14,
-          iconSize: 32,
-          type: BottomNavigationBarType.fixed,
-          items: const [
-            BottomNavigationBarItem(
-              icon: Icon(Icons.home_outlined),
-              label: 'Início',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.volunteer_activism_outlined),
-              label: 'Doações',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.person_outline),
-              label: 'Perfil',
-            ),
-          ],
-        ),
+      bottomNavigationBar: CustomBottomNavBar(
+        selectedIndex: _selectedIndex,
+        onItemTapped: _onItemTapped,
       ),
     );
   }
