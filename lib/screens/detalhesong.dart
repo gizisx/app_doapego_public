@@ -56,7 +56,7 @@ class _DetalhesOngState extends State<DetalhesOng> {
             scrolledUnderElevation: 0,
             toolbarHeight: 104,
             automaticallyImplyLeading: false,
-            pinned: true,
+            pinned: false,
             title: const Text(
               'Detalhes da ONG',
               textAlign: TextAlign.center,
