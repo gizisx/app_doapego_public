@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:app_doapego/utils/colors.dart';
 import 'package:app_doapego/screens/detalhesong.dart';
+import 'package:app_doapego/utils/custom_bottom_navbar.dart';
 
 class Ong {
   final String nome;
@@ -34,7 +35,7 @@ class _HomeState extends State<Home> {
     setState(() {
       _selectedIndex = index;
       if (index == 2) {
-        Navigator.pushNamed(context, '/configuracoes');
+        Navigator.pushNamed(context, '/meuperfil');
       } else if (index == 1) {
         Navigator.pushNamed(context, '/minhasdoacoes');
       }
@@ -74,6 +75,11 @@ class _HomeState extends State<Home> {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isSmallScreen = screenWidth < 360;
+    final isMediumScreen = screenWidth < 600;
+    final isDesktop = screenWidth > 800;
+    
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -86,44 +92,47 @@ class _HomeState extends State<Home> {
               elevation: 0,
               pinned: false,
               floating: false,
-              expandedHeight: 200,
+              expandedHeight: isSmallScreen ? 160 : 200,
               flexibleSpace: FlexibleSpaceBar(
                 background: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isDesktop ? (screenWidth - 600) / 2 + 24 : 24.0,
+                    vertical: 16
+                  ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.end,
-                    children: const [
+                    children: [
                       Center(
                         child: Text(
                           'DOAPEGO',
                           style: TextStyle(
                             fontFamily: 'Nunito',
-                            fontSize: 24,
+                            fontSize: isSmallScreen ? 20 : 24,
                             fontWeight: FontWeight.w900,
                             color: AppColors.amareloClaro,
                           ),
                         ),
                       ),
-                      SizedBox(height: 32),
+                      SizedBox(height: isSmallScreen ? 24 : 32),
                       Center(
                         child: Text(
                           'Boas-vindas!',
                           style: TextStyle(
                             fontFamily: 'Poppins',
-                            fontSize: 32,
+                            fontSize: isSmallScreen ? 24 : 32,
                             fontWeight: FontWeight.bold,
                             color: AppColors.verdeEscuro1,
                           ),
                         ),
                       ),
-                      SizedBox(height: 8),
+                      const SizedBox(height: 8),
                       Center(
                         child: Text(
                           'Doe brinquedos e transforme infâncias!',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontFamily: 'Poppins',
-                            fontSize: 16,
+                            fontSize: isSmallScreen ? 14 : 16,
                             color: AppColors.cinzaClaro,
                           ),
                         ),
@@ -139,38 +148,51 @@ class _HomeState extends State<Home> {
               backgroundColor: Colors.white,
               elevation: 0,
               pinned: true,
-              toolbarHeight: 72,
+              toolbarHeight: isSmallScreen ? 64 : 72,
               flexibleSpace: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
+                padding: EdgeInsets.fromLTRB(
+                  isDesktop ? (screenWidth - 600) / 2 + 24 : 24,
+                  16,
+                  isDesktop ? (screenWidth - 600) / 2 + 24 : 24,
+                  8
+                ),
                 child: Align(
                   alignment: Alignment.bottomCenter,
-                  child: MouseRegion(
-                    onEnter: (_) => setState(() => _isSearchHovered = true),
-                    onExit: (_) => setState(() => _isSearchHovered = false),
-                    child: TextField(
-                      decoration: InputDecoration(
-                        hintText: 'Pesquisar ONGs...',
-                        hintStyle: const TextStyle(
-                          color: AppColors.cinzaClaro,
-                          fontFamily: 'Poppins',
+                  child: Container(
+                    constraints: isDesktop ? const BoxConstraints(maxWidth: 600) : null,
+                    child: MouseRegion(
+                      onEnter: (_) => setState(() => _isSearchHovered = true),
+                      onExit: (_) => setState(() => _isSearchHovered = false),
+                      child: TextField(
+                        decoration: InputDecoration(
+                          hintText: 'Pesquisar ONGs...',
+                          hintStyle: TextStyle(
+                            color: AppColors.cinzaClaro,
+                            fontFamily: 'Poppins',
+                            fontSize: isSmallScreen ? 14 : 16,
+                          ),
+                          prefixIcon: Icon(
+                            Icons.search,
+                            color: AppColors.cinzaClaro,
+                            size: isSmallScreen ? 20 : 24,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(color: AppColors.cinzaClaro, width: 2),
+                          ),
+                          filled: true,
+                          fillColor: Colors.white,
                         ),
-                        prefixIcon: const Icon(Icons.search, color: AppColors.cinzaClaro),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(color: AppColors.cinzaClaro),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(color: AppColors.cinzaClaro),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(color: AppColors.cinzaClaro, width: 2),
-                        ),
-                        filled: true,
-                        fillColor: _isSearchHovered ? const Color.fromARGB(136, 241, 241, 241) : Colors.white,
+                        cursorColor: AppColors.cinzaEscuro,
                       ),
-                      cursorColor: AppColors.cinzaEscuro,
                     ),
                   ),
                 ),
@@ -178,143 +200,165 @@ class _HomeState extends State<Home> {
             ),
             // Lista de ONGs
             SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+              padding: EdgeInsets.symmetric(
+                horizontal: isDesktop ? (screenWidth - 600) / 2 + 24 : 24,
+                vertical: 16
+              ),
               sliver: SliverToBoxAdapter(
-                child: FutureBuilder<List<Ong>>(
-                  future: _ongsFuture,
-                  builder: (context, snapshot) {
-                    if (snapshot.connectionState == ConnectionState.waiting) {
-                      return const Center(
-                        child: CircularProgressIndicator(color: AppColors.cinzaClaro),
-                      );
-                    } else if (snapshot.hasError) {
-                      return const Center(child: Text('Erro ao carregar ONGs'));
-                    } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                      return const Center(child: Text('Nenhuma ONG encontrada'));
-                    } else {
-                      final ongs = snapshot.data!;
-                      return Column(
-                        children: ongs.map((ong) {
-                          return Container(
-                            margin: const EdgeInsets.only(bottom: 24),
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: Colors.grey.shade300),
-                            ),
-                            child: Row(
-                              children: [
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: Image.asset(
-                                    ong.imagem,
-                                    width: 80,
-                                    height: 80,
-                                    fit: BoxFit.cover,
+                child: Container(
+                  constraints: isDesktop ? const BoxConstraints(maxWidth: 600) : null,
+                  child: FutureBuilder<List<Ong>>(
+                    future: _ongsFuture,
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return const Center(
+                          child: CircularProgressIndicator(color: AppColors.cinzaClaro),
+                        );
+                      } else if (snapshot.hasError) {
+                        return const Center(child: Text('Erro ao carregar ONGs'));
+                      } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                        return const Center(child: Text('Nenhuma ONG encontrada'));
+                      } else {
+                        final ongs = snapshot.data!;
+                        return Column(
+                          children: ongs.map((ong) {
+                            return Container(
+                              margin: EdgeInsets.only(bottom: isSmallScreen ? 16 : 24),
+                              padding: EdgeInsets.all(isSmallScreen ? 12 : 16),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: Colors.grey.shade300),
+                              ),
+                              child: Row(
+                                children: [
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(8),
+                                    child: Image.asset(
+                                      ong.imagem,
+                                      width: isSmallScreen ? 60 : 80,
+                                      height: isSmallScreen ? 60 : 80,
+                                      fit: BoxFit.cover,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(width: 16),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(vertical: 4),
-                                        child: Text(
-                                          ong.nome,
-                                          style: const TextStyle(
-                                            fontFamily: 'Poppins',
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 16,
-                                            color: AppColors.cinzaEscuro,
-                                          ),
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                      Row(
-                                        children: [
-                                          const Icon(Icons.location_on, size: 16, color: AppColors.verdeEscuro1),
-                                          const SizedBox(width: 4),
-                                          Text(
-                                            ong.local,
-                                            style: const TextStyle(
+                                  SizedBox(width: isSmallScreen ? 12 : 16),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(vertical: 4),
+                                          child: Text(
+                                            ong.nome,
+                                            style: TextStyle(
                                               fontFamily: 'Poppins',
-                                              fontSize: 12,
-                                              color: AppColors.cinzaClaro,
-                                              
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: isSmallScreen ? 14 : 16,
+                                              color: AppColors.cinzaEscuro,
                                             ),
+                                            overflow: TextOverflow.ellipsis,
                                           ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 16),
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.end,
-                                        children: [
-                                          SizedBox(
-                                            width: 96,
-                                            child: ElevatedButton(
-                                              onPressed: () => Navigator.pushNamed(context, '/doar'),
-                                              style: ElevatedButton.styleFrom(
-                                                backgroundColor: AppColors.vermelhoEscuro1,
-                                                shape: RoundedRectangleBorder(
-                                                  borderRadius: BorderRadius.circular(24),
-                                                ),
-                                                padding: const EdgeInsets.symmetric(vertical: 16), // reduz altura
-                                              ),
-                                              child: const Text(
-                                                'DOAR',
+                                        ),
+                                        Row(
+                                          children: [
+                                            Icon(
+                                              Icons.location_on,
+                                              size: isSmallScreen ? 14 : 16,
+                                              color: AppColors.verdeEscuro1
+                                            ),
+                                            const SizedBox(width: 4),
+                                            Expanded(
+                                              child: Text(
+                                                ong.local,
                                                 style: TextStyle(
                                                   fontFamily: 'Poppins',
-                                                  fontWeight: FontWeight.bold,
+                                                  fontSize: isSmallScreen ? 10 : 12,
+                                                  color: AppColors.cinzaClaro,
                                                 ),
+                                                overflow: TextOverflow.ellipsis,
                                               ),
                                             ),
-                                          ),
-                                          const SizedBox(width: 8),
-                                          SizedBox(
-                                            width: 104,
-                                            child: ElevatedButton(
-                                              onPressed: () => Navigator.push(
-                                                context,
-                                                MaterialPageRoute(
-                                                  builder: (context) => DetalhesOng(
-                                                    nomeOng: ong.nome,
-                                                    localOng: ong.local,
-                                                    imagemOng: ong.imagem,
+                                          ],
+                                        ),
+                                        SizedBox(height: isSmallScreen ? 12 : 16),
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.end,
+                                          children: [
+                                            Flexible(
+                                              child: SizedBox(
+                                                width: isSmallScreen ? 80 : 96,
+                                                child: ElevatedButton(
+                                                  onPressed: () => Navigator.pushNamed(context, '/doar'),
+                                                  style: ElevatedButton.styleFrom(
+                                                    backgroundColor: AppColors.vermelhoEscuro1,
+                                                    shape: RoundedRectangleBorder(
+                                                      borderRadius: BorderRadius.circular(24),
+                                                    ),
+                                                    padding: EdgeInsets.symmetric(
+                                                      vertical: isSmallScreen ? 12 : 16
+                                                    ),
+                                                  ),
+                                                  child: Text(
+                                                    'DOAR',
+                                                    style: TextStyle(
+                                                      fontFamily: 'Poppins',
+                                                      fontWeight: FontWeight.bold,
+                                                      fontSize: isSmallScreen ? 10 : 12,
+                                                    ),
                                                   ),
                                                 ),
                                               ),
-                                              style: ElevatedButton.styleFrom(
-                                                backgroundColor: Colors.white,
-                                                foregroundColor: AppColors.vermelhoEscuro1,
-                                                shape: RoundedRectangleBorder(
-                                                  borderRadius: BorderRadius.circular(24),
-                                                  side: const BorderSide(color: AppColors.vermelhoEscuro1),
-                                                ),
-                                                padding: const EdgeInsets.symmetric(vertical: 16), // reduz altura
-                                              ),
-                                              child: const Text(
-                                                'VER MAIS',
-                                                style: TextStyle(
-                                                  fontFamily: 'Poppins',
-                                                  fontWeight: FontWeight.bold,
+                                            ),
+                                            const SizedBox(width: 8),
+                                            Flexible(
+                                              child: SizedBox(
+                                                width: isSmallScreen ? 88 : 104,
+                                                child: ElevatedButton(
+                                                  onPressed: () => Navigator.push(
+                                                    context,
+                                                    MaterialPageRoute(
+                                                      builder: (context) => DetalhesOng(
+                                                        nomeOng: ong.nome,
+                                                        localOng: ong.local,
+                                                        imagemOng: ong.imagem,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  style: ElevatedButton.styleFrom(
+                                                    backgroundColor: Colors.white,
+                                                    foregroundColor: AppColors.vermelhoEscuro1,
+                                                    shape: RoundedRectangleBorder(
+                                                      borderRadius: BorderRadius.circular(24),
+                                                      side: const BorderSide(color: AppColors.vermelhoEscuro1),
+                                                    ),
+                                                    padding: EdgeInsets.symmetric(
+                                                      vertical: isSmallScreen ? 12 : 16
+                                                    ),
+                                                  ),
+                                                  child: Text(
+                                                    'VER MAIS',
+                                                    style: TextStyle(
+                                                      fontFamily: 'Poppins',
+                                                      fontWeight: FontWeight.bold,
+                                                      fontSize: isSmallScreen ? 10 : 12,
+                                                    ),
+                                                  ),
                                                 ),
                                               ),
                                             ),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
+                                          ],
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                              ],
-                            ),
-                          );
-                        }).toList(),
-                      );
-                    }
-                  },
+                                ],
+                              ),
+                            );
+                          }).toList(),
+                        );
+                      }
+                    },
+                  ),
                 ),
               ),
             ),
@@ -322,45 +366,9 @@ class _HomeState extends State<Home> {
           ],
         ),
       ),
-      bottomNavigationBar: Container(
-        height: 72,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withOpacity(0.3),
-              spreadRadius: 1,
-              blurRadius: 8,
-              offset: const Offset(0, -2),
-            ),
-          ],
-        ),
-        child: BottomNavigationBar(
-          currentIndex: _selectedIndex,
-          onTap: _onItemTapped,
-          backgroundColor: Colors.white,
-          selectedItemColor: AppColors.verdeEscuro1,
-          unselectedItemColor: Colors.grey,
-          elevation: 0,
-          selectedFontSize: 16,
-          unselectedFontSize: 14,
-          iconSize: 30,
-          type: BottomNavigationBarType.fixed,
-          items: [
-            BottomNavigationBarItem(
-              icon: Icon(_selectedIndex == 0 ? Icons.home : Icons.home_outlined),
-              label: 'Início',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(_selectedIndex == 1 ? Icons.volunteer_activism : Icons.volunteer_activism_outlined),
-              label: 'Doações',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(_selectedIndex == 2 ? Icons.person : Icons.person_outline),
-              label: 'Perfil',
-            ),
-          ],
-        ),
+      bottomNavigationBar: CustomBottomNavBar(
+        selectedIndex: _selectedIndex,
+        onItemTapped: _onItemTapped,
       ),
     );
   }
