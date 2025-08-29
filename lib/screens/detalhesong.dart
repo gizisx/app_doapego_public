@@ -44,6 +44,11 @@ class _DetalhesOngState extends State<DetalhesOng> {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isSmallScreen = screenWidth < 360;
+    final isMediumScreen = screenWidth < 600;
+    final isDesktop = screenWidth > 800;
+    
     return Scaffold(
       backgroundColor: Colors.white,
       body: CustomScrollView(
@@ -54,15 +59,15 @@ class _DetalhesOngState extends State<DetalhesOng> {
             shadowColor: Colors.transparent,
             elevation: 0,
             scrolledUnderElevation: 0,
-            toolbarHeight: 104,
+            toolbarHeight: isSmallScreen ? 80 : 104,
             automaticallyImplyLeading: false,
             pinned: false,
-            title: const Text(
+            title: Text(
               'Detalhes da ONG',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: 'Poppins',
-                fontSize: 32,
+                fontSize: isSmallScreen ? 24 : 32,
                 fontWeight: FontWeight.w700,
                 color: AppColors.verdeEscuro1,
               ),
@@ -70,13 +75,18 @@ class _DetalhesOngState extends State<DetalhesOng> {
             centerTitle: true,
           ),
           SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 8.0),
+            padding: EdgeInsets.symmetric(
+              horizontal: isDesktop ? (screenWidth - 600) / 2 : isSmallScreen ? 4.0 : 8.0
+            ),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
-                const SizedBox(height: 16),
+                SizedBox(height: isSmallScreen ? 12 : 16),
                 Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 32),
-                  padding: const EdgeInsets.all(16),
+                  constraints: isDesktop ? const BoxConstraints(maxWidth: 600) : null,
+                  margin: EdgeInsets.symmetric(
+                    horizontal: isDesktop ? 0 : isSmallScreen ? 16 : isMediumScreen ? 24 : 32
+                  ),
+                  padding: EdgeInsets.all(isSmallScreen ? 12 : 16),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(16),
@@ -96,7 +106,7 @@ class _DetalhesOngState extends State<DetalhesOng> {
                     children: [
                       // Foto da ONG
                       Container(
-                        height: 200,
+                        height: isSmallScreen ? 150 : isMediumScreen ? 180 : 200,
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(12),
                           child: Image.asset(
@@ -106,24 +116,24 @@ class _DetalhesOngState extends State<DetalhesOng> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 24),
+                      SizedBox(height: isSmallScreen ? 16 : 24),
                       Text(
                         _nomeOng,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 18,
+                        style: TextStyle(
+                          fontSize: isSmallScreen ? 16 : 18,
                           fontWeight: FontWeight.bold,
                           fontFamily: 'Poppins',
                           color: AppColors.cinzaEscuro,
                         ),
                       ),
-                      const SizedBox(height: 24),
-                      const Align(
+                      SizedBox(height: isSmallScreen ? 16 : 24),
+                      Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
                           'Email:',
                           style: TextStyle(
-                            fontSize: 16,
+                            fontSize: isSmallScreen ? 14 : 16,
                             fontWeight: FontWeight.w600,
                             fontFamily: 'Poppins',
                             color: AppColors.cinzaEscuro,
@@ -135,20 +145,20 @@ class _DetalhesOngState extends State<DetalhesOng> {
                         alignment: Alignment.centerLeft,
                         child: Text(
                           _emailOng,
-                          style: const TextStyle(
-                            fontSize: 16,
+                          style: TextStyle(
+                            fontSize: isSmallScreen ? 14 : 16,
                             fontFamily: 'Poppins',
                             color: AppColors.cinzaClaro,
                           ),
                         ),
                       ),
-                      const SizedBox(height: 16),
-                      const Align(
+                      SizedBox(height: isSmallScreen ? 12 : 16),
+                      Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
                           'Telefone:',
                           style: TextStyle(
-                            fontSize: 16,
+                            fontSize: isSmallScreen ? 14 : 16,
                             fontWeight: FontWeight.w600,
                             fontFamily: 'Poppins',
                             color: AppColors.cinzaEscuro,
@@ -160,20 +170,20 @@ class _DetalhesOngState extends State<DetalhesOng> {
                         alignment: Alignment.centerLeft,
                         child: Text(
                           _telefoneOng,
-                          style: const TextStyle(
-                            fontSize: 16,
+                          style: TextStyle(
+                            fontSize: isSmallScreen ? 14 : 16,
                             fontFamily: 'Poppins',
                             color: AppColors.cinzaClaro,
                           ),
                         ),
                       ),
-                      const SizedBox(height: 16),
-                      const Align(
+                      SizedBox(height: isSmallScreen ? 12 : 16),
+                      Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
                           'Fundação:',
                           style: TextStyle(
-                            fontSize: 16,
+                            fontSize: isSmallScreen ? 14 : 16,
                             fontWeight: FontWeight.w600,
                             fontFamily: 'Poppins',
                             color: AppColors.cinzaEscuro,
@@ -185,20 +195,20 @@ class _DetalhesOngState extends State<DetalhesOng> {
                         alignment: Alignment.centerLeft,
                         child: Text(
                           _fundacaoOng,
-                          style: const TextStyle(
-                            fontSize: 16,
+                          style: TextStyle(
+                            fontSize: isSmallScreen ? 14 : 16,
                             fontFamily: 'Poppins',
                             color: AppColors.cinzaClaro,
                           ),
                         ),
                       ),
-                      const SizedBox(height: 16),
-                      const Align(
+                      SizedBox(height: isSmallScreen ? 12 : 16),
+                      Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
                           'Endereço:',
                           style: TextStyle(
-                            fontSize: 16,
+                            fontSize: isSmallScreen ? 14 : 16,
                             fontWeight: FontWeight.w600,
                             fontFamily: 'Poppins',
                             color: AppColors.cinzaEscuro,
@@ -210,20 +220,20 @@ class _DetalhesOngState extends State<DetalhesOng> {
                         alignment: Alignment.centerLeft,
                         child: Text(
                           _enderecoOng,
-                          style: const TextStyle(
-                            fontSize: 16,
+                          style: TextStyle(
+                            fontSize: isSmallScreen ? 14 : 16,
                             fontFamily: 'Poppins',
                             color: AppColors.cinzaClaro,
                           ),
                         ),
                       ),
-                      const SizedBox(height: 24),
+                      SizedBox(height: isSmallScreen ? 16 : 24),
                       Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
                           _descricaoOng,
-                          style: const TextStyle(
-                            fontSize: 16,
+                          style: TextStyle(
+                            fontSize: isSmallScreen ? 14 : 16,
                             fontFamily: 'Poppins',
                             color: AppColors.cinzaEscuro,
                             height: 1.5,
@@ -233,11 +243,11 @@ class _DetalhesOngState extends State<DetalhesOng> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: isSmallScreen ? 16 : 24),
                 Center(
                   child: SizedBox(
-                    width: MediaQuery.of(context).size.width * 0.40,
-                    height: 52,
+                    width: isSmallScreen ? screenWidth * 0.50 : screenWidth * 0.40,
+                    height: isSmallScreen ? 48 : 52,
                     child: ElevatedButton(
                       onPressed: () => Navigator.pushNamed(context, '/doar'),
                       style: ElevatedButton.styleFrom(
@@ -248,13 +258,13 @@ class _DetalhesOngState extends State<DetalhesOng> {
                         padding: EdgeInsets.zero,
                         elevation: 2,
                       ),
-                      child: const Center(
+                      child: Center(
                         child: Text(
                           'DOAR',
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontFamily: 'Poppins',
-                            fontSize: 24,
+                            fontSize: isSmallScreen ? 20 : 24,
                             color: Colors.white,
                             height: 1.2,
                           ),
@@ -263,7 +273,7 @@ class _DetalhesOngState extends State<DetalhesOng> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 40),
+                SizedBox(height: isSmallScreen ? 24 : 40),
               ]),
             ),
           ),
