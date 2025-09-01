@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:app_doapego/utils/colors.dart';
+import 'package:app_doapego/utils/custom_bottom_navbar.dart';
+import 'package:image_picker/image_picker.dart';
+import 'dart:io';
+import 'package:flutter/foundation.dart' show Uint8List, kIsWeb;
 
 class EditarPerfilPage extends StatefulWidget {
   final String nome;
@@ -8,38 +13,68 @@ class EditarPerfilPage extends StatefulWidget {
   final String cpf;
   final String endereco;
 
-  const EditarPerfilPage({
-    super.key,
+  EditarPerfilPage({
+    Key? key,
     required this.nome,
     required this.email,
     required this.telefone,
     required this.cpf,
     required this.endereco,
-  });
+  }) : super(key: key);
 
   @override
   State<EditarPerfilPage> createState() => _EditarPerfilPageState();
 }
 
+// Formatter para CEP
+class CepInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    var digits = newValue.text.replaceAll(RegExp(r'\D'), '');
+    if (digits.length > 8) digits = digits.substring(0, 8);
+    String formatted = digits;
+    if (digits.length > 5) {
+      formatted = digits.substring(0, 5) + '-' + digits.substring(5);
+    }
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
+    );
+  }
+}
+
 class _EditarPerfilPageState extends State<EditarPerfilPage> {
-  int _selectedIndex = 2;
+  int _selectedIndex = 2; // Perfil
   bool _isLoading = false;
 
-  final TextEditingController _nomeController = TextEditingController();
-  final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _telefoneController = TextEditingController();
-  final TextEditingController _cpfController = TextEditingController();
-  final TextEditingController _enderecoController = TextEditingController();
-  final TextEditingController _numeroController = TextEditingController();
-  final TextEditingController _cepController = TextEditingController();
-  final TextEditingController _bairroController = TextEditingController();
-  final TextEditingController _cidadeController = TextEditingController();
-  final TextEditingController _estadoController = TextEditingController();
-  final TextEditingController _complementoController = TextEditingController();
+  final _nomeController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _telefoneController = TextEditingController();
+  final _cpfController = TextEditingController();
+  final _enderecoController = TextEditingController();
+  final _numeroController = TextEditingController();
+  final _cepController = TextEditingController();
+  final _bairroController = TextEditingController();
+  final _cidadeController = TextEditingController();
+  final _estadoController = TextEditingController();
+  final _complementoController = TextEditingController();
 
-  String? _emailErro;
-  String? _nomeErro;
+  String? _nomeErro,
+      _emailErro,
+      _telefoneErro,
+      _cepErro,
+      _cpfErro,
+      _logradouroErro,
+      _numeroErro,
+      _bairroErro,
+      _cidadeErro,
+      _estadoErro;
+
   bool _emailCampoFocado = false;
+  Uint8List? _imagemPerfil;
 
   @override
   void initState() {
@@ -48,59 +83,188 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
     _emailController.text = widget.email;
     _telefoneController.text = widget.telefone;
     _cpfController.text = widget.cpf;
-    _enderecoController.text = widget.endereco;
+
+    _preencherEndereco(widget.endereco);
 
     _emailController.addListener(() {
       if (_emailCampoFocado) _validarEmail();
     });
   }
 
+  void _preencherEndereco(String endereco) {
+    try {
+      final partes = endereco.split(',');
+      if (partes.isNotEmpty) _enderecoController.text = partes[0].trim();
+      if (partes.length > 1) {
+        final numero = partes[1].replaceAll(RegExp(r'[^0-9]'), '');
+        _numeroController.text = numero;
+      }
+      if (partes.length > 2) _bairroController.text = partes[2].trim();
+      if (partes.length > 3) {
+        final cidadeEstado = partes[3].split('/');
+        _cidadeController.text = cidadeEstado[0].trim();
+        if (cidadeEstado.length > 1) {
+          final estadoCep = cidadeEstado[1].split('-');
+          _estadoController.text = estadoCep[0].trim();
+          if (estadoCep.length > 1) {
+            String cep = estadoCep[1].replaceAll(RegExp(r'\D'), '');
+            if (cep.length == 8) {
+              _cepController.text =
+                  cep.substring(0, 5) + '-' + cep.substring(5);
+            } else {
+              _cepController.text = cep;
+            }
+          }
+        }
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _selecionarImagemPerfil() async {
+    final ImagePicker picker = ImagePicker();
+    final XFile? imagem = await picker.pickImage(source: ImageSource.gallery);
+    if (imagem != null) {
+      if (kIsWeb) {
+        final bytes = await imagem.readAsBytes();
+        setState(() {
+          _imagemPerfil = bytes;
+        });
+      } else {
+        setState(() {
+          _imagemPerfil = File(imagem.path).readAsBytesSync();
+        });
+      }
+    }
+  }
+
   void _validarEmail() {
     final email = _emailController.text.trim();
-    final emailRegex = RegExp(r"^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$");
-
+    final regex = RegExp(r"^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$");
     setState(() {
-      if (email.isNotEmpty && !emailRegex.hasMatch(email)) {
-        _emailErro = "Email inválido";
-      } else {
-        _emailErro = null;
-      }
+      _emailErro =
+          email.isNotEmpty && !regex.hasMatch(email) ? "Email inválido" : null;
     });
+  }
+
+  void _validarTelefone() {
+    String digitos = _telefoneController.text.replaceAll(RegExp(r'\D'), '');
+    if (digitos.startsWith('55') && digitos.length > 10)
+      digitos = digitos.substring(2);
+
+    if (digitos.isEmpty)
+      _telefoneErro = "Por favor, insira o telefone.";
+    else if (digitos.length < 10 || digitos.length > 11)
+      _telefoneErro = "Número inválido";
+    else {
+      _telefoneErro = null;
+      String ddd = digitos.substring(0, 2);
+      String numero = digitos.substring(2);
+      String parte1 =
+          numero.length == 9 ? numero.substring(0, 5) : numero.substring(0, 4);
+      String parte2 =
+          numero.length == 9 ? numero.substring(5) : numero.substring(4);
+      _telefoneController.text = '+55 ($ddd) $parte1-$parte2';
+    }
+  }
+
+  void _validarCep() {
+    String cep = _cepController.text.replaceAll(RegExp(r'\D'), '');
+    if (cep.isEmpty)
+      _cepErro = "Por favor, insira o CEP.";
+    else if (cep.length != 8)
+      _cepErro = "CEP inválido";
+    else {
+      _cepErro = null;
+      _cepController.text = cep.substring(0, 5) + '-' + cep.substring(5);
+    }
+  }
+
+  void _validarCpf() {
+    String cpf = _cpfController.text.replaceAll(RegExp(r'\D'), '');
+    if (cpf.isEmpty)
+      _cpfErro = "Por favor, insira o CPF.";
+    else if (cpf.length != 11)
+      _cpfErro = "CPF inválido";
+    else {
+      _cpfErro = null;
+      _cpfController.text =
+          '${cpf.substring(0, 3)}.${cpf.substring(3, 6)}.${cpf.substring(6, 9)}-${cpf.substring(9)}';
+    }
+  }
+
+  void _validarCamposObrigatorios() {
+    _logradouroErro =
+        _enderecoController.text.trim().isEmpty ? "Campo obrigatório" : null;
+    _numeroErro =
+        _numeroController.text.trim().isEmpty
+            ? "Campo obrigatório"
+            : (RegExp(r'^\d+$').hasMatch(_numeroController.text.trim())
+                ? null
+                : "Número inválido");
+    _bairroErro =
+        _bairroController.text.trim().isEmpty ? "Campo obrigatório" : null;
+    _cidadeErro =
+        _cidadeController.text.trim().isEmpty ? "Campo obrigatório" : null;
+    _estadoErro =
+        _estadoController.text.trim().isEmpty ? "Campo obrigatório" : null;
   }
 
   Future<void> _onSalvarPressed() async {
     setState(() {
       _isLoading = true;
       _emailCampoFocado = true;
-    });
-
-    final email = _emailController.text.trim();
-    final nome = _nomeController.text.trim();
-
-    setState(() {
-      _emailErro = null;
       _nomeErro = null;
+      _emailErro = null;
+      _telefoneErro = null;
+      _cepErro = null;
+      _cpfErro = null;
+      _logradouroErro = null;
+      _numeroErro = null;
+      _bairroErro = null;
+      _cidadeErro = null;
+      _estadoErro = null;
     });
 
-    // Valida nome
-    if (nome.isEmpty) {
-      setState(() => _nomeErro = "Por favor, insira o nome.");
-    }
-
-    // Valida email
-    if (email.isEmpty) {
-      setState(() => _emailErro = "Por favor, insira o email.");
-    } else {
+    if (_nomeController.text.trim().isEmpty)
+      _nomeErro = "Por favor, insira o nome.";
+    if (_emailController.text.trim().isEmpty)
+      _emailErro = "Por favor, insira o email.";
+    else
       _validarEmail();
-    }
 
-    // Se houver erro, parar
-    if (_nomeErro != null || _emailErro != null) {
+    _validarTelefone();
+    _validarCep();
+    _validarCpf();
+    _validarCamposObrigatorios();
+
+    if (_nomeErro != null ||
+        _emailErro != null ||
+        _telefoneErro != null ||
+        _cepErro != null ||
+        _cpfErro != null ||
+        _logradouroErro != null ||
+        _numeroErro != null ||
+        _bairroErro != null ||
+        _cidadeErro != null ||
+        _estadoErro != null) {
       setState(() => _isLoading = false);
       return;
     }
 
-    await Future.delayed(const Duration(seconds: 2));
+    await Future.delayed(const Duration(seconds: 1));
+
+    final enderecoConcatenado =
+        '${_enderecoController.text}, n°${_numeroController.text}, '
+        '${_bairroController.text}, ${_cidadeController.text}/${_estadoController.text}-${_cepController.text.replaceAll(RegExp(r'\D'), '')}';
+
+    Navigator.pop(context, {
+      'nome': _nomeController.text,
+      'email': _emailController.text,
+      'telefone': _telefoneController.text,
+      'cpf': _cpfController.text,
+      'endereco': enderecoConcatenado,
+    });
+
     setState(() => _isLoading = false);
   }
 
@@ -156,10 +320,14 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
     TextEditingController controller,
     String label, {
     String? erro,
+    TextInputType? keyboardType,
+    List<TextInputFormatter>? inputFormatters,
   }) {
     return TextField(
       controller: controller,
       cursorColor: AppColors.verdeEscuro1,
+      keyboardType: keyboardType,
+      inputFormatters: inputFormatters,
       decoration: inputDecoration(label, erro: erro),
       style: const TextStyle(
         fontFamily: 'Poppins',
@@ -167,6 +335,22 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
         color: AppColors.cinzaEscuro,
       ),
     );
+  }
+
+  void _onItemTapped(int index) {
+    if (index == _selectedIndex) return;
+    setState(() => _selectedIndex = index);
+    switch (index) {
+      case 0:
+        Navigator.pushReplacementNamed(context, '/home');
+        break;
+      case 1:
+        Navigator.pushReplacementNamed(context, '/minhasdoacoes');
+        break;
+      case 2:
+        Navigator.pushReplacementNamed(context, '/meuperfil');
+        break;
+    }
   }
 
   @override
@@ -207,8 +391,6 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
             child: Column(
               children: [
                 const SizedBox(height: 16),
-
-                // Card com campos
                 Container(
                   margin: const EdgeInsets.symmetric(horizontal: 32),
                   padding: const EdgeInsets.all(16),
@@ -237,125 +419,111 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
                           CircleAvatar(
                             radius: 60,
                             backgroundColor: Colors.grey.shade200,
-                            backgroundImage: const AssetImage(
-                              "assets/images/avatar.png",
-                            ),
+                            backgroundImage:
+                                _imagemPerfil != null
+                                    ? MemoryImage(_imagemPerfil!)
+                                    : const AssetImage(
+                                          "assets/images/avatar.png",
+                                        )
+                                        as ImageProvider,
                           ),
-                          Container(
-                            decoration: BoxDecoration(
-                              color: AppColors.verdeEscuro1,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white, width: 2),
-                            ),
-                            padding: const EdgeInsets.all(6),
-                            child: const Icon(
-                              Icons.edit,
-                              size: 20,
-                              color: Colors.white,
+                          GestureDetector(
+                            onTap: _selecionarImagemPerfil,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: AppColors.verdeEscuro1,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: Colors.white,
+                                  width: 2,
+                                ),
+                              ),
+                              padding: const EdgeInsets.all(6),
+                              child: const Icon(
+                                Icons.edit,
+                                size: 20,
+                                color: Colors.white,
+                              ),
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 24),
-                      // Nome
                       buildCampo(
                         _nomeController,
                         "Nome completo",
                         erro: _nomeErro,
                       ),
                       const SizedBox(height: 18),
-                      // Email
                       buildCampo(_emailController, "Email", erro: _emailErro),
                       const SizedBox(height: 18),
-                      buildCampo(_telefoneController, "Telefone"),
+                      buildCampo(
+                        _telefoneController,
+                        "Telefone",
+                        erro: _telefoneErro,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
+                      ),
                       const SizedBox(height: 18),
-                      buildCampo(_cpfController, "CPF"),
+                      buildCampo(_cpfController, "CPF", erro: _cpfErro),
                       const SizedBox(height: 18),
-                      buildCampo(_enderecoController, "Logradouro"),
+                      buildCampo(
+                        _enderecoController,
+                        "Logradouro",
+                        erro: _logradouroErro,
+                      ),
                       const SizedBox(height: 18),
                       Row(
                         children: [
                           Expanded(
-                            child: buildCampo(_numeroController, "Número"),
+                            child: buildCampo(
+                              _numeroController,
+                              "Número",
+                              erro: _numeroErro,
+                              keyboardType: TextInputType.number,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                              ],
+                            ),
                           ),
                           const SizedBox(width: 12),
-                          Expanded(child: buildCampo(_cepController, "CEP")),
+                          Expanded(
+                            child: buildCampo(
+                              _cepController,
+                              "CEP",
+                              erro: _cepErro,
+                              keyboardType: TextInputType.number,
+                              inputFormatters: [CepInputFormatter()],
+                            ),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 18),
-                      buildCampo(_bairroController, "Bairro"),
+                      buildCampo(
+                        _bairroController,
+                        "Bairro",
+                        erro: _bairroErro,
+                      ),
                       const SizedBox(height: 18),
-                      buildCampo(_cidadeController, "Cidade"),
+                      buildCampo(
+                        _cidadeController,
+                        "Cidade",
+                        erro: _cidadeErro,
+                      ),
                       const SizedBox(height: 18),
-                      buildCampo(_estadoController, "Estado"),
+                      buildCampo(
+                        _estadoController,
+                        "Estado",
+                        erro: _estadoErro,
+                      ),
                       const SizedBox(height: 18),
                       buildCampo(_complementoController, "Complemento"),
                     ],
                   ),
                 ),
-
-                const SizedBox(height: 16),
-
-                // Botão Alterar senha
-                Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 32),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(14),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.4),
-                        blurRadius: 5,
-                        offset: const Offset(0, 2),
-                      ),
-                      BoxShadow(
-                        color: AppColors.cinzaEscuro2.withOpacity(0.25),
-                        blurRadius: 8,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: ElevatedButton(
-                    onPressed:
-                        () => Navigator.pushNamed(context, '/alterarsenha'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: AppColors.cinzaEscuro,
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 24,
-                        horizontal: 24,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                    child: const Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        Icon(
-                          Icons.vpn_key,
-                          color: AppColors.vermelhoEscuro1,
-                          size: 24,
-                        ),
-                        SizedBox(width: 8),
-                        Text(
-                          'Alterar senha',
-                          style: TextStyle(
-                            fontFamily: 'Poppins',
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.cinzaEscuro,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-
                 const SizedBox(height: 32),
-
-                // Botão Salvar
                 SizedBox(
                   width: larguraTela * 0.6,
                   height: 48,
@@ -395,71 +563,19 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
           ),
         ),
       ),
-      bottomNavigationBar: Container(
-        height: 72,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withOpacity(0.3),
-              spreadRadius: 1,
-              blurRadius: 8,
-              offset: const Offset(0, -2),
-            ),
-          ],
-        ),
-        child: BottomNavigationBar(
-          currentIndex: _selectedIndex,
-          onTap: (index) {
-            setState(() => _selectedIndex = index);
-            switch (index) {
-              case 0:
-                Navigator.pushReplacementNamed(context, '/home');
-                break;
-              case 1:
-                Navigator.pushReplacementNamed(context, '/minhasdoacoes');
-                break;
-              case 2:
-                Navigator.pushReplacementNamed(context, '/meuperfil');
-                break;
-            }
-          },
-          backgroundColor: Colors.white,
-          selectedItemColor: AppColors.cinzaEscuro,
-          unselectedItemColor: Colors.grey,
-          elevation: 0,
-          selectedFontSize: 16,
-          unselectedFontSize: 14,
-          iconSize: 32,
-          type: BottomNavigationBarType.fixed,
-          items: const [
-            BottomNavigationBarItem(
-              icon: Icon(Icons.home_outlined),
-              label: 'Início',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.volunteer_activism_outlined),
-              label: 'Doações',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.person_outline),
-              label: 'Perfil',
-            ),
-          ],
-        ),
+      bottomNavigationBar: CustomBottomNavBar(
+        selectedIndex: _selectedIndex,
+        onItemTapped: _onItemTapped,
       ),
     );
   }
 }
 
-/// Remove overscroll glow
 class NoGlowScrollBehavior extends ScrollBehavior {
   @override
   Widget buildOverscrollIndicator(
     BuildContext context,
     Widget child,
     ScrollableDetails details,
-  ) {
-    return child;
-  }
+  ) => child;
 }
