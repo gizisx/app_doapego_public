@@ -470,6 +470,8 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                 CrossAxisAlignment.end,
                                             children: [
                                               Container(
+                                                width: 42,
+                                                height: 42,
                                                 margin: const EdgeInsets.only(
                                                   top: 4,
                                                   right: 4,
@@ -494,8 +496,11 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                   icon: const Icon(
                                                     Icons.edit,
                                                     color: Colors.white,
-                                                    size: 20,
+                                                    size: 18,
                                                   ),
+                                                  padding: EdgeInsets.zero,
+                                                  constraints:
+                                                      const BoxConstraints(),
                                                   onPressed: () {
                                                     Navigator.pushNamed(
                                                       context,
@@ -504,13 +509,17 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                   },
                                                 ),
                                               ),
-                                              const SizedBox(height: 4),
+                                              const SizedBox(height: 10),
                                               Container(
+                                                width: 42,
+                                                height: 42,
                                                 margin: const EdgeInsets.only(
                                                   right: 4,
                                                 ),
                                                 decoration: BoxDecoration(
                                                   color: Colors.white,
+                                                  borderRadius:
+                                                      BorderRadius.circular(8),
                                                   boxShadow: [
                                                     BoxShadow(
                                                       color: Colors.grey
@@ -522,15 +531,16 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                       ),
                                                     ),
                                                   ],
-                                                  borderRadius:
-                                                      BorderRadius.circular(8),
                                                 ),
                                                 child: IconButton(
                                                   icon: const Icon(
                                                     Icons.delete,
                                                     color: Colors.red,
-                                                    size: 20,
+                                                    size: 18,
                                                   ),
+                                                  padding: EdgeInsets.zero,
+                                                  constraints:
+                                                      const BoxConstraints(),
                                                   onPressed:
                                                       _confirmarRemocaoDoacao,
                                                 ),
@@ -639,6 +649,8 @@ class _VerDoacaoPageState extends State<VerDoacao> {
 
                                         // Botão pequeno com sombra
                                         Container(
+                                          width: 40,
+                                          height: 40,
                                           decoration: BoxDecoration(
                                             color: Colors.white,
                                             borderRadius: BorderRadius.circular(
@@ -660,11 +672,9 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                               size: 20,
                                               color: AppColors.verdeEscuro1,
                                             ),
-                                            onPressed: () {
-                                              // ação do botão aqui
-                                            },
-                                            padding: EdgeInsets.all(8),
-                                            constraints: BoxConstraints(),
+                                            onPressed: () {},
+                                            padding: EdgeInsets.zero,
+                                            constraints: const BoxConstraints(),
                                           ),
                                         ),
                                       ],

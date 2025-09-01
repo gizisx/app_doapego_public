@@ -106,174 +106,271 @@ class _EditarDoacaoState extends State<EditarDoacao> {
               final int totalFotos =
                   (_mainImage != null ? 1 : 0) + maisFotosLinks.length;
 
-              return Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(24),
-                ),
-                padding: EdgeInsets.all(screenWidth * 0.04),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'Mais fotos',
-                      style: TextStyle(
-                        fontSize: screenWidth * 0.06,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.verdeEscuro1,
-                        fontFamily: 'Poppins',
-                      ),
+              return Stack(
+                children: [
+                  // 🔹 Container branco principal
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(24),
                     ),
-                    SizedBox(height: screenWidth * 0.06),
+                    padding: EdgeInsets.all(screenWidth * 0.04),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // 🔹 Título centralizado
+                        Text(
+                          'Mais fotos',
+                          style: TextStyle(
+                            fontSize: screenWidth * 0.06,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.verdeEscuro1,
+                            fontFamily: 'Poppins',
+                          ),
+                        ),
 
-                    totalFotos == 0
-                        ? Column(
-                          children: [
-                            const Text(
-                              'Nenhuma foto disponível.',
-                              style: TextStyle(
-                                fontFamily: 'Poppins',
-                                color: AppColors.cinzaEscuro,
-                              ),
-                            ),
-                            SizedBox(height: screenWidth * 0.03),
-                            ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.verdeClaro,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
+                        SizedBox(height: screenWidth * 0.06),
+
+                        // 🔹 Conteúdo do modal
+                        totalFotos == 0
+                            ? Column(
+                              children: [
+                                const Text(
+                                  'Nenhuma foto disponível.',
+                                  style: TextStyle(
+                                    fontFamily: 'Poppins',
+                                    color: AppColors.cinzaEscuro,
+                                  ),
                                 ),
-                              ),
-                              onPressed:
-                                  () => _adicionarMaisFotos(dialogSetState),
-                              child: Text(
-                                'Adicionar Fotos',
-                                style: TextStyle(
-                                  fontFamily: 'Poppins',
-                                  fontSize: screenWidth * 0.04,
-                                ),
-                              ),
-                            ),
-                          ],
-                        )
-                        : Flexible(
-                          child: GridView.builder(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemCount:
-                                totalFotos + 1, // +1 para botão adicionar
-                            gridDelegate:
-                                SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: 2,
-                                  crossAxisSpacing: screenWidth * 0.02,
-                                  mainAxisSpacing: screenWidth * 0.02,
-                                  childAspectRatio: 1,
-                                ),
-                            itemBuilder: (context, index) {
-                              // Botão adicionar fotos no final
-                              if (index == totalFotos) {
-                                return GestureDetector(
-                                  onTap:
-                                      () => _adicionarMaisFotos(dialogSetState),
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      color: Colors.grey[200],
-                                      borderRadius: BorderRadius.circular(8),
-                                      border: Border.all(
-                                        color: AppColors.cinzaClaro,
-                                        width: 1,
-                                      ),
+                                SizedBox(height: screenWidth * 0.03),
+                                ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: AppColors.verdeClaro,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
                                     ),
-                                    child: Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Icon(
-                                          Icons.add_a_photo,
-                                          size: screenWidth * 0.1,
-                                          color: AppColors.cinzaClaro,
-                                        ),
-                                        Text(
-                                          'Adicionar',
-                                          style: TextStyle(
-                                            fontSize: screenWidth * 0.035,
+                                  ),
+                                  onPressed:
+                                      () => _adicionarMaisFotos(dialogSetState),
+                                  child: Text(
+                                    'Adicionar Fotos',
+                                    style: TextStyle(
+                                      fontFamily: 'Poppins',
+                                      fontSize: screenWidth * 0.04,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            )
+                            : Flexible(
+                              child: GridView.builder(
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                itemCount: totalFotos + 1,
+                                gridDelegate:
+                                    SliverGridDelegateWithFixedCrossAxisCount(
+                                      crossAxisCount: 2,
+                                      crossAxisSpacing: screenWidth * 0.02,
+                                      mainAxisSpacing: screenWidth * 0.02,
+                                      childAspectRatio: 1,
+                                    ),
+                                itemBuilder: (context, index) {
+                                  // Botão adicionar fotos no final
+                                  if (index == totalFotos) {
+                                    return GestureDetector(
+                                      onTap:
+                                          () => _adicionarMaisFotos(
+                                            dialogSetState,
+                                          ),
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          color: Colors.grey[200],
+                                          borderRadius: BorderRadius.circular(
+                                            8,
+                                          ),
+                                          border: Border.all(
                                             color: AppColors.cinzaClaro,
+                                            width: 1,
+                                          ),
+                                        ),
+                                        child: Column(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            Icon(
+                                              Icons.add_a_photo,
+                                              size: screenWidth * 0.1,
+                                              color: AppColors.cinzaClaro,
+                                            ),
+                                            Text(
+                                              'Adicionar',
+                                              style: TextStyle(
+                                                fontSize: screenWidth * 0.035,
+                                                color: AppColors.cinzaClaro,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  }
+
+                                  // Se tiver mainImage, o índice 0 é ela
+                                  if (_mainImage != null && index == 0) {
+                                    return Stack(
+                                      children: [
+                                        ClipRRect(
+                                          borderRadius: BorderRadius.circular(
+                                            8,
+                                          ),
+                                          child: _buildImage(
+                                            _mainImage!,
+                                            double.infinity,
+                                          ),
+                                        ),
+                                        // Botão "Principal"
+                                        Positioned(
+                                          bottom: screenWidth * 0.01,
+                                          right: screenWidth * 0.01,
+                                          child: Container(
+                                            padding: EdgeInsets.symmetric(
+                                              horizontal: screenWidth * 0.025,
+                                              vertical: screenWidth * 0.005,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: Colors.black.withOpacity(
+                                                0.8,
+                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(6),
+                                            ),
+                                            child: Text(
+                                              'Principal',
+                                              style: TextStyle(
+                                                fontFamily: 'Poppins',
+                                                fontSize: screenWidth * 0.035,
+                                                color: Colors.white,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        // Botão editar mainImage
+                                        Positioned(
+                                          top: screenWidth * 0.01,
+                                          right: screenWidth * 0.01,
+                                          child: GestureDetector(
+                                            onTap: () async {
+                                              final XFile? nova = await _picker
+                                                  .pickImage(
+                                                    source: ImageSource.gallery,
+                                                  );
+                                              if (nova != null) {
+                                                dialogSetState(() {
+                                                  setState(() {
+                                                    _mainImage = nova;
+                                                  });
+                                                });
+                                              }
+                                            },
+                                            child: Container(
+                                              decoration: BoxDecoration(
+                                                color: Colors.white.withOpacity(
+                                                  0.8,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(8),
+                                              ),
+                                              padding: EdgeInsets.all(
+                                                screenWidth * 0.015,
+                                              ),
+                                              child: Icon(
+                                                Icons.edit,
+                                                size: screenWidth * 0.05,
+                                                color: const Color.fromARGB(
+                                                  255,
+                                                  46,
+                                                  46,
+                                                  46,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        // Botão deletar mainImage
+                                        Positioned(
+                                          bottom: screenWidth * 0.01,
+                                          left: screenWidth * 0.01,
+                                          child: GestureDetector(
+                                            onTap: () {
+                                              dialogSetState(() {
+                                                setState(() {
+                                                  _mainImage = null;
+                                                  if (maisFotosLinks
+                                                      .isNotEmpty) {
+                                                    _mainImage = maisFotosLinks
+                                                        .removeAt(0);
+                                                  }
+                                                });
+                                              });
+                                            },
+                                            child: Container(
+                                              decoration: BoxDecoration(
+                                                color: Colors.white.withOpacity(
+                                                  0.8,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(8),
+                                              ),
+                                              padding: EdgeInsets.all(
+                                                screenWidth * 0.015,
+                                              ),
+                                              child: Icon(
+                                                Icons.delete,
+                                                size: screenWidth * 0.05,
+                                                color: const Color.fromARGB(
+                                                  255,
+                                                  223,
+                                                  55,
+                                                  55,
+                                                ),
+                                              ),
+                                            ),
                                           ),
                                         ),
                                       ],
-                                    ),
-                                  ),
-                                );
-                              }
+                                    );
+                                  }
 
-                              // Se tiver mainImage, o índice 0 é ela
-                              if (_mainImage != null) {
-                                if (index == 0) {
-                                  // Imagem principal
+                                  // Outras fotos adicionais
+                                  final fotoIndex =
+                                      _mainImage != null ? index - 1 : index;
+                                  final foto = maisFotosLinks[fotoIndex];
+
                                   return Stack(
                                     children: [
                                       ClipRRect(
                                         borderRadius: BorderRadius.circular(8),
                                         child: _buildImage(
-                                          _mainImage!,
+                                          foto,
                                           double.infinity,
                                         ),
                                       ),
-                                      Positioned(
-                                        bottom: screenWidth * 0.01,
-                                        right: screenWidth * 0.01,
-                                        child: Container(
-                                          padding: EdgeInsets.symmetric(
-                                            horizontal: screenWidth * 0.025,
-                                            vertical: screenWidth * 0.005,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: const Color.fromARGB(
-                                              255,
-                                              43,
-                                              42,
-                                              42,
-                                            ).withOpacity(0.8),
-                                            borderRadius: BorderRadius.circular(
-                                              6,
-                                            ),
-                                          ),
-                                          child: Text(
-                                            'Principal',
-                                            style: TextStyle(
-                                              fontFamily: 'Poppins',
-                                              fontSize: screenWidth * 0.035,
-                                              color: Colors.white,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
+                                      // Botão editar
                                       Positioned(
                                         top: screenWidth * 0.01,
                                         right: screenWidth * 0.01,
                                         child: GestureDetector(
-                                          onTap: () async {
-                                            final XFile? nova = await _picker
-                                                .pickImage(
-                                                  source: ImageSource.gallery,
-                                                );
-                                            if (nova != null) {
-                                              dialogSetState(() {
-                                                setState(() {
-                                                  _mainImage = nova;
-                                                });
-                                              });
-                                            }
-                                          },
+                                          onTap:
+                                              () => _trocarFotoNaLista(
+                                                dialogSetState,
+                                                fotoIndex,
+                                              ),
                                           child: Container(
                                             decoration: BoxDecoration(
-                                              color: const Color.fromARGB(
-                                                255,
-                                                255,
-                                                255,
-                                                255,
-                                              ).withOpacity(0.8),
+                                              color: Colors.white.withOpacity(
+                                                0.8,
+                                              ),
                                               borderRadius:
                                                   BorderRadius.circular(8),
                                             ),
@@ -293,6 +390,7 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                                           ),
                                         ),
                                       ),
+                                      // Botão deletar
                                       Positioned(
                                         bottom: screenWidth * 0.01,
                                         left: screenWidth * 0.01,
@@ -300,24 +398,17 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                                           onTap: () {
                                             dialogSetState(() {
                                               setState(() {
-                                                // Excluir mainImage
-                                                _mainImage = null;
-                                                // Se tiver mais fotos na lista, promove a primeira a mainImage e remove ela da lista
-                                                if (maisFotosLinks.isNotEmpty) {
-                                                  _mainImage = maisFotosLinks
-                                                      .removeAt(0);
-                                                }
+                                                maisFotosLinks.removeAt(
+                                                  fotoIndex,
+                                                );
                                               });
                                             });
                                           },
                                           child: Container(
                                             decoration: BoxDecoration(
-                                              color: const Color.fromARGB(
-                                                255,
-                                                255,
-                                                255,
-                                                255,
-                                              ).withOpacity(0.8),
+                                              color: Colors.white.withOpacity(
+                                                0.8,
+                                              ),
                                               borderRadius:
                                                   BorderRadius.circular(8),
                                             ),
@@ -339,235 +430,37 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                                       ),
                                     ],
                                   );
-                                }
+                                },
+                              ),
+                            ),
 
-                                // Se não for o índice 0, acessa a lista de fotos adicionais
-                                final indexAjustado = index - 1;
-                                final foto = maisFotosLinks[indexAjustado];
+                        SizedBox(height: screenWidth * 0.03),
+                      ],
+                    ),
+                  ),
 
-                                return Stack(
-                                  children: [
-                                    ClipRRect(
-                                      borderRadius: BorderRadius.circular(8),
-                                      child: _buildImage(foto, double.infinity),
-                                    ),
-                                    Positioned(
-                                      top: screenWidth * 0.01,
-                                      right: screenWidth * 0.01,
-                                      child: GestureDetector(
-                                        onTap:
-                                            () => _trocarFotoNaLista(
-                                              dialogSetState,
-                                              indexAjustado,
-                                            ),
-                                        child: Container(
-                                          decoration: BoxDecoration(
-                                            color: const Color.fromARGB(
-                                              255,
-                                              255,
-                                              255,
-                                              255,
-                                            ).withOpacity(0.8),
-                                            borderRadius: BorderRadius.circular(
-                                              8,
-                                            ),
-                                          ),
-
-                                          padding: EdgeInsets.all(
-                                            screenWidth * 0.015,
-                                          ),
-                                          child: Icon(
-                                            Icons.edit,
-                                            size: screenWidth * 0.05,
-                                            color: const Color.fromARGB(
-                                              255,
-                                              46,
-                                              46,
-                                              46,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    Positioned(
-                                      bottom: screenWidth * 0.01,
-                                      left: screenWidth * 0.01,
-                                      child: GestureDetector(
-                                        onTap: () {
-                                          dialogSetState(() {
-                                            setState(() {
-                                              maisFotosLinks.removeAt(
-                                                indexAjustado,
-                                              );
-                                            });
-                                          });
-                                        },
-                                        child: Container(
-                                          decoration: BoxDecoration(
-                                            color: const Color.fromARGB(
-                                              255,
-                                              255,
-                                              255,
-                                              255,
-                                            ).withOpacity(0.8),
-                                            borderRadius: BorderRadius.circular(
-                                              8,
-                                            ),
-                                          ),
-
-                                          padding: EdgeInsets.all(
-                                            screenWidth * 0.015,
-                                          ),
-                                          child: Icon(
-                                            Icons.delete,
-                                            size: screenWidth * 0.05,
-                                            color: const Color.fromARGB(
-                                              255,
-                                              223,
-                                              55,
-                                              55,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                );
-                              } else {
-                                // Se não tiver mainImage, todas as fotos estão na lista
-                                final foto = maisFotosLinks[index];
-
-                                // Na ausência de mainImage, a primeira foto da lista vira principal visualmente (índice 0)
-                                return Stack(
-                                  children: [
-                                    ClipRRect(
-                                      borderRadius: BorderRadius.circular(8),
-                                      child: _buildImage(foto, double.infinity),
-                                    ),
-                                    if (index == 0)
-                                      Positioned(
-                                        bottom: screenWidth * 0.01,
-                                        right: screenWidth * 0.01,
-                                        child: Container(
-                                          padding: EdgeInsets.symmetric(
-                                            horizontal: screenWidth * 0.025,
-                                            vertical: screenWidth * 0.005,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: AppColors.vermelhoClaro
-                                                .withOpacity(0.8),
-                                            borderRadius: BorderRadius.circular(
-                                              6,
-                                            ),
-                                          ),
-                                          child: Text(
-                                            'Principal',
-                                            style: TextStyle(
-                                              fontFamily: 'Poppins',
-                                              fontSize: screenWidth * 0.035,
-                                              color: Colors.white,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    Positioned(
-                                      top: screenWidth * 0.01,
-                                      right: screenWidth * 0.01,
-                                      child: GestureDetector(
-                                        onTap:
-                                            () => _trocarFotoNaLista(
-                                              dialogSetState,
-                                              index,
-                                            ),
-                                        child: Container(
-                                          decoration: BoxDecoration(
-                                            color: AppColors.laranjaClaro,
-                                            borderRadius: BorderRadius.circular(
-                                              8,
-                                            ),
-                                          ),
-                                          padding: EdgeInsets.all(
-                                            screenWidth * 0.015,
-                                          ),
-                                          child: Icon(
-                                            Icons.edit,
-                                            size: screenWidth * 0.05,
-                                            color: Colors.white,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    Positioned(
-                                      bottom: screenWidth * 0.01,
-                                      left: screenWidth * 0.01,
-                                      child: GestureDetector(
-                                        onTap: () {
-                                          dialogSetState(() {
-                                            setState(() {
-                                              maisFotosLinks.removeAt(index);
-                                            });
-                                          });
-                                        },
-                                        child: Container(
-                                          decoration: BoxDecoration(
-                                            color: const Color.fromARGB(
-                                              255,
-                                              255,
-                                              42,
-                                              0,
-                                            ).withOpacity(0.8),
-                                            borderRadius: BorderRadius.circular(
-                                              8,
-                                            ),
-                                          ),
-
-                                          padding: EdgeInsets.all(
-                                            screenWidth * 0.015,
-                                          ),
-                                          child: Icon(
-                                            Icons.delete,
-                                            size: screenWidth * 0.05,
-                                            color: Colors.white,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                );
-                              }
-                            },
-                          ),
+                  // 🔹 Botão X flutuando no canto superior direito
+                  Positioned(
+                    top: screenWidth * 0.04,
+                    right: screenWidth * 0.04,
+                    child: GestureDetector(
+                      onTap: () => Navigator.of(context).pop(),
+                      child: Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          color: AppColors.vermelhoClaro,
+                          borderRadius: BorderRadius.circular(8),
                         ),
-
-                    SizedBox(height: screenWidth * 0.03),
-
-                    SizedBox(height: spacing + 4),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.vermelhoClaro,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: spacing * 2,
-                          vertical: spacing + 4,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(spacing + 4),
-                        ),
-                      ),
-                      onPressed: () {
-                        Navigator.of(context).pop();
-                      },
-                      child: const Text(
-                        'Fechar',
-                        style: TextStyle(
-                          fontFamily: 'Poppins',
+                        child: const Icon(
+                          Icons.close,
+                          size: 20,
                           color: Colors.white,
-                          fontSize: 14,
                         ),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               );
             },
           ),

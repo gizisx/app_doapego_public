@@ -31,7 +31,7 @@ class _SenhaFormFieldState extends State<SenhaFormField> {
       style: const TextStyle(
         fontFamily: 'Poppins',
         fontSize: 16,
-        color: AppColors.cinzaClaro,
+        color: AppColors.cinzaEscuro2,
       ),
       decoration: InputDecoration(
         hintText: '******',
@@ -203,7 +203,7 @@ class _LoginPageState extends State<LoginPage> {
                           color: AppColors.amareloClaro,
                         ),
                       ),
-                      SizedBox(height: screenHeight * 0.06),
+                      SizedBox(height: screenHeight * 0.04),
                       const Text(
                         'LOGIN',
                         style: TextStyle(
@@ -213,7 +213,7 @@ class _LoginPageState extends State<LoginPage> {
                           color: AppColors.verdeEscuro1,
                         ),
                       ),
-                      SizedBox(height: screenHeight * 0.06),
+                      SizedBox(height: screenHeight * 0.04),
                       // Campo E-mail
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -285,7 +285,7 @@ class _LoginPageState extends State<LoginPage> {
                             style: const TextStyle(
                               fontSize: 16,
                               fontFamily: 'Poppins',
-                              color: AppColors.cinzaEscuro,
+                              color: AppColors.cinzaEscuro2,
                             ),
                             validator: (value) {
                               if (value == null || value.trim().isEmpty) {
@@ -315,6 +315,7 @@ class _LoginPageState extends State<LoginPage> {
                           const SizedBox(height: 8),
                           SenhaFormField(
                             controller: senhaController,
+
                             validator: (value) {
                               if (value == null || value.isEmpty) {
                                 return 'Por favor, informe sua senha.';
@@ -327,7 +328,7 @@ class _LoginPageState extends State<LoginPage> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 20),
                       TextButton(
                         onPressed:
                             () =>
@@ -343,7 +344,7 @@ class _LoginPageState extends State<LoginPage> {
                           ),
                         ),
                       ),
-                      SizedBox(height: screenHeight * 0.050),
+                      SizedBox(height: screenHeight * 0.035),
                       // Botão ENTRAR
                       SizedBox(
                         width: buttonWidth,
