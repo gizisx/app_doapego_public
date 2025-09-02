@@ -24,11 +24,6 @@ class _HomeState extends State<Home> {
   late Future<List<Ong>> _ongsFuture;
   int _selectedIndex = 0;
   bool _isSearchHovered = false;
-  
-  // Variáveis para pesquisa
-  List<Ong> _todasOngs = [];
-  List<Ong> _ongsFiltradas = [];
-  final TextEditingController _searchController = TextEditingController();
 
   @override
   void initState() {
@@ -56,49 +51,54 @@ class _HomeState extends State<Home> {
       if (response.statusCode == 200) {
         final List<dynamic> data = json.decode(response.body);
 
-        final ongs = data.map((item) => Ong(
-          nome: item['nome'],
-          local: item['local'],
-          imagem: item['imagem'],
-        )).toList();
-        
-        // Salvar para pesquisa
-        _todasOngs = ongs;
-        _ongsFiltradas = ongs;
-        return ongs;
+        return data
+            .map(
+              (item) => Ong(
+                nome: item['nome'],
+                local: item['local'],
+                imagem: item['imagem'],
+              ),
+            )
+            .toList();
       } else {
         throw Exception('Erro ao carregar ONGs do servidor');
       }
     } catch (e) {
       print('Erro na requisição: $e');
       // Fallback com dados locais
-      final ongs = [
-        Ong(nome: 'Criança Esperança', local: 'São Paulo, SP', imagem: 'assets/fotos/brinquedo.jpg'),
-        Ong(nome: 'Brinquedos do Bem', local: 'Rio de Janeiro, RJ', imagem: 'assets/fotos/brinquedo.jpg'),
-        Ong(nome: 'Ação Solidária', local: 'Belo Horizonte, MG', imagem: 'assets/fotos/brinquedo.jpg'),
-        Ong(nome: 'Amigos da Criança', local: 'Salvador, BA', imagem: 'assets/fotos/brinquedo.jpg'),
-        Ong(nome: 'Diversão para Todos', local: 'Brasília, DF', imagem: 'assets/fotos/brinquedo.jpg'),
-        Ong(nome: 'Esperança Renovada', local: 'Fortaleza, CE', imagem: 'assets/fotos/brinquedo.jpg'),
+      return [
+        Ong(
+          nome: 'Ong Simulada 1',
+          local: 'São Paulo, SP',
+          imagem: 'assets/fotos/brinquedo.jpg',
+        ),
+        Ong(
+          nome: 'Ong Simulada 2',
+          local: 'Rio de Janeiro, RJ',
+          imagem: 'assets/fotos/brinquedo.jpg',
+        ),
+        Ong(
+          nome: 'Teste 1',
+          local: 'Rio de Janeiro, RJ',
+          imagem: 'assets/fotos/brinquedo.jpg',
+        ),
+        Ong(
+          nome: 'Ong Simulada 1',
+          local: 'São Paulo, SP',
+          imagem: 'assets/fotos/brinquedo.jpg',
+        ),
+        Ong(
+          nome: 'Ong Simulada 2',
+          local: 'Rio de Janeiro, RJ',
+          imagem: 'assets/fotos/brinquedo.jpg',
+        ),
+        Ong(
+          nome: 'Teste 1',
+          local: 'Rio de Janeiro, RJ',
+          imagem: 'assets/fotos/brinquedo.jpg',
+        ),
       ];
-      
-      // Salvar para pesquisa
-      _todasOngs = ongs;
-      _ongsFiltradas = ongs;
-      return ongs;
     }
-  }
-  
-  void _filtrarOngs(String query) {
-    setState(() {
-      if (query.isEmpty) {
-        _ongsFiltradas = _todasOngs;
-      } else {
-        _ongsFiltradas = _todasOngs.where((ong) =>
-          ong.nome.toLowerCase().contains(query.toLowerCase()) ||
-          ong.local.toLowerCase().contains(query.toLowerCase())
-        ).toList();
-      }
-    });
   }
 
   @override
@@ -107,7 +107,7 @@ class _HomeState extends State<Home> {
     final isSmallScreen = screenWidth < 360;
     final isMediumScreen = screenWidth < 600;
     final isDesktop = screenWidth > 800;
-    
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -125,7 +125,7 @@ class _HomeState extends State<Home> {
                 background: Padding(
                   padding: EdgeInsets.symmetric(
                     horizontal: isDesktop ? (screenWidth - 600) / 2 + 24 : 24.0,
-                    vertical: 16
+                    vertical: 16,
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.end,
@@ -162,6 +162,7 @@ class _HomeState extends State<Home> {
                             fontFamily: 'Poppins',
                             fontSize: isSmallScreen ? 14 : 16,
                             color: AppColors.cinzaClaro,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),
@@ -182,54 +183,48 @@ class _HomeState extends State<Home> {
                   isDesktop ? (screenWidth - 600) / 2 + 24 : 24,
                   16,
                   isDesktop ? (screenWidth - 600) / 2 + 24 : 24,
-                  8
+                  8,
                 ),
                 child: Align(
                   alignment: Alignment.bottomCenter,
                   child: Container(
-                    constraints: isDesktop ? const BoxConstraints(maxWidth: 600) : null,
+                    constraints:
+                        isDesktop ? const BoxConstraints(maxWidth: 600) : null,
                     child: MouseRegion(
                       onEnter: (_) => setState(() => _isSearchHovered = true),
                       onExit: (_) => setState(() => _isSearchHovered = false),
                       child: TextField(
-                        controller: _searchController,
-                        onChanged: _filtrarOngs,
                         decoration: InputDecoration(
                           hintText: 'Pesquisar ONGs...',
                           hintStyle: TextStyle(
                             color: AppColors.cinzaClaro,
                             fontFamily: 'Poppins',
                             fontSize: isSmallScreen ? 14 : 16,
+                            fontWeight: FontWeight.bold,
                           ),
                           prefixIcon: Icon(
                             Icons.search,
                             color: AppColors.cinzaClaro,
                             size: isSmallScreen ? 20 : 24,
                           ),
-                          suffixIcon: _searchController.text.isNotEmpty
-                              ? IconButton(
-                                  icon: Icon(
-                                    Icons.clear,
-                                    color: AppColors.cinzaClaro,
-                                    size: isSmallScreen ? 20 : 24,
-                                  ),
-                                  onPressed: () {
-                                    _searchController.clear();
-                                    _filtrarOngs('');
-                                  },
-                                )
-                              : null,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                            borderSide: const BorderSide(
+                              color: AppColors.cinzaClaro,
+                            ),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                            borderSide: const BorderSide(
+                              color: AppColors.cinzaClaro,
+                            ),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: AppColors.cinzaClaro, width: 2),
+                            borderSide: const BorderSide(
+                              color: AppColors.cinzaClaro,
+                              width: 2,
+                            ),
                           ),
                           filled: true,
                           fillColor: Colors.white,
@@ -245,200 +240,235 @@ class _HomeState extends State<Home> {
             SliverPadding(
               padding: EdgeInsets.symmetric(
                 horizontal: isDesktop ? (screenWidth - 600) / 2 + 24 : 24,
-                vertical: 16
+                vertical: 16,
               ),
               sliver: SliverToBoxAdapter(
                 child: Container(
-                  constraints: isDesktop ? const BoxConstraints(maxWidth: 600) : null,
+                  constraints:
+                      isDesktop ? const BoxConstraints(maxWidth: 600) : null,
                   child: FutureBuilder<List<Ong>>(
                     future: _ongsFuture,
                     builder: (context, snapshot) {
                       if (snapshot.connectionState == ConnectionState.waiting) {
                         return const Center(
-                          child: CircularProgressIndicator(color: AppColors.cinzaClaro),
+                          child: CircularProgressIndicator(
+                            color: AppColors.cinzaClaro,
+                          ),
                         );
                       } else if (snapshot.hasError) {
-                        return const Center(child: Text('Erro ao carregar ONGs'));
+                        return const Center(
+                          child: Text('Erro ao carregar ONGs'),
+                        );
                       } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                        return const Center(child: Text('Nenhuma ONG encontrada'));
+                        return const Center(
+                          child: Text('Nenhuma ONG encontrada'),
+                        );
                       } else {
-                        // Usar lista filtrada se houver pesquisa, senão usar dados do snapshot
-                        final ongs = _searchController.text.isNotEmpty ? _ongsFiltradas : snapshot.data!;
-                        
-                        if (ongs.isEmpty && _searchController.text.isNotEmpty) {
-                          return Container(
-                            height: 300,
-                            child: Center(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.search_off,
-                                    size: 64,
-                                    color: AppColors.cinzaClaro,
-                                  ),
-                                  SizedBox(height: 16),
-                                  Text(
-                                    'Nenhuma ONG encontrada',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      fontSize: isSmallScreen ? 16 : 18,
-                                      fontFamily: 'Poppins',
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColors.cinzaEscuro,
-                                    ),
-                                  ),
-                                  SizedBox(height: 8),
-                                  Text(
-                                    'Tente pesquisar com outros termos',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      fontSize: isSmallScreen ? 14 : 16,
-                                      fontFamily: 'Poppins',
-                                      color: AppColors.cinzaClaro,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        }
-                        
+                        final ongs = snapshot.data!;
                         return Column(
-                          children: ongs.map((ong) {
-                            return Container(
-                              margin: EdgeInsets.only(bottom: isSmallScreen ? 16 : 24),
-                              padding: EdgeInsets.all(isSmallScreen ? 12 : 16),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(color: Colors.grey.shade300),
-                              ),
-                              child: Row(
-                                children: [
-                                  ClipRRect(
+                          children:
+                              ongs.map((ong) {
+                                return Container(
+                                  margin: EdgeInsets.only(
+                                    bottom: isSmallScreen ? 16 : 24,
+                                  ),
+                                  padding: EdgeInsets.all(
+                                    isSmallScreen ? 12 : 16,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
                                     borderRadius: BorderRadius.circular(8),
-                                    child: Image.asset(
-                                      ong.imagem,
-                                      width: isSmallScreen ? 60 : 80,
-                                      height: isSmallScreen ? 60 : 80,
-                                      fit: BoxFit.cover,
+                                    border: Border.all(
+                                      color: Colors.grey.shade300,
                                     ),
                                   ),
-                                  SizedBox(width: isSmallScreen ? 12 : 16),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Padding(
-                                          padding: const EdgeInsets.symmetric(vertical: 4),
-                                          child: Text(
-                                            ong.nome,
-                                            style: TextStyle(
-                                              fontFamily: 'Poppins',
-                                              fontWeight: FontWeight.bold,
-                                              fontSize: isSmallScreen ? 14 : 16,
-                                              color: AppColors.cinzaEscuro,
-                                            ),
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
+                                  child: Row(
+                                    children: [
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(8),
+                                        child: Image.asset(
+                                          ong.imagem,
+                                          width: isSmallScreen ? 60 : 80,
+                                          height: isSmallScreen ? 60 : 80,
+                                          fit: BoxFit.cover,
                                         ),
-                                        Row(
+                                      ),
+                                      SizedBox(width: isSmallScreen ? 12 : 16),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
-                                            Icon(
-                                              Icons.location_on,
-                                              size: isSmallScreen ? 14 : 16,
-                                              color: AppColors.verdeEscuro1
-                                            ),
-                                            const SizedBox(width: 4),
-                                            Expanded(
+                                            Padding(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    vertical: 4,
+                                                  ),
                                               child: Text(
-                                                ong.local,
+                                                ong.nome,
                                                 style: TextStyle(
                                                   fontFamily: 'Poppins',
-                                                  fontSize: isSmallScreen ? 10 : 12,
-                                                  color: AppColors.cinzaClaro,
+                                                  fontWeight: FontWeight.bold,
+                                                  fontSize:
+                                                      isSmallScreen ? 14 : 16,
+                                                  color: AppColors.cinzaEscuro,
                                                 ),
                                                 overflow: TextOverflow.ellipsis,
                                               ),
                                             ),
-                                          ],
-                                        ),
-                                        SizedBox(height: isSmallScreen ? 12 : 16),
-                                        Row(
-                                          mainAxisAlignment: MainAxisAlignment.end,
-                                          children: [
-                                            Flexible(
-                                              child: SizedBox(
-                                                width: isSmallScreen ? 80 : 96,
-                                                child: ElevatedButton(
-                                                  onPressed: () => Navigator.pushNamed(context, '/doar'),
-                                                  style: ElevatedButton.styleFrom(
-                                                    backgroundColor: AppColors.vermelhoEscuro1,
-                                                    shape: RoundedRectangleBorder(
-                                                      borderRadius: BorderRadius.circular(24),
-                                                    ),
-                                                    padding: EdgeInsets.symmetric(
-                                                      vertical: isSmallScreen ? 12 : 16
-                                                    ),
-                                                  ),
+                                            Row(
+                                              children: [
+                                                Icon(
+                                                  Icons.location_on,
+                                                  size: isSmallScreen ? 14 : 16,
+                                                  color: AppColors.verdeEscuro1,
+                                                ),
+                                                const SizedBox(width: 4),
+                                                Expanded(
                                                   child: Text(
-                                                    'DOAR',
+                                                    ong.local,
                                                     style: TextStyle(
                                                       fontFamily: 'Poppins',
-                                                      fontWeight: FontWeight.bold,
-                                                      fontSize: isSmallScreen ? 10 : 12,
+                                                      fontSize:
+                                                          isSmallScreen
+                                                              ? 10
+                                                              : 12,
+                                                      color:
+                                                          AppColors.cinzaClaro,
+                                                      fontWeight:
+                                                          FontWeight.bold,
                                                     ),
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
                                                   ),
                                                 ),
-                                              ),
+                                              ],
                                             ),
-                                            const SizedBox(width: 8),
-                                            Flexible(
-                                              child: SizedBox(
-                                                width: isSmallScreen ? 88 : 104,
-                                                child: ElevatedButton(
-                                                  onPressed: () => Navigator.push(
-                                                    context,
-                                                    MaterialPageRoute(
-                                                      builder: (context) => DetalhesOng(
-                                                        nomeOng: ong.nome,
-                                                        localOng: ong.local,
-                                                        imagemOng: ong.imagem,
+                                            SizedBox(
+                                              height: isSmallScreen ? 12 : 16,
+                                            ),
+                                            Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.end,
+                                              children: [
+                                                Flexible(
+                                                  child: SizedBox(
+                                                    width:
+                                                        isSmallScreen ? 80 : 96,
+                                                    child: ElevatedButton(
+                                                      onPressed:
+                                                          () =>
+                                                              Navigator.pushNamed(
+                                                                context,
+                                                                '/doar',
+                                                              ),
+                                                      style: ElevatedButton.styleFrom(
+                                                        backgroundColor:
+                                                            AppColors
+                                                                .vermelhoEscuro1,
+                                                        shape: RoundedRectangleBorder(
+                                                          borderRadius:
+                                                              BorderRadius.circular(
+                                                                24,
+                                                              ),
+                                                        ),
+                                                        padding:
+                                                            EdgeInsets.symmetric(
+                                                              vertical:
+                                                                  isSmallScreen
+                                                                      ? 12
+                                                                      : 16,
+                                                            ),
+                                                      ),
+                                                      child: Text(
+                                                        'DOAR',
+                                                        style: TextStyle(
+                                                          fontFamily: 'Poppins',
+                                                          fontWeight:
+                                                              FontWeight.bold,
+                                                          fontSize:
+                                                              isSmallScreen
+                                                                  ? 10
+                                                                  : 12,
+                                                        ),
                                                       ),
                                                     ),
                                                   ),
-                                                  style: ElevatedButton.styleFrom(
-                                                    backgroundColor: Colors.white,
-                                                    foregroundColor: AppColors.vermelhoEscuro1,
-                                                    shape: RoundedRectangleBorder(
-                                                      borderRadius: BorderRadius.circular(24),
-                                                      side: const BorderSide(color: AppColors.vermelhoEscuro1),
-                                                    ),
-                                                    padding: EdgeInsets.symmetric(
-                                                      vertical: isSmallScreen ? 12 : 16
-                                                    ),
-                                                  ),
-                                                  child: Text(
-                                                    'VER MAIS',
-                                                    style: TextStyle(
-                                                      fontFamily: 'Poppins',
-                                                      fontWeight: FontWeight.bold,
-                                                      fontSize: isSmallScreen ? 10 : 12,
+                                                ),
+                                                const SizedBox(width: 8),
+                                                Flexible(
+                                                  child: SizedBox(
+                                                    width:
+                                                        isSmallScreen
+                                                            ? 88
+                                                            : 104,
+                                                    child: ElevatedButton(
+                                                      onPressed:
+                                                          () => Navigator.push(
+                                                            context,
+                                                            MaterialPageRoute(
+                                                              builder:
+                                                                  (
+                                                                    context,
+                                                                  ) => DetalhesOng(
+                                                                    nomeOng:
+                                                                        ong.nome,
+                                                                    localOng:
+                                                                        ong.local,
+                                                                    imagemOng:
+                                                                        ong.imagem,
+                                                                  ),
+                                                            ),
+                                                          ),
+                                                      style: ElevatedButton.styleFrom(
+                                                        backgroundColor:
+                                                            Colors.white,
+                                                        foregroundColor:
+                                                            AppColors
+                                                                .vermelhoEscuro1,
+                                                        shape: RoundedRectangleBorder(
+                                                          borderRadius:
+                                                              BorderRadius.circular(
+                                                                24,
+                                                              ),
+                                                          side: const BorderSide(
+                                                            color:
+                                                                AppColors
+                                                                    .vermelhoEscuro1,
+                                                          ),
+                                                        ),
+                                                        padding:
+                                                            EdgeInsets.symmetric(
+                                                              vertical:
+                                                                  isSmallScreen
+                                                                      ? 12
+                                                                      : 16,
+                                                            ),
+                                                      ),
+                                                      child: Text(
+                                                        'VER MAIS',
+                                                        style: TextStyle(
+                                                          fontFamily: 'Poppins',
+                                                          fontWeight:
+                                                              FontWeight.bold,
+                                                          fontSize:
+                                                              isSmallScreen
+                                                                  ? 10
+                                                                  : 12,
+                                                        ),
+                                                      ),
                                                     ),
                                                   ),
                                                 ),
-                                              ),
+                                              ],
                                             ),
                                           ],
                                         ),
-                                      ],
-                                    ),
+                                      ),
+                                    ],
                                   ),
-                                ],
-                              ),
-                            );
-                          }).toList(),
+                                );
+                              }).toList(),
                         );
                       }
                     },

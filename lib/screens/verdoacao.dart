@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:app_doapego/utils/colors.dart';
+import 'package:app_doapego/services/donationservice.dart';
 
 class DonationData {
+  final int id;
   final String title;
   final String ong;
   final String status;
@@ -10,6 +12,7 @@ class DonationData {
   final List<String> categories;
 
   DonationData({
+    required this.id,
     required this.title,
     required this.ong,
     required this.status,
@@ -17,18 +20,38 @@ class DonationData {
     required this.imageUrls,
     required this.categories,
   });
+
+  factory DonationData.fromJson(Map<String, dynamic> json) {
+    return DonationData(
+      id: json["id"],
+      title: json["nome"] ?? "Sem título",
+      ong: json["ong"]?["nome"] ?? "ONG não informada",
+      status: json["status"] ?? "Sem status",
+      donationDate: json["dataDoacao"] ?? "",
+      imageUrls:
+          (json["imagens"] as List?)?.map((i) => i.toString()).toList() ?? [],
+      categories:
+          (json["categorias"] as List?)
+              ?.map((c) => c["nome"].toString())
+              .toList() ??
+          [],
+    );
+  }
 }
 
 class VerDoacao extends StatefulWidget {
-  const VerDoacao({super.key});
+  final int donationId;
+
+  const VerDoacao({super.key, required this.donationId});
 
   @override
   State<VerDoacao> createState() => _VerDoacaoPageState();
 }
 
 class _VerDoacaoPageState extends State<VerDoacao> {
-  int _selectedIndex = 1;
+  final DonationService _donationService = DonationService();
   late Future<DonationData> _donationData;
+  int _selectedIndex = 1;
 
   final List<String> maisFotosLinks = [
     'https://i.ebayimg.com/images/g/qvEAAOSwm15jtyYM/s-l1200.jpg',
@@ -44,21 +67,11 @@ class _VerDoacaoPageState extends State<VerDoacao> {
   }
 
   Future<DonationData> _fetchDonationData() async {
-    await Future.delayed(const Duration(seconds: 2));
-
-    // --- DESCOMENTE UMA DAS LINHAS ABAIXO PARA SIMULAR DIFERENTES CENÁRIOS DE ERRO ---
-    // throw Exception('Erro de conexão: Verifique sua internet.');
-    // throw Exception('Doação não encontrada. Pode ter sido removida ou o link está incorreto.');
-    // throw Exception('Ocorreu um erro inesperado ao carregar a doação. Tente novamente mais tarde.');
-
-    return DonationData(
-      title: '"Pelúcia de cabra"',
-      ong: 'Criança esperança e prosperidade',
-      status: 'Aguardando aprovação',
-      donationDate: '22/03/2021',
-      imageUrls: maisFotosLinks,
-      categories: ['Boneca'],
-    );
+    final response = await _donationService.getDonationById(widget.donationId);
+    if (response == null) {
+      throw Exception("Erro ao buscar doação");
+    }
+    return DonationData.fromJson(response);
   }
 
   void _onItemTapped(int index) {
@@ -174,50 +187,33 @@ class _VerDoacaoPageState extends State<VerDoacao> {
 
   bool _doacaoRemovida = false;
 
-  void _confirmarRemocaoDoacao() {
+  void _confirmarRemocaoDoacao(int id) {
     showDialog(
       context: context,
       builder:
           (context) => AlertDialog(
             title: const Text('Remover Doação'),
-            content: const Text(
-              'Tem certeza que deseja remover esta doação? Essa ação não poderá ser desfeita.',
-            ),
+            content: const Text('Tem certeza que deseja remover esta doação?'),
             actions: [
               TextButton(
-                onPressed: () => Navigator.of(context).pop(), // cancela
+                onPressed: () => Navigator.of(context).pop(),
                 child: const Text('Cancelar'),
               ),
               TextButton(
-                onPressed: () {
-                  Navigator.of(context).pop(); // fecha o diálogo de confirmação
-                  setState(() {
-                    _doacaoRemovida = true; // esconde conteúdo
-                  });
-
-                  // Mostra o diálogo de sucesso
-                  showDialog(
-                    context: context,
-                    builder:
-                        (context) => AlertDialog(
-                          title: const Text('Sucesso'),
-                          content: const Text('Doação removida com sucesso!'),
-                          actions: [
-                            TextButton(
-                              onPressed: () {
-                                Navigator.of(
-                                  context,
-                                ).pop(); // fecha o diálogo de sucesso
-                                // Navega para a tela Minhas Doações
-                                Navigator.of(
-                                  context,
-                                ).pushReplacementNamed('/minhasdoacoes');
-                              },
-                              child: const Text('OK'),
-                            ),
-                          ],
-                        ),
-                  );
+                onPressed: () async {
+                  Navigator.of(context).pop();
+                  final sucesso = await _donationService.deleteDonation(id);
+                  if (sucesso) {
+                    if (mounted) {
+                      Navigator.of(
+                        context,
+                      ).pushReplacementNamed("/minhasdoacoes");
+                    }
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text("Erro ao remover doação")),
+                    );
+                  }
                 },
                 child: const Text(
                   'Remover',
@@ -470,8 +466,6 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                 CrossAxisAlignment.end,
                                             children: [
                                               Container(
-                                                width: 42,
-                                                height: 42,
                                                 margin: const EdgeInsets.only(
                                                   top: 4,
                                                   right: 4,
@@ -496,11 +490,8 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                   icon: const Icon(
                                                     Icons.edit,
                                                     color: Colors.white,
-                                                    size: 18,
+                                                    size: 20,
                                                   ),
-                                                  padding: EdgeInsets.zero,
-                                                  constraints:
-                                                      const BoxConstraints(),
                                                   onPressed: () {
                                                     Navigator.pushNamed(
                                                       context,
@@ -509,17 +500,13 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                   },
                                                 ),
                                               ),
-                                              const SizedBox(height: 10),
+                                              const SizedBox(height: 4),
                                               Container(
-                                                width: 42,
-                                                height: 42,
                                                 margin: const EdgeInsets.only(
                                                   right: 4,
                                                 ),
                                                 decoration: BoxDecoration(
                                                   color: Colors.white,
-                                                  borderRadius:
-                                                      BorderRadius.circular(8),
                                                   boxShadow: [
                                                     BoxShadow(
                                                       color: Colors.grey
@@ -531,18 +518,20 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                       ),
                                                     ),
                                                   ],
+                                                  borderRadius:
+                                                      BorderRadius.circular(8),
                                                 ),
                                                 child: IconButton(
                                                   icon: const Icon(
                                                     Icons.delete,
                                                     color: Colors.red,
-                                                    size: 18,
+                                                    size: 20,
                                                   ),
-                                                  padding: EdgeInsets.zero,
-                                                  constraints:
-                                                      const BoxConstraints(),
                                                   onPressed:
-                                                      _confirmarRemocaoDoacao,
+                                                      () =>
+                                                          _confirmarRemocaoDoacao(
+                                                            donation.id,
+                                                          ),
                                                 ),
                                               ),
                                             ],
@@ -649,8 +638,6 @@ class _VerDoacaoPageState extends State<VerDoacao> {
 
                                         // Botão pequeno com sombra
                                         Container(
-                                          width: 40,
-                                          height: 40,
                                           decoration: BoxDecoration(
                                             color: Colors.white,
                                             borderRadius: BorderRadius.circular(
@@ -672,9 +659,11 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                               size: 20,
                                               color: AppColors.verdeEscuro1,
                                             ),
-                                            onPressed: () {},
-                                            padding: EdgeInsets.zero,
-                                            constraints: const BoxConstraints(),
+                                            onPressed: () {
+                                              // ação do botão aqui
+                                            },
+                                            padding: EdgeInsets.all(8),
+                                            constraints: BoxConstraints(),
                                           ),
                                         ),
                                       ],

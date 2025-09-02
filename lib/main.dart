@@ -17,6 +17,7 @@ import 'package:app_doapego/screens/minhasdoacoes.dart';
 import 'package:app_doapego/screens/meuperfil.dart';
 import 'package:app_doapego/screens/editarperfil.dart';
 import 'package:app_doapego/screens/detalhesong.dart';
+
 void main() {
   runApp(const DoapegoApp());
 }
@@ -92,7 +93,14 @@ class DoapegoApp extends StatelessWidget {
           );
         }
 
-        // Rotas estáticas
+        if (settings.name == '/verdoacao') {
+          final donationId = settings.arguments as int;
+          return MaterialPageRoute(
+            builder: (context) => VerDoacao(donationId: donationId),
+          );
+        }
+
+        // Rotas estáticas normais
         final routes = <String, WidgetBuilder>{
           '/onboarding': (context) => const OnboardingScreen(),
           '/login': (context) => LoginPage(),
@@ -100,7 +108,6 @@ class DoapegoApp extends StatelessWidget {
           '/configuracoes': (context) => const ConfiguracoesPage(),
           '/termos': (context) => const Termos(),
           '/doar': (context) => const Doar(),
-          '/verdoacao': (context) => const VerDoacao(),
           '/editardoacao': (context) => const EditarDoacao(),
           '/verificar': (context) => VerificacaoEmailPage(),
           '/recuperarsenha': (context) => RecuperacaoSenhaPage(),
@@ -116,7 +123,6 @@ class DoapegoApp extends StatelessWidget {
           return MaterialPageRoute(builder: routes[settings.name]!);
         }
 
-        // Página não encontrada
         return MaterialPageRoute(
           builder:
               (_) => const Scaffold(

@@ -16,7 +16,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     {
       'asset': 'assets/fotos/doe.png',
       'title': 'DOE ALEGRIA ÀS CRIANÇAS',
-      'text': 'No Doapego, você doa brinquedos para ONGs de forma fácil e segura.',
+      'text':
+          'No Doapego, você doa brinquedos para ONGs de forma fácil e segura.',
     },
     {
       'asset': 'assets/fotos/escolha.png',
@@ -26,7 +27,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     {
       'asset': 'assets/fotos/entrega.png',
       'title': 'ENTREGA COMBINADA',
-      'text': 'A ONG e você podem combinar como será a entrega. O Doapego só conecta vocês!',
+      'text':
+          'A ONG e você podem combinar como será a entrega. O Doapego só conecta vocês!',
     },
     {
       'asset': 'assets/fotos/faca.png',
@@ -73,7 +75,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     // Utilizando porcentagens para width e height do container da imagem
     final imageContainerWidth = screenWidth * 0.65;
     final imageContainerHeight = screenHeight * 0.25;
-    
+
     final buttonWidth = screenWidth * 0.32;
     final startButtonWidth = screenWidth * 0.48;
 
@@ -118,10 +120,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         ),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(16),
-                          child: Image.asset(
-                            page['asset'],
-                            fit: BoxFit.cover,
-                          ),
+                          child: Image.asset(page['asset'], fit: BoxFit.cover),
                         ),
                       ),
                       const SizedBox(height: 72),
@@ -148,6 +147,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             fontSize: 16,
                             color: AppColors.cinzaClaro,
                             fontFamily: 'Poppins',
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),
@@ -158,63 +158,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: _currentIndex == _pages.length - 1
-                  ? Center(
-                      child: SizedBox(
-                        width: startButtonWidth,
-                        height: 48,
-                        child: ElevatedButton(
-                          onPressed: _nextPage,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.vermelhoEscuro1,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(32),
-                            ),
-                            minimumSize: const Size.fromHeight(56),
-                            padding: EdgeInsets.zero,
-                          ),
-                          child: const Text(
-                            'COMEÇAR',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontFamily: 'Poppins',
-                              fontSize: 16,
-                            ),
-                          ),
-                        ),
-                      ),
-                    )
-                  : Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        SizedBox(
-                          width: buttonWidth,
-                          height: 48,
-                          child: OutlinedButton(
-                            onPressed: _skip,
-                            style: OutlinedButton.styleFrom(
-                              side: const BorderSide(
-                                  color: AppColors.vermelhoEscuro1, width: 2),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(32),
-                              ),
-                              minimumSize: const Size.fromHeight(56),
-                              padding: EdgeInsets.zero,
-                            ),
-                            child: const Text(
-                              'PULAR',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.vermelhoEscuro1,
-                                fontFamily: 'Poppins',
-                                fontSize: 16,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        SizedBox(
-                          width: buttonWidth,
+              child:
+                  _currentIndex == _pages.length - 1
+                      ? Center(
+                        child: SizedBox(
+                          width: startButtonWidth,
                           height: 48,
                           child: ElevatedButton(
                             onPressed: _nextPage,
@@ -227,18 +175,73 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               padding: EdgeInsets.zero,
                             ),
                             child: const Text(
-                              'PRÓXIMO',
+                              'COMEÇAR',
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
-                                color: Colors.white,
                                 fontFamily: 'Poppins',
                                 fontSize: 16,
                               ),
                             ),
                           ),
                         ),
-                      ],
-                    ),
+                      )
+                      : Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          SizedBox(
+                            width: buttonWidth,
+                            height: 48,
+                            child: OutlinedButton(
+                              onPressed: _skip,
+                              style: OutlinedButton.styleFrom(
+                                side: const BorderSide(
+                                  color: AppColors.vermelhoEscuro1,
+                                  width: 2,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(32),
+                                ),
+                                minimumSize: const Size.fromHeight(56),
+                                padding: EdgeInsets.zero,
+                              ),
+                              child: const Text(
+                                'PULAR',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.vermelhoEscuro1,
+                                  fontFamily: 'Poppins',
+                                  fontSize: 16,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          SizedBox(
+                            width: buttonWidth,
+                            height: 48,
+                            child: ElevatedButton(
+                              onPressed: _nextPage,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.vermelhoEscuro1,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(32),
+                                ),
+                                minimumSize: const Size.fromHeight(56),
+                                padding: EdgeInsets.zero,
+                              ),
+                              child: const Text(
+                                'PRÓXIMO',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                  fontFamily: 'Poppins',
+                                  fontSize: 16,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
             ),
             const SizedBox(height: 40),
             Row(
