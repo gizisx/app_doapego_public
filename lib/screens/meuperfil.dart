@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:app_doapego/utils/colors.dart';
 import 'package:app_doapego/screens/editarperfil.dart';
+import 'package:app_doapego/utils/custom_bottom_navbar.dart';
 
 class MeuPerfil extends StatefulWidget {
   const MeuPerfil({Key? key}) : super(key: key);
@@ -62,34 +63,57 @@ class _MeuPerfilState extends State<MeuPerfil> {
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final buttonWidth = screenWidth * 0.8;
+    final isSmallScreen = screenWidth < 360;
 
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
-        shadowColor: Colors.transparent,
-        elevation: 0,
-        toolbarHeight: 104,
-        leadingWidth: 88,
-        title: const Text(
-          'Meu Perfil',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontFamily: 'Poppins',
-            fontSize: 32,
-            fontWeight: FontWeight.w700,
-            color: AppColors.verdeEscuro1,
+      body: Column(
+        children: [
+          // Header
+          SafeArea(
+            child: Container(
+              padding: EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: isSmallScreen ? 16 : 24
+              ),
+              child: Stack(
+                children: [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: IconButton(
+                      icon: Icon(
+                        Icons.arrow_back_ios_new,
+                        color: AppColors.cinzaEscuro3,
+                        size: isSmallScreen ? 20 : 24,
+                      ),
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                    ),
+                  ),
+                  Center(
+                    child: Text(
+                      'Meu Perfil',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: isSmallScreen ? 24 : 32,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.verdeEscuro1,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-        ),
-        centerTitle: true,
-      ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8.0),
-          child: Column(
-            children: [
-              const SizedBox(height: 16),
+          // Content
+          Expanded(
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                child: Column(
+                  children: [
+                    const SizedBox(height: 16),
               Container(
                 margin: const EdgeInsets.symmetric(horizontal: 32),
                 padding: const EdgeInsets.all(16),
@@ -363,58 +387,17 @@ class _MeuPerfilState extends State<MeuPerfil> {
                   ],
                 ),
               ),
-              const SizedBox(height: 40),
-            ],
+                    const SizedBox(height: 40),
+                  ],
+                ),
+              ),
+            ),
           ),
-        ),
+        ],
       ),
-      bottomNavigationBar: Container(
-        height: 72,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withOpacity(0.3),
-              spreadRadius: 1,
-              blurRadius: 8,
-              offset: const Offset(0, -2),
-            ),
-          ],
-        ),
-        child: BottomNavigationBar(
-          currentIndex: _selectedIndex,
-          onTap: _onItemTapped,
-          backgroundColor: Colors.white,
-          selectedItemColor: AppColors.verdeEscuro1,
-          unselectedItemColor: Colors.grey,
-          elevation: 0,
-          selectedFontSize: 16,
-          unselectedFontSize: 14,
-          iconSize: 32,
-          type: BottomNavigationBarType.fixed,
-          items: [
-            BottomNavigationBarItem(
-              icon: Icon(
-                _selectedIndex == 0 ? Icons.home : Icons.home_outlined,
-              ),
-              label: 'Início',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(
-                _selectedIndex == 1
-                    ? Icons.volunteer_activism
-                    : Icons.volunteer_activism_outlined,
-              ),
-              label: 'Doações',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(
-                _selectedIndex == 2 ? Icons.person : Icons.person_outline,
-              ),
-              label: 'Perfil',
-            ),
-          ],
-        ),
+      bottomNavigationBar: CustomBottomNavBar(
+        selectedIndex: _selectedIndex,
+        onItemTapped: _onItemTapped,
       ),
     );
   }
