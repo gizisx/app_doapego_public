@@ -24,6 +24,11 @@ class _HomeState extends State<Home> {
   late Future<List<Ong>> _ongsFuture;
   int _selectedIndex = 0;
   bool _isSearchHovered = false;
+  
+  // Variáveis para pesquisa
+  List<Ong> _todasOngs = [];
+  List<Ong> _ongsFiltradas = [];
+  final TextEditingController _searchController = TextEditingController();
 
   @override
   void initState() {
@@ -51,26 +56,49 @@ class _HomeState extends State<Home> {
       if (response.statusCode == 200) {
         final List<dynamic> data = json.decode(response.body);
 
-        return data.map((item) => Ong(
+        final ongs = data.map((item) => Ong(
           nome: item['nome'],
           local: item['local'],
           imagem: item['imagem'],
         )).toList();
+        
+        // Salvar para pesquisa
+        _todasOngs = ongs;
+        _ongsFiltradas = ongs;
+        return ongs;
       } else {
         throw Exception('Erro ao carregar ONGs do servidor');
       }
     } catch (e) {
       print('Erro na requisição: $e');
       // Fallback com dados locais
-      return [
-        Ong(nome: 'Ong Simulada 1', local: 'São Paulo, SP', imagem: 'assets/fotos/brinquedo.jpg'),
-        Ong(nome: 'Ong Simulada 2', local: 'Rio de Janeiro, RJ', imagem: 'assets/fotos/brinquedo.jpg'),
-        Ong(nome: 'Teste 1', local: 'Rio de Janeiro, RJ', imagem: 'assets/fotos/brinquedo.jpg'),
-        Ong(nome: 'Ong Simulada 1', local: 'São Paulo, SP', imagem: 'assets/fotos/brinquedo.jpg'),
-        Ong(nome: 'Ong Simulada 2', local: 'Rio de Janeiro, RJ', imagem: 'assets/fotos/brinquedo.jpg'),
-        Ong(nome: 'Teste 1', local: 'Rio de Janeiro, RJ', imagem: 'assets/fotos/brinquedo.jpg'),
+      final ongs = [
+        Ong(nome: 'Criança Esperança', local: 'São Paulo, SP', imagem: 'assets/fotos/brinquedo.jpg'),
+        Ong(nome: 'Brinquedos do Bem', local: 'Rio de Janeiro, RJ', imagem: 'assets/fotos/brinquedo.jpg'),
+        Ong(nome: 'Ação Solidária', local: 'Belo Horizonte, MG', imagem: 'assets/fotos/brinquedo.jpg'),
+        Ong(nome: 'Amigos da Criança', local: 'Salvador, BA', imagem: 'assets/fotos/brinquedo.jpg'),
+        Ong(nome: 'Diversão para Todos', local: 'Brasília, DF', imagem: 'assets/fotos/brinquedo.jpg'),
+        Ong(nome: 'Esperança Renovada', local: 'Fortaleza, CE', imagem: 'assets/fotos/brinquedo.jpg'),
       ];
+      
+      // Salvar para pesquisa
+      _todasOngs = ongs;
+      _ongsFiltradas = ongs;
+      return ongs;
     }
+  }
+  
+  void _filtrarOngs(String query) {
+    setState(() {
+      if (query.isEmpty) {
+        _ongsFiltradas = _todasOngs;
+      } else {
+        _ongsFiltradas = _todasOngs.where((ong) =>
+          ong.nome.toLowerCase().contains(query.toLowerCase()) ||
+          ong.local.toLowerCase().contains(query.toLowerCase())
+        ).toList();
+      }
+    });
   }
 
   @override
@@ -164,6 +192,8 @@ class _HomeState extends State<Home> {
                       onEnter: (_) => setState(() => _isSearchHovered = true),
                       onExit: (_) => setState(() => _isSearchHovered = false),
                       child: TextField(
+                        controller: _searchController,
+                        onChanged: _filtrarOngs,
                         decoration: InputDecoration(
                           hintText: 'Pesquisar ONGs...',
                           hintStyle: TextStyle(
@@ -176,6 +206,19 @@ class _HomeState extends State<Home> {
                             color: AppColors.cinzaClaro,
                             size: isSmallScreen ? 20 : 24,
                           ),
+                          suffixIcon: _searchController.text.isNotEmpty
+                              ? IconButton(
+                                  icon: Icon(
+                                    Icons.clear,
+                                    color: AppColors.cinzaClaro,
+                                    size: isSmallScreen ? 20 : 24,
+                                  ),
+                                  onPressed: () {
+                                    _searchController.clear();
+                                    _filtrarOngs('');
+                                  },
+                                )
+                              : null,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),
                             borderSide: const BorderSide(color: AppColors.cinzaClaro),
@@ -219,7 +262,48 @@ class _HomeState extends State<Home> {
                       } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
                         return const Center(child: Text('Nenhuma ONG encontrada'));
                       } else {
-                        final ongs = snapshot.data!;
+                        // Usar lista filtrada se houver pesquisa, senão usar dados do snapshot
+                        final ongs = _searchController.text.isNotEmpty ? _ongsFiltradas : snapshot.data!;
+                        
+                        if (ongs.isEmpty && _searchController.text.isNotEmpty) {
+                          return Container(
+                            height: 300,
+                            child: Center(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.search_off,
+                                    size: 64,
+                                    color: AppColors.cinzaClaro,
+                                  ),
+                                  SizedBox(height: 16),
+                                  Text(
+                                    'Nenhuma ONG encontrada',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: isSmallScreen ? 16 : 18,
+                                      fontFamily: 'Poppins',
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.cinzaEscuro,
+                                    ),
+                                  ),
+                                  SizedBox(height: 8),
+                                  Text(
+                                    'Tente pesquisar com outros termos',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: isSmallScreen ? 14 : 16,
+                                      fontFamily: 'Poppins',
+                                      color: AppColors.cinzaClaro,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }
+                        
                         return Column(
                           children: ongs.map((ong) {
                             return Container(

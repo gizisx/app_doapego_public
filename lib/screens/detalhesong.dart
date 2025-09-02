@@ -54,14 +54,24 @@ class _DetalhesOngState extends State<DetalhesOng> {
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
-            backgroundColor: Colors.white,
-            surfaceTintColor: Colors.white,
+            backgroundColor: Colors.transparent,
+            surfaceTintColor: Colors.transparent,
             shadowColor: Colors.transparent,
             elevation: 0,
             scrolledUnderElevation: 0,
             toolbarHeight: isSmallScreen ? 80 : 104,
             automaticallyImplyLeading: false,
             pinned: false,
+            leading: IconButton(
+              icon: Icon(
+                Icons.arrow_back_ios_new,
+                color: AppColors.cinzaEscuro3,
+                size: isSmallScreen ? 20 : 24,
+              ),
+              onPressed: () {
+                Navigator.pop(context);
+              },
+            ),
             title: Text(
               'Detalhes da ONG',
               textAlign: TextAlign.center,

@@ -138,13 +138,36 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
                     }
                     if (!snapshot.hasData || snapshot.data!.isEmpty) {
                       return Center(
-                        child: Text(
-                          'Nenhuma doação encontrada.',
-                          style: TextStyle(
-                            fontSize: isSmallScreen ? 14 : 16,
-                            fontFamily: 'Poppins',
-                            color: AppColors.cinzaClaro,
-                          ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.toys,
+                              size: isSmallScreen ? 80 : 100,
+                              color: AppColors.cinzaClaro.withOpacity(0.5),
+                            ),
+                            SizedBox(height: isSmallScreen ? 16 : 24),
+                            Text(
+                              'Nenhuma doação encontrada',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: isSmallScreen ? 16 : 18,
+                                fontFamily: 'Poppins',
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.cinzaEscuro,
+                              ),
+                            ),
+                            SizedBox(height: 8),
+                            Text(
+                              'Que tal espalhar alegria?\nFaça sua primeira doação!',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: isSmallScreen ? 14 : 16,
+                                fontFamily: 'Poppins',
+                                color: AppColors.cinzaClaro,
+                              ),
+                            ),
+                          ],
                         ),
                       );
                     }
