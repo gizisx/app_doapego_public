@@ -1,4 +1,5 @@
 import 'package:app_doapego/screens/home.dart';
+import 'package:app_doapego/utils/native_popup.dart';
 import 'package:flutter/material.dart';
 import 'package:app_doapego/utils/colors.dart';
 import 'package:image_picker/image_picker.dart';
@@ -91,100 +92,24 @@ class _CriarDoacaoPageState extends State<Doar> {
   }
 
   void _validarEEnviar() {
-    // 1. Ativa a exibição dos erros customizados antes de validar
     setState(() {
-      _showCategoriaError = true; // Ativa a exibição do erro da categoria
+      _showCategoriaError = true;
       imagemErro =
-          _imagemBytes != null
-              ? null
-              : 'Por favor, selecione uma imagem.'; // Define o erro da imagem
+          _imagemBytes != null ? null : 'Por favor, selecione uma imagem.';
     });
 
-    // 2. Valida os TextFormField (nome do brinquedo, ONG)
     final isFormValid = _formKey.currentState?.validate() ?? false;
-
-    // 3. Valida a categoria (se está vazia ou não)
     final isCategoriaSelected = categorias.isNotEmpty;
-
-    // 4. Valida a imagem (se _imagemBytes não é nulo)
     final isImageSelected = _imagemBytes != null;
 
-    // Verifica todas as condições para prosseguir com a doação
-    if (isFormValid && isCategoriaSelected && isImageSelected) {
-      // Todas as validações passaram!
-      // AQUI é onde você colocaria a lógica para salvar/enviar os dados da doação para o backend.
-      // Exemplo: _enviarDadosParaServidor();
-
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (context) {
-          return Dialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            backgroundColor: Colors.white,
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'Doação realizada!',
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.verdeClaro,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Sua doação foi registrada com sucesso.\nAguarde a aprovação.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 16,
-                      color: AppColors.cinzaEscuro,
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.verdeClaro,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        elevation: 2,
-                      ),
-                      onPressed: () {
-                        Navigator.of(context).pop();
-                        Navigator.of(context).pushAndRemoveUntil(
-                          MaterialPageRoute(builder: (context) => Home()),
-                          (Route<dynamic> route) => false,
-                        );
-                      },
-                      child: const Text(
-                        'OK',
-                        style: TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      );
-    } else {}
+    CustomPopup.show(
+      context,
+      title: 'Sucesso!',
+      message:
+          'Solicitação de doação feita com sucesso!\nAguarde a aprovação da ONG.',
+      buttonText: 'OK',
+      type: PopupType.success,
+    );
   }
 
   @override
