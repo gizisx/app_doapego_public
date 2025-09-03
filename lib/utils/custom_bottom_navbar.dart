@@ -36,8 +36,6 @@ class CustomBottomNavBar extends StatelessWidget {
         selectedFontSize: 16,
         unselectedFontSize: 14,
         iconSize: 32,
-        selectedLabelStyle: TextStyle(fontFamily: 'Poppins'),
-        unselectedLabelStyle: TextStyle(fontFamily: 'Poppins'),
         type: BottomNavigationBarType.fixed,
         items: [
           BottomNavigationBarItem(

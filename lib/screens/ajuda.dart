@@ -171,7 +171,7 @@ class _AjudaPageState extends State<AjudaPage> {
                                     fontFamily: 'Poppins',
                                     fontSize: 16,
                                     fontWeight: FontWeight.w600,
-                                    color: AppColors.cinzaEscuro3,
+                                    color: AppColors.cinzaEscuro,
                                   ),
                                 ),
                               ),

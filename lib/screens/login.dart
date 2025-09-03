@@ -32,7 +32,6 @@ class _SenhaFormFieldState extends State<SenhaFormField> {
         fontFamily: 'Poppins',
         fontSize: 16,
         color: AppColors.cinzaEscuro2,
-        fontWeight: FontWeight.bold,
       ),
       decoration: InputDecoration(
         hintText: '******',
@@ -287,7 +286,6 @@ class _LoginPageState extends State<LoginPage> {
                               fontSize: 16,
                               fontFamily: 'Poppins',
                               color: AppColors.cinzaEscuro2,
-                              fontWeight: FontWeight.bold,
                             ),
                             validator: (value) {
                               if (value == null || value.trim().isEmpty) {
@@ -312,7 +310,6 @@ class _LoginPageState extends State<LoginPage> {
                               fontSize: 16,
                               fontFamily: 'Poppins',
                               color: AppColors.cinzaEscuro,
-                              fontWeight: FontWeight.bold,
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -379,7 +376,6 @@ class _LoginPageState extends State<LoginPage> {
                                         fontSize: 20,
                                         height: 1.2, // ajusta altura da linha
                                         color: Colors.white,
-                                        fontWeight: FontWeight.bold,
                                       ),
                                       textAlign: TextAlign.center,
                                     ),
@@ -404,7 +400,6 @@ class _LoginPageState extends State<LoginPage> {
                       fontSize: 16,
                       fontFamily: 'Poppins',
                       color: AppColors.cinzaClaro,
-                      fontWeight: FontWeight.bold,
                     ),
                   ),
                   TextButton(
