@@ -94,19 +94,6 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
               ),
               child: Stack(
                 children: [
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: IconButton(
-                      icon: Icon(
-                        Icons.arrow_back_ios_new,
-                        color: AppColors.cinzaEscuro3,
-                        size: isSmallScreen ? 20 : 24,
-                      ),
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
-                    ),
-                  ),
                   Center(
                     child: Text(
                       'Minhas Doações',
