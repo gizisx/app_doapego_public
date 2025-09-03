@@ -119,12 +119,12 @@ class _AjudaPageState extends State<AjudaPage> {
         child: Column(
           children: [
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Ajuda',
               style: TextStyle(
                 fontFamily: 'Poppins',
-                fontSize: 32,
-                fontWeight: FontWeight.bold,
+                fontSize: MediaQuery.of(context).size.width < 360 ? 24 : 32,
+                fontWeight: FontWeight.w700,
                 color: AppColors.verdeEscuro1,
               ),
             ),

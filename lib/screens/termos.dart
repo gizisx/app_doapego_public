@@ -86,7 +86,7 @@ class _TermosState extends State<Termos> {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: 'Poppins',
-                fontSize: scaleWidth(32),
+                fontSize: screenWidth < 360 ? 24 : 32,
                 fontWeight: FontWeight.w700,
                 color: AppColors.verdeEscuro1,
               ),

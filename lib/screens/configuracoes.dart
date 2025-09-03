@@ -153,6 +153,7 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
     // Obter as dimensões da tela
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
+    final isSmallScreen = screenWidth < 360;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -167,44 +168,21 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
             child: IntrinsicHeight(
               child: Column(
                 children: [
-                  const SizedBox(height: 32),
-                  Stack(
-                    children: [
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: IconButton(
-                          icon: const Icon(
-                            Icons.arrow_back_ios_new,
-                            color: AppColors.cinzaEscuro3,
-                            size: 24,
-                          ),
-                          onPressed: () {
-                            Navigator.pop(context);
-                          },
+                  // Header
+                  Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: isSmallScreen ? 16 : 24
+                    ),
+                    child: Center(
+                      child: Text(
+                        'Configurações',
+                        style: TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: isSmallScreen ? 24 : 32,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.verdeEscuro1,
                         ),
-                      ),
-                      const Center(
-                        child: Text(
-                          'DOAPEGO',
-                          style: TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                            fontFamily: 'Nunito',
-                            color: AppColors.amareloClaro,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                  const Center(
-                    child: Text(
-                      'Configurações',
-                      style: TextStyle(
-                        fontSize: 32,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.verdeEscuro1,
-                        fontFamily: 'Poppins',
                       ),
                     ),
                   ),

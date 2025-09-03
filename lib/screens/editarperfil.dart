@@ -372,12 +372,12 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
           ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           "Editar Perfil",
           style: TextStyle(
             fontFamily: "Poppins",
             fontWeight: FontWeight.w700,
-            fontSize: 28,
+            fontSize: larguraTela < 360 ? 24 : 32,
             color: AppColors.verdeEscuro1,
           ),
         ),
