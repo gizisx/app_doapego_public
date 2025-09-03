@@ -1,5 +1,4 @@
 import 'package:app_doapego/screens/home.dart';
-import 'package:app_doapego/utils/native_popup.dart';
 import 'package:flutter/material.dart';
 import 'package:app_doapego/utils/colors.dart';
 import 'package:image_picker/image_picker.dart';
@@ -8,6 +7,7 @@ import 'package:flutter/foundation.dart'
     show Uint8List, kIsWeb; // Import para checar se é web
 import 'package:dotted_border/dotted_border.dart';
 import 'package:app_doapego/utils/custom_bottom_navbar.dart';
+import 'package:app_doapego/widgets/custom_popup.dart';
 
 class Doar extends StatefulWidget {
   const Doar({super.key});
@@ -87,7 +87,7 @@ class _CriarDoacaoPageState extends State<Doar> {
     if (index == 0) {
       Navigator.pushNamed(context, '/home');
     } else if (index == 2) {
-      Navigator.pushNamed(context, '/configuracoes');
+      Navigator.pushNamed(context, '/meuperfil');
     }
   }
 
@@ -102,13 +102,19 @@ class _CriarDoacaoPageState extends State<Doar> {
     final isCategoriaSelected = categorias.isNotEmpty;
     final isImageSelected = _imagemBytes != null;
 
-    CustomPopup.show(
-      context,
-      title: 'Sucesso!',
-      message:
-          'Solicitação de doação feita com sucesso!\nAguarde a aprovação da ONG.',
-      buttonText: 'OK',
-      type: PopupType.success,
+    showDialog(
+      context: context,
+      builder:
+          (_) => CustomPopup(
+            title: "SUCESSO!",
+            message:
+                "Solicitação de doação feita com sucesso! Aguarde a aprovação da ONG",
+            type: PopupType.success,
+            onConfirm: () {
+              Navigator.pop(context); // fecha o popup
+              Navigator.pushReplacementNamed(context, '/minhasdoacoes');
+            },
+          ),
     );
   }
 
