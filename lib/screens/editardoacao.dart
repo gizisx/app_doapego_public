@@ -3,6 +3,7 @@ import 'package:app_doapego/utils/colors.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:io' show File;
 import 'package:image_picker/image_picker.dart';
+import 'package:app_doapego/widgets/custom_popup.dart';
 
 class EditarDoacao extends StatefulWidget {
   const EditarDoacao({super.key});
@@ -586,7 +587,7 @@ class _EditarDoacaoState extends State<EditarDoacao> {
     if (index == 0) {
       Navigator.pushNamed(context, '/home');
     } else if (index == 2) {
-      Navigator.pushNamed(context, '/configuracoes');
+      Navigator.pushNamed(context, '/meuperfil');
     }
   }
 
@@ -1010,74 +1011,24 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                                             if (categorias.isNotEmpty) {
                                               showDialog(
                                                 context: context,
-                                                builder: (context) {
-                                                  return Dialog(
-                                                    shape: RoundedRectangleBorder(
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                            20,
-                                                          ),
+                                                barrierDismissible: false,
+                                                builder:
+                                                    (_) => CustomPopup(
+                                                      title: "OPS!",
+                                                      message:
+                                                          "Só pode escolher uma categoria",
+                                                      type: PopupType.error,
+                                                      onConfirm:
+                                                          () =>
+                                                              Navigator.of(
+                                                                context,
+                                                              ).pop(), // fecha o popup
+                                                      onCancel:
+                                                          () =>
+                                                              Navigator.of(
+                                                                context,
+                                                              ).pop(), // opcional, fecha também
                                                     ),
-                                                    backgroundColor:
-                                                        Colors.white,
-                                                    child: Padding(
-                                                      padding: EdgeInsets.all(
-                                                        horizontalPadding,
-                                                      ),
-                                                      child: Column(
-                                                        mainAxisSize:
-                                                            MainAxisSize.min,
-                                                        children: [
-                                                          Text(
-                                                            'Só pode escolher uma categoria',
-                                                            style: TextStyle(
-                                                              fontSize:
-                                                                  screenWidth *
-                                                                  0.045,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .bold,
-                                                              fontFamily:
-                                                                  'Poppins',
-                                                              color:
-                                                                  AppColors
-                                                                      .verdeEscuro1,
-                                                            ),
-                                                          ),
-                                                          SizedBox(
-                                                            height:
-                                                                verticalSpacing,
-                                                          ),
-                                                          ElevatedButton(
-                                                            style: ElevatedButton.styleFrom(
-                                                              backgroundColor:
-                                                                  AppColors
-                                                                      .verdeClaro,
-                                                              shape: RoundedRectangleBorder(
-                                                                borderRadius:
-                                                                    BorderRadius.circular(
-                                                                      12,
-                                                                    ),
-                                                              ),
-                                                            ),
-                                                            onPressed:
-                                                                () =>
-                                                                    Navigator.pop(
-                                                                      context,
-                                                                    ),
-                                                            child: Text(
-                                                              'OK',
-                                                              style: TextStyle(
-                                                                fontFamily:
-                                                                    'Poppins',
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  );
-                                                },
                                               );
                                             } else {
                                               setState(() {
@@ -1150,63 +1101,24 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                                 // salvarDoacao();
                                 showDialog(
                                   context: context,
-                                  builder: (BuildContext context) {
-                                    return Dialog(
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(20),
+                                  barrierDismissible: false,
+                                  builder:
+                                      (_) => CustomPopup(
+                                        title: "Sucesso!",
+                                        message:
+                                            "Alterações salvas com sucesso!",
+                                        type: PopupType.success,
+                                        onConfirm: () {
+                                          Navigator.of(
+                                            context,
+                                          ).pop(); // fecha o popup
+                                          Navigator.pushNamedAndRemoveUntil(
+                                            context,
+                                            '/verdoacao', // aqui você coloca a rota da tela VerDoacao
+                                            (route) => false,
+                                          );
+                                        },
                                       ),
-                                      child: Padding(
-                                        padding: EdgeInsets.all(
-                                          screenWidth * 0.05,
-                                        ),
-                                        child: Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Icon(
-                                              Icons.check_circle_outline,
-                                              size: screenWidth * 0.15,
-                                              color: AppColors.verdeClaro,
-                                            ),
-                                            SizedBox(
-                                              height: screenWidth * 0.04,
-                                            ),
-                                            Text(
-                                              'Doação atualizada com sucesso!',
-                                              textAlign: TextAlign.center,
-                                              style: TextStyle(
-                                                fontFamily: 'Poppins',
-                                                fontSize: screenWidth * 0.045,
-                                                fontWeight: FontWeight.bold,
-                                                color: AppColors.verdeEscuro1,
-                                              ),
-                                            ),
-                                            SizedBox(
-                                              height: screenWidth * 0.05,
-                                            ),
-                                            ElevatedButton(
-                                              style: ElevatedButton.styleFrom(
-                                                backgroundColor:
-                                                    AppColors.verdeClaro,
-                                                shape: RoundedRectangleBorder(
-                                                  borderRadius:
-                                                      BorderRadius.circular(12),
-                                                ),
-                                              ),
-                                              onPressed: () {
-                                                Navigator.of(context).pop();
-                                              },
-                                              child: Text(
-                                                'OK',
-                                                style: TextStyle(
-                                                  fontFamily: 'Poppins',
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    );
-                                  },
                                 );
                               }
                             });

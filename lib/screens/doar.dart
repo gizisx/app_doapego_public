@@ -93,7 +93,7 @@ class _CriarDoacaoPageState extends State<Doar> {
 
   void _validarEEnviar() {
     setState(() {
-      _showCategoriaError = true;
+      _showCategoriaError = categorias.isEmpty;
       imagemErro =
           _imagemBytes != null ? null : 'Por favor, selecione uma imagem.';
     });
@@ -102,20 +102,37 @@ class _CriarDoacaoPageState extends State<Doar> {
     final isCategoriaSelected = categorias.isNotEmpty;
     final isImageSelected = _imagemBytes != null;
 
-    showDialog(
-      context: context,
-      builder:
-          (_) => CustomPopup(
-            title: "SUCESSO!",
-            message:
-                "Solicitação de doação feita com sucesso! Aguarde a aprovação da ONG",
-            type: PopupType.success,
-            onConfirm: () {
-              Navigator.pop(context); // fecha o popup
-              Navigator.pushReplacementNamed(context, '/minhasdoacoes');
-            },
-          ),
-    );
+    if (isFormValid && isCategoriaSelected && isImageSelected) {
+      // Se tudo estiver correto, mostra popup de sucesso
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder:
+            (_) => CustomPopup(
+              title: "Sucesso!",
+              message:
+                  "Solicitação de doação feita com sucesso! Aguarde a aprovação da ONG",
+              type: PopupType.success,
+              onConfirm: () {
+                Navigator.of(context).pop(); // fecha o popup
+                Navigator.pushReplacementNamed(context, '/minhasdoacoes');
+              },
+            ),
+      );
+    } else {
+      // Se faltar algum campo, mostra popup de erro
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder:
+            (_) => CustomPopup(
+              title: "Erro!",
+              message: "Por favor, preencha todos os campos obrigatórios.",
+              type: PopupType.error,
+              onConfirm: () => Navigator.of(context).pop(),
+            ),
+      );
+    }
   }
 
   @override
@@ -620,83 +637,23 @@ class _CriarDoacaoPageState extends State<Doar> {
                                       if (categorias.isNotEmpty) {
                                         showDialog(
                                           context: context,
-                                          builder: (context) {
-                                            return Dialog(
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(16),
+                                          builder:
+                                              (context) => CustomPopup(
+                                                title: "OPS!",
+                                                message:
+                                                    "Você só pode escolher uma categoria!",
+                                                type: PopupType.error,
+                                                onCancel:
+                                                    () =>
+                                                        Navigator.of(
+                                                          context,
+                                                        ).pop(), // botão Cancelar
+                                                onConfirm:
+                                                    () =>
+                                                        Navigator.of(
+                                                          context,
+                                                        ).pop(), // botão Confirmar
                                               ),
-                                              child: Padding(
-                                                padding: const EdgeInsets.all(
-                                                  24,
-                                                ),
-                                                child: Column(
-                                                  mainAxisSize:
-                                                      MainAxisSize.min,
-                                                  children: [
-                                                    const Text(
-                                                      'Atenção!',
-                                                      style: TextStyle(
-                                                        fontFamily: 'Poppins',
-                                                        fontSize: 24,
-                                                        fontWeight:
-                                                            FontWeight.bold,
-                                                        color:
-                                                            AppColors
-                                                                .vermelhoClaro,
-                                                      ),
-                                                    ),
-                                                    const SizedBox(height: 16),
-                                                    const Text(
-                                                      'Você só pode escolher uma categoria!',
-                                                      textAlign:
-                                                          TextAlign.center,
-                                                      style: TextStyle(
-                                                        fontFamily: 'Poppins',
-                                                        fontSize: 16,
-                                                        color:
-                                                            AppColors
-                                                                .cinzaEscuro,
-                                                      ),
-                                                    ),
-                                                    const SizedBox(height: 24),
-                                                    ElevatedButton(
-                                                      onPressed:
-                                                          () =>
-                                                              Navigator.of(
-                                                                context,
-                                                              ).pop(),
-                                                      style: ElevatedButton.styleFrom(
-                                                        backgroundColor:
-                                                            AppColors
-                                                                .verdeClaro,
-                                                        shape: RoundedRectangleBorder(
-                                                          borderRadius:
-                                                              BorderRadius.circular(
-                                                                16,
-                                                              ),
-                                                        ),
-                                                        padding:
-                                                            const EdgeInsets.symmetric(
-                                                              vertical: 16,
-                                                            ),
-                                                      ),
-                                                      child: const Text(
-                                                        'OK',
-                                                        style: TextStyle(
-                                                          fontFamily: 'Poppins',
-                                                          fontSize: 16,
-                                                          fontWeight:
-                                                              FontWeight.bold,
-                                                          color: Colors.white,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                            );
-                                          },
                                         );
                                       } else {
                                         setState(() {
@@ -863,7 +820,7 @@ class _CriarDoacaoPageState extends State<Doar> {
                 ),
               ),
 
-              const SizedBox(height: 40),
+              const SizedBox(height: 24),
             ],
           ),
         ),

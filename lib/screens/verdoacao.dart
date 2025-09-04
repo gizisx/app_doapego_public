@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:app_doapego/utils/colors.dart';
+import 'package:app_doapego/widgets/custom_popup.dart';
 
 class DonationData {
   final String title;
@@ -69,7 +70,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
     if (index == 0) {
       Navigator.pushNamed(context, '/home');
     } else if (index == 2) {
-      Navigator.pushNamed(context, '/configuracoes');
+      Navigator.pushNamed(context, '/meuperfil');
     }
   }
 
@@ -174,59 +175,59 @@ class _VerDoacaoPageState extends State<VerDoacao> {
 
   bool _doacaoRemovida = false;
 
-  void _confirmarRemocaoDoacao() {
-    showDialog(
-      context: context,
-      builder:
-          (context) => AlertDialog(
-            title: const Text('Remover Doação'),
-            content: const Text(
-              'Tem certeza que deseja remover esta doação? Essa ação não poderá ser desfeita.',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(), // cancela
-                child: const Text('Cancelar'),
+  Future<void> _deleteDoacao(String doacaoId) async {
+    bool confirmed =
+        await showDialog<bool>(
+          context: context,
+          barrierDismissible: false,
+          builder:
+              (_) => CustomPopup(
+                title: "Atenção!",
+                message: "Você tem certeza que deseja remover essa doação?",
+                type: PopupType.warning,
+                onCancel: () => Navigator.of(context).pop(false),
+                onConfirm: () => Navigator.of(context).pop(true),
               ),
-              TextButton(
-                onPressed: () {
-                  Navigator.of(context).pop(); // fecha o diálogo de confirmação
-                  setState(() {
-                    _doacaoRemovida = true; // esconde conteúdo
-                  });
+        ) ??
+        false;
 
-                  // Mostra o diálogo de sucesso
-                  showDialog(
-                    context: context,
-                    builder:
-                        (context) => AlertDialog(
-                          title: const Text('Sucesso'),
-                          content: const Text('Doação removida com sucesso!'),
-                          actions: [
-                            TextButton(
-                              onPressed: () {
-                                Navigator.of(
-                                  context,
-                                ).pop(); // fecha o diálogo de sucesso
-                                // Navega para a tela Minhas Doações
-                                Navigator.of(
-                                  context,
-                                ).pushReplacementNamed('/minhasdoacoes');
-                              },
-                              child: const Text('OK'),
-                            ),
-                          ],
-                        ),
-                  );
-                },
-                child: const Text(
-                  'Remover',
-                  style: TextStyle(color: Colors.red),
-                ),
-              ),
-            ],
-          ),
-    );
+    if (!confirmed) return;
+
+    try {
+      // Lógica de remoção (temporária)
+      await Future.delayed(const Duration(milliseconds: 300));
+
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder:
+            (_) => CustomPopup(
+              title: "Sucesso!",
+              message: "Doação removida com sucesso.",
+              type: PopupType.success,
+              onConfirm: () {
+                Navigator.of(context).pop(); // fecha o popup
+                Navigator.pushNamedAndRemoveUntil(
+                  context,
+                  '/minhasdoacoes',
+                  (route) => false,
+                ); // vai pra tela MinhasDoacoes
+              },
+            ),
+      );
+    } catch (error) {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder:
+            (_) => CustomPopup(
+              title: "Erro!",
+              message: "Erro ao remover a doação. Tente novamente.",
+              type: PopupType.error,
+              onConfirm: () => Navigator.of(context).pop(),
+            ),
+      );
+    }
   }
 
   @override
@@ -542,7 +543,9 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                   constraints:
                                                       const BoxConstraints(),
                                                   onPressed:
-                                                      _confirmarRemocaoDoacao,
+                                                      () => _deleteDoacao(
+                                                        "dummy_id",
+                                                      ),
                                                 ),
                                               ),
                                             ],
@@ -672,7 +675,13 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                               size: 20,
                                               color: AppColors.verdeEscuro1,
                                             ),
-                                            onPressed: () {},
+                                            onPressed: () {
+                                              Navigator.pushNamed(
+                                                context,
+                                                '/detalhesong',
+                                              );
+                                            },
+
                                             padding: EdgeInsets.zero,
                                             constraints: const BoxConstraints(),
                                           ),

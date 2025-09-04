@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:app_doapego/utils/colors.dart';
 import 'package:app_doapego/services/authservice.dart';
+import 'package:app_doapego/widgets/custom_popup.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -104,41 +105,11 @@ class _LoginPageState extends State<LoginPage> {
       context: context,
       barrierDismissible: false,
       builder:
-          (context) => AlertDialog(
-            backgroundColor: Colors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            title: const Text(
-              "Atenção",
-              style: TextStyle(
-                color: AppColors.verdeEscuro1,
-                fontFamily: 'Poppins',
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            content: Text(
-              message,
-              style: const TextStyle(
-                color: AppColors.cinzaEscuro,
-                fontFamily: 'Poppins',
-              ),
-            ),
-            actions: [
-              TextButton(
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.vermelhoEscuro1,
-                ),
-                onPressed: () => Navigator.of(context).pop(),
-                child: const Text(
-                  "OK",
-                  style: TextStyle(
-                    fontFamily: 'Poppins',
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ],
+          (context) => CustomPopup(
+            title: "Atenção",
+            message: message,
+            type: PopupType.error,
+            onConfirm: () => Navigator.of(context).pop(), // fecha o popup
           ),
     );
   }

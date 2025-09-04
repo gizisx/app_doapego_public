@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:app_doapego/utils/colors.dart';
 import 'package:app_doapego/utils/custom_bottom_navbar.dart';
+import 'package:app_doapego/widgets/custom_popup.dart';
 
 class ConfiguracoesPage extends StatefulWidget {
   const ConfiguracoesPage({super.key});
@@ -25,51 +26,18 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
   }
 
   // Função genérica para exibir um diálogo de confirmação.
-  Future<bool> _confirmAction() async {
+  Future<bool> _confirmAction(String message) async {
     return await showDialog<bool>(
           context: context,
-          barrierDismissible: false, // o usuário não pode fechar tocando fora
-          builder: (BuildContext context) {
-            return AlertDialog(
-              title: const Text(
-                'Confirmação',
-                style: TextStyle(
-                  fontFamily: 'Poppins',
-                  fontWeight: FontWeight.bold,
-                ),
+          barrierDismissible: false,
+          builder:
+              (_) => CustomPopup(
+                title: "Atenção!",
+                message: message,
+                type: PopupType.warning,
+                onCancel: () => Navigator.of(context).pop(false),
+                onConfirm: () => Navigator.of(context).pop(true),
               ),
-              content: const Text(
-                'Você tem certeza que deseja prosseguir?',
-                style: TextStyle(fontFamily: 'Poppins'),
-              ),
-              actions: <Widget>[
-                TextButton(
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.vermelhoEscuro1,
-                  ),
-                  onPressed: () {
-                    Navigator.of(context).pop(false);
-                  },
-                  child: const Text(
-                    'CANCELAR',
-                    style: TextStyle(fontFamily: 'Poppins'),
-                  ),
-                ),
-                TextButton(
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.verdeEscuro1,
-                  ),
-                  onPressed: () {
-                    Navigator.of(context).pop(true);
-                  },
-                  child: const Text(
-                    'CONFIRMAR',
-                    style: TextStyle(fontFamily: 'Poppins'),
-                  ),
-                ),
-              ],
-            );
-          },
         ) ??
         false;
   }
@@ -78,59 +46,56 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
   Future<void> _showSuccessDialog(String message, VoidCallback onOk) async {
     await showDialog<void>(
       context: context,
-      barrierDismissible: false, // o usuário não pode fechar tocando fora
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text(
-            'Sucesso',
-            style: TextStyle(
-              fontFamily: 'Poppins',
-              fontWeight: FontWeight.bold,
-            ),
+      barrierDismissible: false,
+      builder:
+          (_) => CustomPopup(
+            title: "Sucesso!",
+            message: message,
+            type: PopupType.success,
+            onConfirm: () {
+              Navigator.of(context).pop();
+              onOk();
+            },
           ),
-          content: Text(message, style: const TextStyle(fontFamily: 'Poppins')),
-          actions: <Widget>[
-            TextButton(
-              style: TextButton.styleFrom(
-                foregroundColor: AppColors.verdeEscuro1,
-              ),
-              onPressed: () {
-                Navigator.of(context).pop();
-                onOk();
-              },
-              child: const Text('OK', style: TextStyle(fontFamily: 'Poppins')),
-            ),
-          ],
-        );
-      },
     );
   }
 
   // Para logout, usa o mesmo diálogo de confirmação.
   Future<void> _logout() async {
-    bool confirmed = await _confirmAction();
+    bool confirmed = await _confirmAction(
+      "Você tem certeza que deseja sair da conta?",
+    );
     if (!confirmed) return;
+
     try {
-      // Implemente a lógica de logout aqui, por exemplo: await AuthService.logout();
+      // await AuthService.logout();
       await _showSuccessDialog("Você saiu da conta com sucesso.", () {
         Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
       });
     } catch (error) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text("Erro ao sair da conta. Tente novamente."),
-          backgroundColor: Colors.red,
-        ),
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder:
+            (_) => CustomPopup(
+              title: "Erro!",
+              message: "Erro ao sair da conta. Tente novamente.",
+              type: PopupType.error,
+              onConfirm: () => Navigator.of(context).pop(),
+            ),
       );
     }
   }
 
   // Para deleção de conta, usa o mesmo diálogo de confirmação.
   Future<void> _deleteAccount() async {
-    bool confirmed = await _confirmAction();
+    bool confirmed = await _confirmAction(
+      "Você tem certeza que deseja deletar a conta?",
+    );
     if (!confirmed) return;
+
     try {
-      // Implemente a lógica para deletar a conta aqui, por exemplo: await AccountService.deleteAccount();
+      // await AccountService.deleteAccount();
       await _showSuccessDialog("Conta deletada com sucesso.", () {
         Navigator.pushNamedAndRemoveUntil(
           context,
@@ -139,11 +104,16 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
         );
       });
     } catch (error) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text("Erro ao deletar conta. Tente novamente."),
-          backgroundColor: Colors.red,
-        ),
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder:
+            (_) => CustomPopup(
+              title: "Erro!",
+              message: "Erro ao deletar conta. Tente novamente.",
+              type: PopupType.error,
+              onConfirm: () => Navigator.of(context).pop(),
+            ),
       );
     }
   }
@@ -172,7 +142,7 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
                   Container(
                     padding: EdgeInsets.symmetric(
                       horizontal: 16,
-                      vertical: isSmallScreen ? 16 : 24
+                      vertical: isSmallScreen ? 16 : 24,
                     ),
                     child: Center(
                       child: Text(
@@ -265,7 +235,6 @@ class ConfiguracaoBotao extends StatelessWidget {
       width: buttonWidth,
       margin: EdgeInsets.symmetric(horizontal: horizontalMargin, vertical: 10),
       decoration: BoxDecoration(
-        
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.cinza, width: 0.9),

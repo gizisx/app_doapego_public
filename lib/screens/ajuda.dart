@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:app_doapego/utils/colors.dart';
+import 'package:app_doapego/utils/custom_bottom_navbar.dart';
 
 class AjudaPage extends StatefulWidget {
   const AjudaPage({super.key});
@@ -43,18 +44,14 @@ class _AjudaPageState extends State<AjudaPage> {
   }
 
   void _onItemTapped(int index) {
-    setState(() => _selectedIndex = index);
-
-    switch (index) {
-      case 0:
-        Navigator.pushReplacementNamed(context, '/home');
-        break;
-      case 1:
-        Navigator.pushReplacementNamed(context, '/minhasdoacoes');
-        break;
-      case 2:
-        Navigator.pushReplacementNamed(context, '/perfil');
-        break;
+    if (index == _selectedIndex) return;
+    setState(() {
+      _selectedIndex = index;
+    });
+    if (index == 0) {
+      Navigator.pushNamed(context, '/home');
+    } else if (index == 1) {
+      Navigator.pushNamed(context, '/minhasdoacoes');
     }
   }
 
@@ -231,53 +228,10 @@ class _AjudaPageState extends State<AjudaPage> {
         ),
       ),
 
-      bottomNavigationBar: Container(
-        height: 72,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withOpacity(0.3),
-              spreadRadius: 1,
-              blurRadius: 8,
-              offset: const Offset(0, -2),
-            ),
-          ],
-        ),
-        child: BottomNavigationBar(
-          currentIndex: _selectedIndex,
-          onTap: _onItemTapped,
-          backgroundColor: Colors.white,
-          selectedItemColor: AppColors.verdeEscuro1,
-          unselectedItemColor: Colors.grey,
-          elevation: 0,
-          selectedFontSize: 16,
-          unselectedFontSize: 16,
-          iconSize: 32,
-          type: BottomNavigationBarType.fixed,
-          items: [
-            BottomNavigationBarItem(
-              icon: Icon(
-                _selectedIndex == 0 ? Icons.home : Icons.home_outlined,
-              ),
-              label: 'Início',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(
-                _selectedIndex == 1
-                    ? Icons.volunteer_activism
-                    : Icons.volunteer_activism_outlined,
-              ),
-              label: 'Doações',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(
-                _selectedIndex == 2 ? Icons.person : Icons.person_outline,
-              ),
-              label: 'Perfil',
-            ),
-          ],
-        ),
+      // Bottom Navigation Bar
+      bottomNavigationBar: CustomBottomNavBar(
+        selectedIndex: _selectedIndex,
+        onItemTapped: _onItemTapped,
       ),
     );
   }
