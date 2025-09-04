@@ -1,4 +1,6 @@
-import 'package:app_doapego/screens/home.dart';
+import 'dart:convert' show base64Encode;
+
+import 'package:app_doapego/screens/home.dart' hide Ong;
 import 'package:flutter/material.dart';
 import 'package:app_doapego/utils/colors.dart';
 import 'package:image_picker/image_picker.dart';
@@ -8,6 +10,9 @@ import 'package:flutter/foundation.dart'
 import 'package:dotted_border/dotted_border.dart';
 import 'package:app_doapego/utils/custom_bottom_navbar.dart';
 import 'package:app_doapego/widgets/custom_popup.dart';
+import 'package:app_doapego/services/donationservice.dart';
+import 'package:app_doapego/models/doacao_models.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class Doar extends StatefulWidget {
   const Doar({super.key});
@@ -18,10 +23,10 @@ class Doar extends StatefulWidget {
 
 class _CriarDoacaoPageState extends State<Doar> {
   final _formKey = GlobalKey<FormState>();
+  List<Categoria> categorias = [];
 
   int _selectedIndex = 1;
   final TextEditingController nomeController = TextEditingController();
-  String? ongSelecionada = 'Brinquedos do Bem';
 
   // Alterado para armazenar os bytes da imagem para compatibilidade web
   Uint8List? _imagemBytes;
@@ -30,16 +35,22 @@ class _CriarDoacaoPageState extends State<Doar> {
   String? imagemErro;
   bool _showCategoriaError = false;
 
-  List<String> categorias = [];
-  List<String> todasCategorias = [
-    'Boneca',
-    '+10 anos',
-    '+2 anos',
-    'Pelúcia',
-    'Carro',
+  List<Categoria> todasCategorias = [
+    Categoria(id: 1, nome: 'Boneca'),
+    Categoria(id: 2, nome: '+10 anos'),
+    Categoria(id: 3, nome: '+2 anos'),
+    Categoria(id: 4, nome: 'Pelúcia'),
+    Categoria(id: 5, nome: 'Carro'),
   ];
-  List<String> ongs = ['Brinquedos do Bem', 'ONG Alegria', 'Criança Feliz'];
-  String? categoriaSelecionada;
+
+  List<Ong> ongs = [
+    Ong(id: 1, nome: 'Brinquedos do Bem', local: '', imagem: ''),
+    Ong(id: 2, nome: 'ONG Alegria', local: '', imagem: ''),
+    Ong(id: 3, nome: 'Criança Feliz', local: '', imagem: ''),
+  ];
+
+  Categoria? categoriaSelecionada;
+  Ong? ongSelecionada;
 
   Future<void> _selecionarImagem() async {
     final ImagePicker picker = ImagePicker();
@@ -91,7 +102,7 @@ class _CriarDoacaoPageState extends State<Doar> {
     }
   }
 
-  void _validarEEnviar() {
+  void _validarEEnviar() async {
     setState(() {
       _showCategoriaError = categorias.isEmpty;
       imagemErro =
@@ -101,26 +112,75 @@ class _CriarDoacaoPageState extends State<Doar> {
     final isFormValid = _formKey.currentState?.validate() ?? false;
     final isCategoriaSelected = categorias.isNotEmpty;
     final isImageSelected = _imagemBytes != null;
+    final prefs = await SharedPreferences.getInstance();
+    final usuarioLogadoEmail = prefs.getString('userEmail');
 
     if (isFormValid && isCategoriaSelected && isImageSelected) {
-      // Se tudo estiver correto, mostra popup de sucesso
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder:
-            (_) => CustomPopup(
-              title: "Sucesso!",
-              message:
-                  "Solicitação de doação feita com sucesso! Aguarde a aprovação da ONG",
-              type: PopupType.success,
-              onConfirm: () {
-                Navigator.of(context).pop(); // fecha o popup
-                Navigator.pushReplacementNamed(context, '/minhasdoacoes');
-              },
-            ),
-      );
+      final prefs = await SharedPreferences.getInstance();
+      final idDoUsuarioLogado = prefs.getInt('userId');
+
+      if (idDoUsuarioLogado == null) {
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder:
+              (_) => CustomPopup(
+                title: "Erro!",
+                message: "Usuário não logado. Faça login novamente.",
+                type: PopupType.error,
+                onConfirm: () => Navigator.of(context).pop(),
+              ),
+        );
+        return;
+      }
+
+      final donationData = {
+        "nome": nomeController.text.trim(),
+        "categoriaDoacao": categorias.first.nome, // ex: "Boneca"
+        "ongId": ongSelecionada!.id,
+        "usuarioEmail": usuarioLogadoEmail, // você precisa recuperar isso
+        "arquivosDoacao": [
+          {
+            "link": base64Encode(
+              _imagemBytes!,
+            ), // o backend trata isso como "link"
+            "tipo": "IMAGEM",
+          },
+        ],
+      };
+
+      try {
+        await DonationService.createDonation(donationData);
+
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder:
+              (_) => CustomPopup(
+                title: "Sucesso!",
+                message:
+                    "Solicitação de doação feita com sucesso! Aguarde a aprovação da ONG.",
+                type: PopupType.success,
+                onConfirm: () {
+                  Navigator.of(context).pop();
+                  Navigator.pushReplacementNamed(context, '/minhasdoacoes');
+                },
+              ),
+        );
+      } catch (e) {
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder:
+              (_) => CustomPopup(
+                title: "Erro!",
+                message: "Não foi possível salvar a doação. Tente novamente.",
+                type: PopupType.error,
+                onConfirm: () => Navigator.of(context).pop(),
+              ),
+        );
+      }
     } else {
-      // Se faltar algum campo, mostra popup de erro
       showDialog(
         context: context,
         barrierDismissible: false,
@@ -565,7 +625,7 @@ class _CriarDoacaoPageState extends State<Doar> {
                                                 mainAxisSize: MainAxisSize.min,
                                                 children: [
                                                   Text(
-                                                    categoria,
+                                                    categoria.nome,
                                                     style: const TextStyle(
                                                       fontFamily: 'Poppins',
                                                       fontSize: 14,
@@ -604,7 +664,7 @@ class _CriarDoacaoPageState extends State<Doar> {
                                     ),
                                   ),
                                 ),
-                                DropdownButton<String>(
+                                DropdownButton<Categoria>(
                                   dropdownColor: Colors.white,
                                   icon: const Icon(
                                     Icons.arrow_drop_down,
@@ -619,11 +679,11 @@ class _CriarDoacaoPageState extends State<Doar> {
                                           .where(
                                             (cat) => !categorias.contains(cat),
                                           )
-                                          .map((categoria) {
-                                            return DropdownMenuItem<String>(
-                                              value: categoria,
+                                          .map((Categoria cat) {
+                                            return DropdownMenuItem<Categoria>(
+                                              value: cat,
                                               child: Text(
-                                                categoria,
+                                                cat.nome,
                                                 style: const TextStyle(
                                                   fontFamily: 'Poppins',
                                                   fontSize: 14,
@@ -632,7 +692,7 @@ class _CriarDoacaoPageState extends State<Doar> {
                                             );
                                           })
                                           .toList(),
-                                  onChanged: (value) {
+                                  onChanged: (Categoria? value) {
                                     if (value != null) {
                                       if (categorias.isNotEmpty) {
                                         showDialog(
@@ -647,12 +707,12 @@ class _CriarDoacaoPageState extends State<Doar> {
                                                     () =>
                                                         Navigator.of(
                                                           context,
-                                                        ).pop(), // botão Cancelar
+                                                        ).pop(),
                                                 onConfirm:
                                                     () =>
                                                         Navigator.of(
                                                           context,
-                                                        ).pop(), // botão Confirmar
+                                                        ).pop(),
                                               ),
                                         );
                                       } else {
@@ -667,7 +727,6 @@ class _CriarDoacaoPageState extends State<Doar> {
                               ],
                             ),
                           ),
-
                           if (categorias.isEmpty && _showCategoriaError)
                             Padding(
                               padding: const EdgeInsets.only(top: 8),
@@ -705,10 +764,8 @@ class _CriarDoacaoPageState extends State<Doar> {
                           ),
                           const SizedBox(height: 8),
                           SizedBox(
-                            width:
-                                double
-                                    .infinity, // largura igual aos outros campos
-                            child: DropdownButtonFormField<String>(
+                            width: double.infinity,
+                            child: DropdownButtonFormField<Ong>(
                               dropdownColor: Colors.white,
                               value: ongSelecionada,
                               hint: const Text(
@@ -717,13 +774,10 @@ class _CriarDoacaoPageState extends State<Doar> {
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
                                   fontFamily: 'Poppins',
-                                  color:
-                                      AppColors
-                                          .cinzaClaro, // hint continua cinzaClaro
+                                  color: AppColors.cinzaClaro,
                                 ),
                               ),
-                              isExpanded:
-                                  true, // garante que a seta e o texto fiquem alinhados
+                              isExpanded: true,
                               decoration: InputDecoration(
                                 filled: true,
                                 fillColor: Colors.white,
@@ -736,35 +790,31 @@ class _CriarDoacaoPageState extends State<Doar> {
                                 ),
                               ),
                               style: const TextStyle(
-                                color:
-                                    AppColors
-                                        .cinzaClaro, // texto selecionado cinzaClaro
+                                color: AppColors.cinzaClaro,
                                 fontFamily: 'Poppins',
                                 fontSize: 16,
                               ),
                               items:
-                                  ongs.map((String ong) {
-                                    return DropdownMenuItem<String>(
+                                  ongs.map((Ong ong) {
+                                    return DropdownMenuItem<Ong>(
                                       value: ong,
                                       child: Text(
-                                        ong,
+                                        ong.nome,
                                         style: const TextStyle(
-                                          color:
-                                              AppColors
-                                                  .cinzaEscuro2, // itens da lista cinzaClaro
+                                          color: AppColors.cinzaEscuro3,
                                           fontFamily: 'Poppins',
                                           fontSize: 16,
                                         ),
                                       ),
                                     );
                                   }).toList(),
-                              onChanged: (value) {
+                              onChanged: (Ong? value) {
                                 setState(() {
                                   ongSelecionada = value;
                                 });
                               },
                               validator: (value) {
-                                if (value == null || value.isEmpty) {
+                                if (value == null) {
                                   return 'Por favor, selecione uma ONG.';
                                 }
                                 return null;

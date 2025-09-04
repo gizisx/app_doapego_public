@@ -16,8 +16,8 @@ dependencies:
   dotted_border: ^2.0.0
   flutter_native_splash: ^2.4.0
   http: ^0.13.6
-  shared_preferences: ^2.2.3
   flutter_launcher_icons: ^0.13.1
+  shared_preferences: ^2.0.15
 
 dev_dependencies:
   flutter_test:

@@ -1,10 +1,11 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import 'package:app_doapego/services/authservice.dart';
+import 'authservice.dart';
 
 class DonationService {
   static const String _baseUrl = 'http://localhost:8080/doacoes';
 
+  // Buscar doação por ID
   static Future<Map<String, dynamic>?> getDonationById(int id) async {
     try {
       final token = await AuthService.getToken();
@@ -23,6 +24,27 @@ class DonationService {
         throw Exception(
           'Erro ao buscar doação. Código: ${response.statusCode}',
         );
+      }
+    } catch (e) {
+      throw Exception('Erro na requisição: $e');
+    }
+  }
+
+  // Criar nova doação
+  static Future<void> createDonation(Map<String, dynamic> donation) async {
+    try {
+      final token = await AuthService.getToken();
+      final response = await http.post(
+        Uri.parse(_baseUrl),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode(donation),
+      );
+
+      if (response.statusCode != 201 && response.statusCode != 200) {
+        throw Exception('Erro ao criar doação. Código: ${response.statusCode}');
       }
     } catch (e) {
       throw Exception('Erro na requisição: $e');
