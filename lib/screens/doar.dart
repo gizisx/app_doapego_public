@@ -41,12 +41,14 @@ class _CriarDoacaoPageState extends State<Doar> {
     Categoria(id: 3, nome: '+2 anos'),
     Categoria(id: 4, nome: 'Pelúcia'),
     Categoria(id: 5, nome: 'Carro'),
+    Categoria(id: 6, nome: 'Blocos de montar'),
   ];
 
   List<Ong> ongs = [
     Ong(id: 1, nome: 'Brinquedos do Bem', local: '', imagem: ''),
     Ong(id: 2, nome: 'ONG Alegria', local: '', imagem: ''),
     Ong(id: 3, nome: 'Criança Feliz', local: '', imagem: ''),
+    Ong(id: 4, nome: 'Mundo Esperança', local: '', imagem: ''),
   ];
 
   Categoria? categoriaSelecionada;
@@ -116,7 +118,6 @@ class _CriarDoacaoPageState extends State<Doar> {
     final usuarioLogadoEmail = prefs.getString('userEmail');
 
     if (isFormValid && isCategoriaSelected && isImageSelected) {
-      final prefs = await SharedPreferences.getInstance();
       final idDoUsuarioLogado = prefs.getInt('userId');
 
       if (idDoUsuarioLogado == null) {
@@ -136,21 +137,22 @@ class _CriarDoacaoPageState extends State<Doar> {
 
       final donationData = {
         "nome": nomeController.text.trim(),
-        "categoriaDoacao": categorias.first.nome, // ex: "Boneca"
+        "categoriaDoacao": categorias.first.nome,
         "ongId": ongSelecionada!.id,
-        "usuarioEmail": usuarioLogadoEmail, // você precisa recuperar isso
+        "usuarioEmail": usuarioLogadoEmail,
         "arquivosDoacao": [
-          {
-            "link": base64Encode(
-              _imagemBytes!,
-            ), // o backend trata isso como "link"
-            "tipo": "IMAGEM",
-          },
+          {"link": base64Encode(_imagemBytes!), "tipo": "FOTO"},
         ],
       };
 
       try {
+        // Aqui vamos debugar
+        print("Enviando dados: $donationData");
+
+        // Chama o serviço (com prints dentro do DonationService)
         await DonationService.createDonation(donationData);
+
+        print("Doação enviada com sucesso!");
 
         showDialog(
           context: context,
@@ -168,6 +170,9 @@ class _CriarDoacaoPageState extends State<Doar> {
               ),
         );
       } catch (e) {
+        // Aqui aparece o erro real do backend
+        print("Erro ao criar doação: $e");
+
         showDialog(
           context: context,
           barrierDismissible: false,

@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import 'authservice.dart';
 
 class DonationService {
-  static const String _baseUrl = 'http://localhost:8080/doacoes';
+  static const String _baseUrl = 'http://192.168.0.145:8080/doacoes';
 
   // Buscar doação por ID
   static Future<Map<String, dynamic>?> getDonationById(int id) async {
@@ -43,10 +43,15 @@ class DonationService {
         body: jsonEncode(donation),
       );
 
+      // PRINTS PARA DEBUG
+      print("Status: ${response.statusCode}");
+      print("Body: ${response.body}");
+
       if (response.statusCode != 201 && response.statusCode != 200) {
         throw Exception('Erro ao criar doação. Código: ${response.statusCode}');
       }
     } catch (e) {
+      print("Erro na requisição: $e"); // <--- print real do erro
       throw Exception('Erro na requisição: $e');
     }
   }
