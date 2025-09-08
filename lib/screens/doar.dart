@@ -1,5 +1,5 @@
 import 'dart:convert' show base64Encode;
-
+import 'package:http/http.dart' as http;
 import 'package:app_doapego/screens/home.dart' hide Ong;
 import 'package:flutter/material.dart';
 import 'package:app_doapego/utils/colors.dart';
@@ -13,6 +13,7 @@ import 'package:app_doapego/widgets/custom_popup.dart';
 import 'package:app_doapego/services/donationservice.dart';
 import 'package:app_doapego/models/doacao_models.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:convert';
 
 class Doar extends StatefulWidget {
   const Doar({super.key});
@@ -33,6 +34,8 @@ class _CriarDoacaoPageState extends State<Doar> {
 
   // Variáveis para armazenar mensagens de erro dos campos sem validator do Form
   String? imagemErro;
+  String? tokenDoUsuario; // variável global ou dentro do seu state
+
   bool _showCategoriaError = false;
 
   List<Categoria> todasCategorias = [
@@ -116,18 +119,20 @@ class _CriarDoacaoPageState extends State<Doar> {
     final isImageSelected = _imagemBytes != null;
     final prefs = await SharedPreferences.getInstance();
     final usuarioLogadoEmail = prefs.getString('userEmail');
+    final idDoUsuarioLogado = prefs.getInt('userId');
 
     if (isFormValid && isCategoriaSelected && isImageSelected) {
       final idDoUsuarioLogado = prefs.getInt('userId');
 
-      if (idDoUsuarioLogado == null) {
+      if (usuarioLogadoEmail == null || idDoUsuarioLogado == null) {
         showDialog(
           context: context,
           barrierDismissible: false,
           builder:
               (_) => CustomPopup(
                 title: "Erro!",
-                message: "Usuário não logado. Faça login novamente.",
+                message:
+                    "Não foi possível identificar o usuário logado. Faça login novamente.",
                 type: PopupType.error,
                 onConfirm: () => Navigator.of(context).pop(),
               ),
@@ -138,12 +143,27 @@ class _CriarDoacaoPageState extends State<Doar> {
       final donationData = {
         "nome": nomeController.text.trim(),
         "categoriaDoacao": categorias.first.nome,
-        "ongId": ongSelecionada!.id,
-        "usuarioEmail": usuarioLogadoEmail,
-        "arquivosDoacao": [
-          {"link": base64Encode(_imagemBytes!), "tipo": "FOTO"},
-        ],
+        "ong": {"id": ongSelecionada!.id},
+        "usuario": {"email": usuarioLogadoEmail},
       };
+
+      final response = await http.post(
+        Uri.parse(
+          'http://localhost:8080/doacoes',
+        ), // a URL que sua amiga passou
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $tokenDoUsuario',
+        },
+        body: jsonEncode(donationData),
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        print("Doação criada com sucesso!");
+      } else {
+        print("Erro ao criar doação: ${response.statusCode}");
+        print(response.body);
+      }
 
       try {
         // Aqui vamos debugar
