@@ -31,7 +31,7 @@ class _TermosState extends State<Termos> {
 
     double scaleWidth(double size) {
       double scale = screenWidth / baseWidth;
-      if (scale > 1) scale = 1; // não aumenta além do tamanho original
+      if (scale > 1) scale = 1;
       return size * scale;
     }
 
@@ -39,7 +39,7 @@ class _TermosState extends State<Termos> {
       backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: Colors.white,
-        elevation: 0,
+        elevation: 0, // sem sombra
         toolbarHeight: scaleWidth(102),
         leadingWidth: scaleWidth(72),
         leading: IconButton(
@@ -75,7 +75,9 @@ class _TermosState extends State<Termos> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            SizedBox(height: scaleWidth(16)),
+            // Espaçamento extra para evitar efeito de sombra no topo
+            SizedBox(height: scaleWidth(32)),
+
             Text(
               'Termos e condições\nde uso',
               textAlign: TextAlign.center,
@@ -87,6 +89,7 @@ class _TermosState extends State<Termos> {
               ),
             ),
             SizedBox(height: scaleWidth(24)),
+
             Container(
               width: double.infinity,
               padding: EdgeInsets.all(scaleWidth(16)),
@@ -94,13 +97,7 @@ class _TermosState extends State<Termos> {
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(scaleWidth(16)),
                 border: Border.all(color: Colors.grey.shade300),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black12,
-                    blurRadius: scaleWidth(8),
-                    offset: Offset(0, scaleWidth(2)),
-                  ),
-                ],
+                // boxShadow removido para topo claro
               ),
               child: Text(
                 'Doapego tem o compromisso de proteger a privacidade dos dados pessoais de todos os usuários do nosso aplicativo.\n\n'
@@ -113,7 +110,9 @@ class _TermosState extends State<Termos> {
                 ),
               ),
             ),
+
             SizedBox(height: scaleWidth(16)),
+
             Container(
               width: double.infinity,
               padding: EdgeInsets.all(scaleWidth(16)),
@@ -121,13 +120,7 @@ class _TermosState extends State<Termos> {
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(scaleWidth(16)),
                 border: Border.all(color: Colors.grey.shade300),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black12,
-                    blurRadius: scaleWidth(8),
-                    offset: Offset(0, scaleWidth(2)),
-                  ),
-                ],
+                // boxShadow removido
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -238,11 +231,11 @@ class _TermosState extends State<Termos> {
                 ],
               ),
             ),
+
             SizedBox(height: scaleWidth(32)),
           ],
         ),
       ),
-      // Bottom Navigation Bar
       bottomNavigationBar: CustomBottomNavBar(
         selectedIndex: _selectedIndex,
         onItemTapped: _onItemTapped,

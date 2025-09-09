@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:app_doapego/utils/colors.dart';
+import 'package:app_doapego/widgets/custom_popup.dart'; // Import necessário
 
 class VerificacaoEmailPage extends StatefulWidget {
   const VerificacaoEmailPage({super.key});
@@ -57,49 +58,31 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
     });
   }
 
-  void _mostrarSucessoDialogo() async {
+  // Mensagem de sucesso no padrão da tela de login
+  void _mostrarSucessoDialogo() {
     if (!mounted) return;
 
-    await showDialog<void>(
+    showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text(
-            'Sucesso',
-            style: TextStyle(
-              fontFamily: 'Poppins',
-              fontWeight: FontWeight.bold,
-            ),
+      builder:
+          (context) => CustomPopup(
+            title: "Sucesso",
+            message: "Seu e-mail foi verificado com sucesso.",
+            type: PopupType.success,
+            onConfirm: () {
+              Navigator.of(context).pop();
+              Navigator.pushNamed(context, '/novasenha');
+            },
           ),
-          content: const Text(
-            'Seu e-mail foi verificado com sucesso.',
-            style: TextStyle(fontFamily: 'Poppins'),
-          ),
-          actions: <Widget>[
-            TextButton(
-              style: TextButton.styleFrom(
-                foregroundColor: AppColors.verdeEscuro1,
-              ),
-              onPressed: () {
-                Navigator.of(context).pop();
-                Navigator.pushNamed(context, '/novasenha');
-              },
-              child: const Text(
-                'OK',
-                style: TextStyle(fontFamily: 'Poppins'),
-              ),
-            ),
-          ],
-        );
-      },
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final larguraTela = MediaQuery.of(context).size.width;
-    final double buttonWidth = (larguraTela * 0.8 > 280 ? 280 : larguraTela * 0.8).toDouble();
+    final double buttonWidth =
+        (larguraTela * 0.8 > 280 ? 280 : larguraTela * 0.8).toDouble();
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -174,7 +157,10 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
                     counterText: "",
                     filled: true,
                     fillColor: Colors.white,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 16,
+                    ),
                     hintStyle: const TextStyle(
                       color: AppColors.cinzaClaro,
                       fontFamily: 'Poppins',
@@ -196,15 +182,23 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: AppColors.cinzaEscuro),
+                      borderSide: const BorderSide(
+                        color: AppColors.cinzaEscuro,
+                      ),
                     ),
                     errorBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(color: AppColors.vermelhoEscuro1, width: 2),
+                      borderSide: BorderSide(
+                        color: AppColors.vermelhoEscuro1,
+                        width: 2,
+                      ),
                     ),
                     focusedErrorBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(color: AppColors.vermelhoEscuro1, width: 2),
+                      borderSide: BorderSide(
+                        color: AppColors.vermelhoEscuro1,
+                        width: 2,
+                      ),
                     ),
                   ),
                   validator: (value) {
@@ -228,7 +222,9 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
                     onPressed: _continuar,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.vermelhoEscuro1,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(24),
+                      ),
                       padding: const EdgeInsets.symmetric(vertical: 0),
                       elevation: 0,
                     ),
@@ -263,9 +259,14 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
                     TextButton(
                       onPressed: _reenviarAtivo ? _reenviarCodigo : null,
                       child: Text(
-                        _reenviarAtivo ? 'Reenviar código' : 'Aguarde para reenviar...',
+                        _reenviarAtivo
+                            ? 'Reenviar código'
+                            : 'Aguarde para reenviar...',
                         style: TextStyle(
-                          color: _reenviarAtivo ? AppColors.cinzaEscuro2 : AppColors.cinzaClaro,
+                          color:
+                              _reenviarAtivo
+                                  ? AppColors.cinzaEscuro2
+                                  : AppColors.cinzaClaro,
                           fontWeight: FontWeight.w600,
                           fontSize: 16,
                           decoration: TextDecoration.underline,
