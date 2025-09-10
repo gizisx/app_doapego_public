@@ -228,7 +228,7 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
     if (_nomeController.text.trim().isEmpty)
       _nomeErro = "Por favor, insira o nome.";
     if (_emailController.text.trim().isEmpty)
-      _emailErro = "Por favor, insira o email.";
+      _emailErro = "Por favor, insira o e-mail.";
     else
       _validarEmail();
 
@@ -362,7 +362,7 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
-        toolbarHeight: 104,
+        toolbarHeight: 80,
         leadingWidth: 88,
         leading: IconButton(
           iconSize: 32,
@@ -455,7 +455,7 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
                         erro: _nomeErro,
                       ),
                       const SizedBox(height: 18),
-                      buildCampo(_emailController, "Email", erro: _emailErro),
+                      buildCampo(_emailController, "E-mail", erro: _emailErro),
                       const SizedBox(height: 18),
                       buildCampo(
                         _telefoneController,
@@ -470,32 +470,28 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
                       buildCampo(_cpfController, "CPF", erro: _cpfErro),
                       const SizedBox(height: 18),
                       buildCampo(
-                        _enderecoController,
-                        "Logradouro",
-                        erro: _logradouroErro,
+                        _cepController,
+                        "CEP",
+                        erro: _cepErro,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [CepInputFormatter()],
                       ),
                       const SizedBox(height: 18),
                       Row(
                         children: [
                           Expanded(
                             child: buildCampo(
-                              _numeroController,
-                              "Número",
-                              erro: _numeroErro,
-                              keyboardType: TextInputType.number,
-                              inputFormatters: [
-                                FilteringTextInputFormatter.digitsOnly,
-                              ],
+                              _cidadeController,
+                              "Cidade",
+                              erro: _cidadeErro,
                             ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: buildCampo(
-                              _cepController,
-                              "CEP",
-                              erro: _cepErro,
-                              keyboardType: TextInputType.number,
-                              inputFormatters: [CepInputFormatter()],
+                              _estadoController,
+                              "Estado",
+                              erro: _estadoErro,
                             ),
                           ),
                         ],
@@ -508,15 +504,19 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
                       ),
                       const SizedBox(height: 18),
                       buildCampo(
-                        _cidadeController,
-                        "Cidade",
-                        erro: _cidadeErro,
+                        _enderecoController,
+                        "Logradouro",
+                        erro: _logradouroErro,
                       ),
                       const SizedBox(height: 18),
                       buildCampo(
-                        _estadoController,
-                        "Estado",
-                        erro: _estadoErro,
+                        _numeroController,
+                        "Número",
+                        erro: _numeroErro,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
                       ),
                       const SizedBox(height: 18),
                       buildCampo(_complementoController, "Complemento"),
