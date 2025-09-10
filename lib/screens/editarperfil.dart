@@ -359,37 +359,46 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
 
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        toolbarHeight: 80,
-        leadingWidth: 88,
-        leading: IconButton(
-          iconSize: 32,
-          icon: const Icon(
-            Icons.arrow_back_ios_new,
-            color: AppColors.verdeEscuro1,
+      body: Column(
+        children: [
+          SafeArea(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              child: Stack(
+                children: [
+                  Positioned(
+                    left: 0,
+                    child: IconButton(
+                      iconSize: 32,
+                      icon: const Icon(
+                        Icons.arrow_back_ios_new,
+                        color: AppColors.verdeEscuro1,
+                      ),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ),
+                  Center(
+                    child: Text(
+                      "Editar Perfil",
+                      style: TextStyle(
+                        fontFamily: "Poppins",
+                        fontWeight: FontWeight.w700,
+                        fontSize: larguraTela < 360 ? 24 : 32,
+                        color: AppColors.verdeEscuro1,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          "Editar Perfil",
-          style: TextStyle(
-            fontFamily: "Poppins",
-            fontWeight: FontWeight.w700,
-            fontSize: larguraTela < 360 ? 24 : 32,
-            color: AppColors.verdeEscuro1,
-          ),
-        ),
-        centerTitle: true,
-      ),
-      body: ScrollConfiguration(
-        behavior: NoGlowScrollBehavior(),
-        child: SafeArea(
-          child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            child: Column(
-              children: [
+          Expanded(
+            child: ScrollConfiguration(
+              behavior: NoGlowScrollBehavior(),
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                child: Column(
+                  children: [
                 const SizedBox(height: 16),
                 Container(
                   margin: const EdgeInsets.symmetric(horizontal: 32),
@@ -558,10 +567,12 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
                   ),
                 ),
                 const SizedBox(height: 32),
-              ],
+                  ],
+                ),
+              ),
             ),
           ),
-        ),
+        ],
       ),
       bottomNavigationBar: CustomBottomNavBar(
         selectedIndex: _selectedIndex,
