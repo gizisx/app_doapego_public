@@ -80,7 +80,6 @@ class _SenhaFormFieldState extends State<SenhaFormField> {
 }
 
 class _CadastroState extends State<Cadastro> {
-  // Controllers
   final emailController = TextEditingController();
   final senhaController = TextEditingController();
   final nomeController = TextEditingController();
@@ -93,7 +92,6 @@ class _CadastroState extends State<Cadastro> {
   final numeroController = TextEditingController();
   final complementoController = TextEditingController();
 
-  // Erros
   String? _nomeErro;
   String? _emailErro;
   String? _senhaErro;
@@ -105,7 +103,6 @@ class _CadastroState extends State<Cadastro> {
   String? _logradouroErro;
   String? _numeroErro;
 
-  // Validações
   bool isEmailValid(String email) {
     return RegExp(r"^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$").hasMatch(email);
   }
@@ -226,7 +223,6 @@ class _CadastroState extends State<Cadastro> {
 
               // ---------- PRIMEIRA CAIXA ----------
               Container(
-                margin: const EdgeInsets.symmetric(horizontal: 0),
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: Colors.white,
@@ -299,7 +295,6 @@ class _CadastroState extends State<Cadastro> {
 
               // ---------- SEGUNDA CAIXA (ENDEREÇO) ----------
               Container(
-                margin: const EdgeInsets.symmetric(horizontal: 0),
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: Colors.white,
@@ -326,7 +321,7 @@ class _CadastroState extends State<Cadastro> {
                       controller: cepController,
                       style: inputStyle,
                       keyboardType: TextInputType.number,
-                      decoration: fieldDecoration('', erro: _cepErro),
+                      decoration: fieldDecoration('00000-000', erro: _cepErro),
                     ),
                     const SizedBox(height: fieldSpacing),
 
@@ -335,7 +330,7 @@ class _CadastroState extends State<Cadastro> {
                     TextField(
                       controller: estadoController,
                       style: inputStyle,
-                      decoration: fieldDecoration('', erro: _estadoErro),
+                      decoration: fieldDecoration('Digite seu estado', erro: _estadoErro),
                     ),
                     const SizedBox(height: fieldSpacing),
 
@@ -344,7 +339,7 @@ class _CadastroState extends State<Cadastro> {
                     TextField(
                       controller: cidadeController,
                       style: inputStyle,
-                      decoration: fieldDecoration('', erro: _cidadeErro),
+                      decoration: fieldDecoration('Digite sua cidade', erro: _cidadeErro),
                     ),
                     const SizedBox(height: fieldSpacing),
 
@@ -353,7 +348,7 @@ class _CadastroState extends State<Cadastro> {
                     TextField(
                       controller: bairroController,
                       style: inputStyle,
-                      decoration: fieldDecoration('', erro: _bairroErro),
+                      decoration: fieldDecoration('Digite seu bairro', erro: _bairroErro),
                     ),
                     const SizedBox(height: fieldSpacing),
 
@@ -362,7 +357,7 @@ class _CadastroState extends State<Cadastro> {
                     TextField(
                       controller: logradouroController,
                       style: inputStyle,
-                      decoration: fieldDecoration('', erro: _logradouroErro),
+                      decoration: fieldDecoration('Digite o logradouro', erro: _logradouroErro),
                     ),
                     const SizedBox(height: fieldSpacing),
 
@@ -372,7 +367,7 @@ class _CadastroState extends State<Cadastro> {
                       controller: numeroController,
                       style: inputStyle,
                       keyboardType: TextInputType.number,
-                      decoration: fieldDecoration('', erro: _numeroErro),
+                      decoration: fieldDecoration('Digite o número', erro: _numeroErro),
                     ),
                     const SizedBox(height: fieldSpacing),
 
@@ -381,7 +376,7 @@ class _CadastroState extends State<Cadastro> {
                     TextField(
                       controller: complementoController,
                       style: inputStyle,
-                      decoration: fieldDecoration(''),
+                      decoration: fieldDecoration('Digite o complemento'),
                     ),
                   ],
                 ),
@@ -397,67 +392,35 @@ class _CadastroState extends State<Cadastro> {
                   child: ElevatedButton(
                     onPressed: () {
                       setState(() {
-                        // Validações primeira caixa
-                        _nomeErro =
-                            nomeController.text.isEmpty
-                                ? 'Informe seu nome'
-                                : null;
-
-                        _emailErro =
-                            emailController.text.isEmpty
-                                ? 'Informe seu e-mail'
-                                : (!isEmailValid(emailController.text)
-                                    ? 'E-mail inválido'
-                                    : null);
-
-                        _cpfErro =
-                            cpfController.text.isEmpty
-                                ? 'Informe o CPF'
-                                : (!isCpfValido(cpfController.text)
-                                    ? 'CPF inválido'
-                                    : null);
-
-                        _senhaErro =
-                            senhaController.text.isEmpty
-                                ? 'Informe a senha'
-                                : (senhaController.text.length < 6 ||
-                                        senhaController.text.length > 20
-                                    ? 'Senha deve ter entre 6 e 20 caracteres'
-                                    : null);
+                        _nomeErro = nomeController.text.isEmpty ? 'Informe seu nome' : null;
+                        _emailErro = emailController.text.isEmpty
+                            ? 'Informe seu e-mail'
+                            : (!isEmailValid(emailController.text) ? 'E-mail inválido' : null);
+                        _cpfErro = cpfController.text.isEmpty
+                            ? 'Informe o CPF'
+                            : (!isCpfValido(cpfController.text) ? 'CPF inválido' : null);
+                        _senhaErro = senhaController.text.isEmpty
+                            ? 'Informe a senha'
+                            : (senhaController.text.length < 6 || senhaController.text.length > 20
+                                ? 'Senha deve ter entre 6 e 20 caracteres'
+                                : null);
 
                         if (_cpfErro == null) {
                           cpfController.text = formatCpf(cpfController.text);
                         }
 
-                        // Validações segunda caixa
                         _cepErro = validarCep(cepController.text);
                         if (_cepErro == null) {
                           cepController.text = formatarCep(cepController.text);
                         }
 
-                        _estadoErro =
-                            estadoController.text.isEmpty
-                                ? 'Informe o Estado'
-                                : null;
-                        _cidadeErro =
-                            cidadeController.text.isEmpty
-                                ? 'Informe a Cidade'
-                                : null;
-                        _bairroErro =
-                            bairroController.text.isEmpty
-                                ? 'Informe o Bairro'
-                                : null;
-                        _logradouroErro =
-                            logradouroController.text.isEmpty
-                                ? 'Informe o Logradouro'
-                                : null;
-                        _numeroErro =
-                            numeroController.text.isEmpty
-                                ? 'Informe o Número'
-                                : null;
+                        _estadoErro = estadoController.text.isEmpty ? 'Informe o Estado' : null;
+                        _cidadeErro = cidadeController.text.isEmpty ? 'Informe a Cidade' : null;
+                        _bairroErro = bairroController.text.isEmpty ? 'Informe o Bairro' : null;
+                        _logradouroErro = logradouroController.text.isEmpty ? 'Informe o Logradouro' : null;
+                        _numeroErro = numeroController.text.isEmpty ? 'Informe o Número' : null;
                       });
 
-                      // Navegação se tudo ok
                       if (_nomeErro == null &&
                           _emailErro == null &&
                           _cpfErro == null &&
@@ -476,7 +439,6 @@ class _CadastroState extends State<Cadastro> {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(24),
                       ),
-                      padding: const EdgeInsets.symmetric(vertical: 0),
                     ),
                     child: const Center(
                       child: Text(
@@ -484,7 +446,6 @@ class _CadastroState extends State<Cadastro> {
                         style: TextStyle(
                           fontFamily: 'Poppins',
                           fontSize: 20,
-                          height: 1.2,
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
                         ),
@@ -495,10 +456,9 @@ class _CadastroState extends State<Cadastro> {
               ),
               const SizedBox(height: 16),
 
-              // Footer "Já possui uma conta?"
+              // Footer
               Center(
                 child: Column(
-                  mainAxisSize: MainAxisSize.min,
                   children: [
                     const Text(
                       'Já possui uma conta?',
@@ -509,11 +469,6 @@ class _CadastroState extends State<Cadastro> {
                       ),
                     ),
                     TextButton(
-                      style: TextButton.styleFrom(
-                        padding: EdgeInsets.zero,
-                        minimumSize: const Size(0, 0),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
                       onPressed: () => Navigator.pushNamed(context, '/login'),
                       child: const Text(
                         'Entrar',
