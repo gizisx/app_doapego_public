@@ -11,7 +11,6 @@ import 'package:dotted_border/dotted_border.dart';
 import 'package:app_doapego/utils/custom_bottom_navbar.dart';
 import 'package:app_doapego/widgets/custom_popup.dart';
 import 'package:app_doapego/services/donationservice.dart';
-import 'package:app_doapego/models/doacao_models.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 
@@ -24,7 +23,6 @@ class Doar extends StatefulWidget {
 
 class _CriarDoacaoPageState extends State<Doar> {
   final _formKey = GlobalKey<FormState>();
-  List<Categoria> categorias = [];
 
   int _selectedIndex = 1;
   final TextEditingController nomeController = TextEditingController();
@@ -38,24 +36,14 @@ class _CriarDoacaoPageState extends State<Doar> {
 
   bool _showCategoriaError = false;
 
-  List<Categoria> todasCategorias = [
-    Categoria(id: 1, nome: 'Boneca'),
-    Categoria(id: 2, nome: '+10 anos'),
-    Categoria(id: 3, nome: '+2 anos'),
-    Categoria(id: 4, nome: 'Pelúcia'),
-    Categoria(id: 5, nome: 'Carro'),
-    Categoria(id: 6, nome: 'Blocos de montar'),
-  ];
+  List<dynamic> categorias = [];
+  List<dynamic> ongs = [];
 
-  List<Ong> ongs = [
-    Ong(id: 1, nome: 'Brinquedos do Bem', local: '', imagem: ''),
-    Ong(id: 2, nome: 'ONG Alegria', local: '', imagem: ''),
-    Ong(id: 3, nome: 'Criança Feliz', local: '', imagem: ''),
-    Ong(id: 4, nome: 'Mundo Esperança', local: '', imagem: ''),
-  ];
+  int? categoriaSelecionada;
+  int? ongSelecionada;
 
-  Categoria? categoriaSelecionada;
-  Ong? ongSelecionada;
+  bool carregandoCategorias = true;
+  bool carregandoOngs = true;
 
   Future<void> _selecionarImagem() async {
     final ImagePicker picker = ImagePicker();
@@ -107,6 +95,38 @@ class _CriarDoacaoPageState extends State<Doar> {
     }
   }
 
+  @override
+  void initState() {
+    super.initState();
+    _fetchCategorias();
+    _fetchOngs();
+  }
+
+  Future<void> _fetchCategorias() async {
+    final response =
+        await http.get(Uri.parse("http://localhost:8080/categorias-doacao"));
+
+    if (response.statusCode == 200) {
+      final List<dynamic> data = jsonDecode(response.body);
+      setState(() {
+        categorias = data;
+        carregandoCategorias = false;
+      });
+    }
+  }
+
+  Future<void> _fetchOngs() async {
+    final response = await http.get(Uri.parse("http://localhost:8080/ongs"));
+
+    if (response.statusCode == 200) {
+      final List<dynamic> data = jsonDecode(response.body);
+      setState(() {
+        ongs = data;
+        carregandoOngs = false;
+      });
+    }
+  }
+
   void _validarEEnviar() async {
     setState(() {
       _showCategoriaError = categorias.isEmpty;
@@ -128,22 +148,21 @@ class _CriarDoacaoPageState extends State<Doar> {
         showDialog(
           context: context,
           barrierDismissible: false,
-          builder:
-              (_) => CustomPopup(
-                title: "Erro!",
-                message:
-                    "Não foi possível identificar o usuário logado. Faça login novamente.",
-                type: PopupType.error,
-                onConfirm: () => Navigator.of(context).pop(),
-              ),
+          builder: (_) => CustomPopup(
+            title: "Erro!",
+            message:
+                "Não foi possível identificar o usuário logado. Faça login novamente.",
+            type: PopupType.error,
+            onConfirm: () => Navigator.of(context).pop(),
+          ),
         );
         return;
       }
 
       final donationData = {
         "nome": nomeController.text.trim(),
-        "categoriaDoacao": categorias.first.nome,
-        "ong": {"id": ongSelecionada!.id},
+        "categoriaDoacao": categoriaSelecionada, // aqui já é o id da categoria
+        "ong": {"id": ongSelecionada}, // aqui já é o id da ong
         "usuario": {"email": usuarioLogadoEmail},
       };
 
@@ -177,17 +196,16 @@ class _CriarDoacaoPageState extends State<Doar> {
         showDialog(
           context: context,
           barrierDismissible: false,
-          builder:
-              (_) => CustomPopup(
-                title: "Sucesso!",
-                message:
-                    "Solicitação de doação feita com sucesso! Aguarde a aprovação da ONG.",
-                type: PopupType.success,
-                onConfirm: () {
-                  Navigator.of(context).pop();
-                  Navigator.pushReplacementNamed(context, '/minhasdoacoes');
-                },
-              ),
+          builder: (_) => CustomPopup(
+            title: "Sucesso!",
+            message:
+                "Solicitação de doação feita com sucesso! Aguarde a aprovação da ONG.",
+            type: PopupType.success,
+            onConfirm: () {
+              Navigator.of(context).pop();
+              Navigator.pushReplacementNamed(context, '/minhasdoacoes');
+            },
+          ),
         );
       } catch (e) {
         // Aqui aparece o erro real do backend
@@ -196,26 +214,24 @@ class _CriarDoacaoPageState extends State<Doar> {
         showDialog(
           context: context,
           barrierDismissible: false,
-          builder:
-              (_) => CustomPopup(
-                title: "Erro!",
-                message: "Não foi possível salvar a doação. Tente novamente.",
-                type: PopupType.error,
-                onConfirm: () => Navigator.of(context).pop(),
-              ),
+          builder: (_) => CustomPopup(
+            title: "Erro!",
+            message: "Não foi possível salvar a doação. Tente novamente.",
+            type: PopupType.error,
+            onConfirm: () => Navigator.of(context).pop(),
+          ),
         );
       }
     } else {
       showDialog(
         context: context,
         barrierDismissible: false,
-        builder:
-            (_) => CustomPopup(
-              title: "Erro!",
-              message: "Por favor, preencha todos os campos obrigatórios.",
-              type: PopupType.error,
-              onConfirm: () => Navigator.of(context).pop(),
-            ),
+        builder: (_) => CustomPopup(
+          title: "Erro!",
+          message: "Por favor, preencha todos os campos obrigatórios.",
+          type: PopupType.error,
+          onConfirm: () => Navigator.of(context).pop(),
+        ),
       );
     }
   }
@@ -238,7 +254,6 @@ class _CriarDoacaoPageState extends State<Doar> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               const SizedBox(height: 16),
-
               Stack(
                 children: [
                   Align(
@@ -267,9 +282,7 @@ class _CriarDoacaoPageState extends State<Doar> {
                   ),
                 ],
               ),
-
               const SizedBox(height: 40),
-
               Form(
                 key: _formKey,
                 child: Container(
@@ -293,53 +306,50 @@ class _CriarDoacaoPageState extends State<Doar> {
                         children: [
                           GestureDetector(
                             onTap: _selecionarImagem,
-                            child:
-                                _imagemBytes != null
-                                    ? Container(
+                            child: _imagemBytes != null
+                                ? Container(
+                                    width: 152,
+                                    height: 152,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(16),
+                                      border: Border.all(
+                                        color: AppColors.cinzaClaro,
+                                        width: 2,
+                                      ),
+                                    ),
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(12),
+                                      child: Image.memory(
+                                        _imagemBytes!,
+                                        fit: BoxFit.cover,
+                                      ),
+                                    ),
+                                  )
+                                : DottedBorder(
+                                    color: Colors.grey.shade400,
+                                    dashPattern: const [8, 4],
+                                    borderType: BorderType.RRect,
+                                    radius: const Radius.circular(16),
+                                    strokeWidth: 2,
+                                    child: Container(
                                       width: 152,
                                       height: 152,
                                       decoration: BoxDecoration(
                                         color: Colors.white,
-                                        borderRadius: BorderRadius.circular(16),
-                                        border: Border.all(
-                                          color: AppColors.cinzaClaro,
-                                          width: 2,
+                                        borderRadius: BorderRadius.circular(
+                                          16,
                                         ),
                                       ),
-                                      child: ClipRRect(
-                                        borderRadius: BorderRadius.circular(12),
-                                        child: Image.memory(
-                                          _imagemBytes!,
-                                          fit: BoxFit.cover,
-                                        ),
-                                      ),
-                                    )
-                                    : DottedBorder(
-                                      color: Colors.grey.shade400,
-                                      dashPattern: const [8, 4],
-                                      borderType: BorderType.RRect,
-                                      radius: const Radius.circular(16),
-                                      strokeWidth: 2,
-                                      child: Container(
-                                        width: 152,
-                                        height: 152,
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius: BorderRadius.circular(
-                                            16,
-                                          ),
-                                        ),
-                                        child: Icon(
-                                          Icons.add_a_photo_outlined,
-                                          size: 40,
-                                          color: AppColors.cinzaClaro,
-                                        ),
+                                      child: Icon(
+                                        Icons.add_a_photo_outlined,
+                                        size: 40,
+                                        color: AppColors.cinzaClaro,
                                       ),
                                     ),
+                                  ),
                           ),
-
                           const SizedBox(height: 8),
-
                           if (imagemErro != null)
                             Padding(
                               padding: const EdgeInsets.only(top: 8),
@@ -627,128 +637,84 @@ class _CriarDoacaoPageState extends State<Doar> {
                                   child: SingleChildScrollView(
                                     scrollDirection: Axis.horizontal,
                                     child: Row(
-                                      children:
-                                          categorias.map((categoria) {
-                                            return Container(
-                                              margin: const EdgeInsets.only(
-                                                right: 8,
-                                              ),
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                    horizontal: 10,
-                                                    vertical: 4,
-                                                  ),
-                                              decoration: BoxDecoration(
-                                                color: Colors.white,
-                                                borderRadius:
-                                                    BorderRadius.circular(8),
-                                                border: Border.all(
-                                                  color: AppColors.laranjaClaro,
-                                                ),
-                                              ),
-                                              child: Row(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  Text(
-                                                    categoria.nome,
-                                                    style: const TextStyle(
-                                                      fontFamily: 'Poppins',
-                                                      fontSize: 14,
-                                                      color:
-                                                          AppColors
-                                                              .laranjaClaro,
-                                                    ),
-                                                  ),
-                                                  const SizedBox(width: 4),
-                                                  GestureDetector(
-                                                    onTap: () {
-                                                      setState(() {
-                                                        categorias.remove(
-                                                          categoria,
-                                                        );
-                                                        if (categorias
-                                                                .isEmpty &&
-                                                            _showCategoriaError) {
-                                                          _showCategoriaError =
-                                                              true;
-                                                        }
-                                                      });
-                                                    },
-                                                    child: const Icon(
-                                                      Icons.close,
-                                                      size: 16,
-                                                      color:
-                                                          AppColors
-                                                              .laranjaClaro,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            );
-                                          }).toList(),
-                                    ),
-                                  ),
-                                ),
-                                DropdownButton<Categoria>(
-                                  dropdownColor: Colors.white,
-                                  icon: const Icon(
-                                    Icons.arrow_drop_down,
-                                    color: AppColors.cinzaClaro,
-                                    size: 24,
-                                  ),
-                                  underline: const SizedBox.shrink(),
-                                  hint: const SizedBox.shrink(),
-                                  value: null,
-                                  items:
-                                      todasCategorias
-                                          .where(
-                                            (cat) => !categorias.contains(cat),
-                                          )
-                                          .map((Categoria cat) {
-                                            return DropdownMenuItem<Categoria>(
-                                              value: cat,
-                                              child: Text(
-                                                cat.nome,
+                                      children: categorias.map((categoria) {
+                                        return Container(
+                                          margin: const EdgeInsets.only(
+                                            right: 8,
+                                          ),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 10,
+                                            vertical: 4,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white,
+                                            borderRadius:
+                                                BorderRadius.circular(8),
+                                            border: Border.all(
+                                              color: AppColors.laranjaClaro,
+                                            ),
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Text(
+                                                categoria.nome,
                                                 style: const TextStyle(
                                                   fontFamily: 'Poppins',
                                                   fontSize: 14,
+                                                  color: AppColors.laranjaClaro,
                                                 ),
                                               ),
-                                            );
-                                          })
-                                          .toList(),
-                                  onChanged: (Categoria? value) {
-                                    if (value != null) {
-                                      if (categorias.isNotEmpty) {
-                                        showDialog(
-                                          context: context,
-                                          builder:
-                                              (context) => CustomPopup(
-                                                title: "OPS!",
-                                                message:
-                                                    "Você só pode escolher uma categoria!",
-                                                type: PopupType.error,
-                                                onCancel:
-                                                    () =>
-                                                        Navigator.of(
-                                                          context,
-                                                        ).pop(),
-                                                onConfirm:
-                                                    () =>
-                                                        Navigator.of(
-                                                          context,
-                                                        ).pop(),
+                                              const SizedBox(width: 4),
+                                              GestureDetector(
+                                                onTap: () {
+                                                  setState(() {
+                                                    categorias.remove(
+                                                      categoria,
+                                                    );
+                                                    if (categorias.isEmpty &&
+                                                        _showCategoriaError) {
+                                                      _showCategoriaError =
+                                                          true;
+                                                    }
+                                                  });
+                                                },
+                                                child: const Icon(
+                                                  Icons.close,
+                                                  size: 16,
+                                                  color: AppColors.laranjaClaro,
+                                                ),
                                               ),
+                                            ],
+                                          ),
                                         );
-                                      } else {
-                                        setState(() {
-                                          categorias.add(value);
-                                          _showCategoriaError = false;
-                                        });
-                                      }
-                                    }
-                                  },
+                                      }).toList(),
+                                    ),
+                                  ),
                                 ),
+                                DropdownButtonFormField<int>(
+                                  value: (categoriaSelecionada != null &&
+                                          categorias.any((cat) =>
+                                              cat['id'] ==
+                                              categoriaSelecionada))
+                                      ? categoriaSelecionada
+                                      : null,
+                                  onChanged: (value) {
+                                    setState(() {
+                                      categoriaSelecionada = value;
+                                    });
+                                  },
+                                  items: categorias.map((cat) {
+                                    return DropdownMenuItem<int>(
+                                      value: cat['id'],
+                                      child: Text(cat['nome']),
+                                    );
+                                  }).toList(),
+                                  decoration: InputDecoration(
+                                    labelText: "Categoria",
+                                    border: OutlineInputBorder(),
+                                  ),
+                                )
                               ],
                             ),
                           ),
@@ -789,72 +755,36 @@ class _CriarDoacaoPageState extends State<Doar> {
                           ),
                           const SizedBox(height: 8),
                           SizedBox(
-                            width: double.infinity,
-                            child: DropdownButtonFormField<Ong>(
-                              dropdownColor: Colors.white,
-                              value: ongSelecionada,
-                              hint: const Text(
-                                'Selecione uma ONG',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  fontFamily: 'Poppins',
-                                  color: AppColors.cinzaClaro,
+                              width: double.infinity,
+                              child: DropdownButtonFormField<int>(
+                                value: (ongSelecionada != null &&
+                                        ongs.any((ong) =>
+                                            ong['id'] == ongSelecionada))
+                                    ? ongSelecionada
+                                    : null,
+                                onChanged: (value) {
+                                  setState(() {
+                                    ongSelecionada = value;
+                                  });
+                                },
+                                items: ongs.map((ong) {
+                                  return DropdownMenuItem<int>(
+                                    value: ong['id'],
+                                    child: Text(ong['nome']),
+                                  );
+                                }).toList(),
+                                decoration: InputDecoration(
+                                  labelText: "ONG",
+                                  border: OutlineInputBorder(),
                                 ),
-                              ),
-                              isExpanded: true,
-                              decoration: InputDecoration(
-                                filled: true,
-                                fillColor: Colors.white,
-                                border: defaultOutlineInputBorder,
-                                enabledBorder: defaultOutlineInputBorder,
-                                focusedBorder: defaultOutlineInputBorder,
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 16,
-                                ),
-                              ),
-                              style: const TextStyle(
-                                color: AppColors.cinzaClaro,
-                                fontFamily: 'Poppins',
-                                fontSize: 16,
-                              ),
-                              items:
-                                  ongs.map((Ong ong) {
-                                    return DropdownMenuItem<Ong>(
-                                      value: ong,
-                                      child: Text(
-                                        ong.nome,
-                                        style: const TextStyle(
-                                          color: AppColors.cinzaEscuro3,
-                                          fontFamily: 'Poppins',
-                                          fontSize: 16,
-                                        ),
-                                      ),
-                                    );
-                                  }).toList(),
-                              onChanged: (Ong? value) {
-                                setState(() {
-                                  ongSelecionada = value;
-                                });
-                              },
-                              validator: (value) {
-                                if (value == null) {
-                                  return 'Por favor, selecione uma ONG.';
-                                }
-                                return null;
-                              },
-                            ),
-                          ),
+                              ))
                         ],
                       ),
                     ],
                   ),
                 ),
               ),
-
               const SizedBox(height: 32),
-
               Text(
                 'Cada brinquedo doado é um sorriso garantido.\nVocê faz a diferença!',
                 textAlign: TextAlign.center,
@@ -864,7 +794,6 @@ class _CriarDoacaoPageState extends State<Doar> {
                   fontSize: 16,
                 ),
               ),
-
               const SizedBox(height: 40),
               SizedBox(
                 width: buttonWidth,
@@ -894,7 +823,6 @@ class _CriarDoacaoPageState extends State<Doar> {
                   ),
                 ),
               ),
-
               const SizedBox(height: 24),
             ],
           ),
