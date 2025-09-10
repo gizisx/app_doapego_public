@@ -16,7 +16,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     {
       'asset': 'assets/fotos/doe.png',
       'title': 'DOE ALEGRIA ÀS CRIANÇAS',
-      'text': 'No Doapego, você doa brinquedos para ONGs de forma fácil e segura.',
+      'text':
+          'No Doapego, você doa brinquedos para ONGs de forma fácil e segura.',
     },
     {
       'asset': 'assets/fotos/escolha.png',
@@ -26,7 +27,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     {
       'asset': 'assets/fotos/entrega.png',
       'title': 'ENTREGA COMBINADA',
-      'text': 'A ONG e você podem combinar como será a entrega. O Doapego só conecta vocês!',
+      'text':
+          'A ONG e você podem combinar como será a entrega. O Doapego só conecta vocês!',
     },
     {
       'asset': 'assets/fotos/faca.png',
@@ -42,7 +44,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         curve: Curves.easeInOut,
       );
     } else {
-      Navigator.pushReplacementNamed(context, '/cadastro');
+      Navigator.pushReplacementNamed(context, '/login');
     }
   }
 
@@ -73,7 +75,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     // Utilizando porcentagens para width e height do container da imagem
     final imageContainerWidth = screenWidth * 0.65;
     final imageContainerHeight = screenHeight * 0.25;
-    
+
     final buttonWidth = screenWidth * 0.32;
     final startButtonWidth = screenWidth * 0.48;
 
