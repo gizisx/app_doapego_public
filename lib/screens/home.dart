@@ -192,6 +192,7 @@ class _HomeState extends State<Home> {
                       onEnter: (_) => setState(() => _isSearchHovered = true),
                       onExit: (_) => setState(() => _isSearchHovered = false),
                       child: TextField(
+                        cursorColor: AppColors.cinzaEscuro,
                         controller: _searchController,
                         onChanged: _filtrarOngs,
                         decoration: InputDecoration(
@@ -233,8 +234,13 @@ class _HomeState extends State<Home> {
                           ),
                           filled: true,
                           fillColor: Colors.white,
+                          
                         ),
-                        cursorColor: AppColors.cinzaEscuro,
+                       style: const TextStyle(
+                              fontSize: 16,
+                              fontFamily: 'Poppins',
+                              color: AppColors.cinzaEscuro2,
+                            ),
                       ),
                     ),
                   ),

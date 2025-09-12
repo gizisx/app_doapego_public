@@ -234,7 +234,7 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
                                         Row(
                                           children: [
                                             Icon(
-                                              Icons.volunteer_activism,
+                                              Icons.child_care,
                                               color: AppColors.verdeEscuro1,
                                               size: isSmallScreen ? 16 : 20,
                                             ),

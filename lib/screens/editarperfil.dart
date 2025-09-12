@@ -46,6 +46,67 @@ class CepInputFormatter extends TextInputFormatter {
   }
 }
 
+// Formatter para Telefone
+class TelefoneInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    var digits = newValue.text.replaceAll(RegExp(r'\D'), '');
+    if (digits.length > 11) digits = digits.substring(0, 11);
+    
+    String formatted = '';
+    if (digits.length >= 2) {
+      formatted = '(' + digits.substring(0, 2) + ')';
+      if (digits.length > 2) {
+        if (digits.length <= 6) {
+          formatted += ' ' + digits.substring(2);
+        } else if (digits.length <= 10) {
+          formatted += ' ' + digits.substring(2, 6) + '-' + digits.substring(6);
+        } else {
+          formatted += ' ' + digits.substring(2, 7) + '-' + digits.substring(7);
+        }
+      }
+    } else {
+      formatted = digits;
+    }
+    
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
+    );
+  }
+}
+
+// Formatter para CPF
+class CpfInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    var digits = newValue.text.replaceAll(RegExp(r'\D'), '');
+    if (digits.length > 11) digits = digits.substring(0, 11);
+    
+    String formatted = digits;
+    if (digits.length > 3) {
+      formatted = digits.substring(0, 3) + '.' + digits.substring(3);
+    }
+    if (digits.length > 6) {
+      formatted = digits.substring(0, 3) + '.' + digits.substring(3, 6) + '.' + digits.substring(6);
+    }
+    if (digits.length > 9) {
+      formatted = digits.substring(0, 3) + '.' + digits.substring(3, 6) + '.' + digits.substring(6, 9) + '-' + digits.substring(9);
+    }
+    
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
+    );
+  }
+}
+
 class _EditarPerfilPageState extends State<EditarPerfilPage> {
   int _selectedIndex = 2; // Perfil
   bool _isLoading = false;
@@ -155,16 +216,8 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
       _telefoneErro = "Por favor, insira o telefone.";
     else if (digitos.length < 10 || digitos.length > 11)
       _telefoneErro = "Número inválido";
-    else {
+    else
       _telefoneErro = null;
-      String ddd = digitos.substring(0, 2);
-      String numero = digitos.substring(2);
-      String parte1 =
-          numero.length == 9 ? numero.substring(0, 5) : numero.substring(0, 4);
-      String parte2 =
-          numero.length == 9 ? numero.substring(5) : numero.substring(4);
-      _telefoneController.text = '+55 ($ddd) $parte1-$parte2';
-    }
   }
 
   void _validarCep() {
@@ -185,11 +238,8 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
       _cpfErro = "Por favor, insira o CPF.";
     else if (cpf.length != 11)
       _cpfErro = "CPF inválido";
-    else {
+    else
       _cpfErro = null;
-      _cpfController.text =
-          '${cpf.substring(0, 3)}.${cpf.substring(3, 6)}.${cpf.substring(6, 9)}-${cpf.substring(9)}';
-    }
   }
 
   void _validarCamposObrigatorios() {
@@ -372,7 +422,7 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
                       iconSize: 32,
                       icon: const Icon(
                         Icons.arrow_back_ios_new,
-                        color: AppColors.verdeEscuro1,
+                        color: AppColors.cinzaEscuro,
                       ),
                       onPressed: () => Navigator.pop(context),
                     ),
@@ -472,11 +522,19 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
                         erro: _telefoneErro,
                         keyboardType: TextInputType.number,
                         inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
+                          TelefoneInputFormatter(),
                         ],
                       ),
                       const SizedBox(height: 18),
-                      buildCampo(_cpfController, "CPF", erro: _cpfErro),
+                      buildCampo(
+                        _cpfController,
+                        "CPF",
+                        erro: _cpfErro,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          CpfInputFormatter(),
+                        ],
+                      ),
                       const SizedBox(height: 18),
                       buildCampo(
                         _cepController,
@@ -490,17 +548,17 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
                         children: [
                           Expanded(
                             child: buildCampo(
-                              _cidadeController,
-                              "Cidade",
-                              erro: _cidadeErro,
+                              _estadoController,
+                              "Estado",
+                              erro: _estadoErro,
                             ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: buildCampo(
-                              _estadoController,
-                              "Estado",
-                              erro: _estadoErro,
+                              _cidadeController,
+                              "Cidade",
+                              erro: _cidadeErro,
                             ),
                           ),
                         ],
@@ -534,7 +592,7 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
                 ),
                 const SizedBox(height: 32),
                 SizedBox(
-                  width: larguraTela * 0.6,
+                  width: larguraTela * 0.4,
                   height: 48,
                   child: ElevatedButton(
                     onPressed: _isLoading ? null : _onSalvarPressed,
