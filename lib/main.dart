@@ -17,8 +17,13 @@ import 'package:app_doapego/screens/minhasdoacoes.dart';
 import 'package:app_doapego/screens/meuperfil.dart';
 import 'package:app_doapego/screens/editarperfil.dart';
 import 'package:app_doapego/screens/detalhesong.dart';
+
 void main() {
-  runApp(const DoapegoApp());
+  FlutterError.onError = (FlutterErrorDetails details) {
+    FlutterError.dumpErrorToConsole(details);
+    debugPrint('Flutter Error: ${details.exception}');
+  };
+  runApp(DoapegoApp());
 }
 
 class WhiteGlowScrollBehavior extends MaterialScrollBehavior {

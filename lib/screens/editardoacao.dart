@@ -969,19 +969,6 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                                           size: screenWidth * 0.06,
                                         ),
                                         underline: const SizedBox.shrink(),
-                                        hint:
-                                            categorias
-                                                    .isEmpty // Mostra um hint se não houver categorias selecionadas
-                                                ? Text(
-                                                  'Selecione uma categoria',
-                                                  style: TextStyle(
-                                                    fontFamily: 'Poppins',
-                                                    fontSize:
-                                                        screenWidth * 0.04,
-                                                    color: AppColors.cinzaClaro,
-                                                  ),
-                                                )
-                                                : null,
                                         value:
                                             null, // Definir como null para sempre mostrar o hint/primeiro item selecionável
                                         items:
