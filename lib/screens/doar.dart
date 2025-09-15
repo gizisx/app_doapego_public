@@ -34,6 +34,7 @@ class _CriarDoacaoPageState extends State<Doar> {
   // Variáveis para armazenar mensagens de erro dos campos sem validator do Form
   String? imagemErro;
   String? tokenDoUsuario; // variável global ou dentro do seu state
+  String? nomeDaOngSelecionada;
 
   bool _showCategoriaError = false;
   List<Map<String, dynamic>> categorias = [];
@@ -122,15 +123,28 @@ class _CriarDoacaoPageState extends State<Doar> {
     }
   }
 
-  Future<void> carregarOngsDoBackend() async {
-    final response = await http.get(Uri.parse('http://localhost:8080/ongs'));
-    if (response.statusCode == 200) {
-      final data = jsonDecode(response.body);
+  Future<void> carregarOngs() async {
+    try {
+      final response = await http.get(Uri.parse("http://localhost:8080/ongs"));
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+
+        setState(() {
+          ongs = List<Map<String, dynamic>>.from(data);
+          carregandoOngs = false;
+        });
+      } else {
+        setState(() {
+          carregandoOngs = false;
+        });
+        print("Erro ao buscar ONGs: ${response.statusCode}");
+      }
+    } catch (e) {
       setState(() {
-        ongs = List<Map<String, dynamic>>.from(data);
+        carregandoOngs = false;
       });
-    } else {
-      // tratar erro de conexão
+      print("Erro de conexão: $e");
     }
   }
 
@@ -140,7 +154,7 @@ class _CriarDoacaoPageState extends State<Doar> {
     categoriasSelecionadas = [];
     carregarCategorias();
     carregandoOngs = true;
-    carregarOngsDoBackend(); // só essa
+    carregarOngs(); // só essa
   }
 
   Future<void> _fetchCategorias() async {
@@ -659,7 +673,7 @@ class _CriarDoacaoPageState extends State<Doar> {
                           Text(
                             'Categoria do brinquedo',
                             style: TextStyle(
-                              fontSize: screenWidth * 0.045,
+                              fontSize: 16,
                               fontWeight: FontWeight.w600,
                               fontFamily: 'Poppins',
                               color: AppColors.cinzaEscuro,
@@ -762,21 +776,23 @@ class _CriarDoacaoPageState extends State<Doar> {
                                       } else {
                                         showDialog(
                                           context: context,
+                                          barrierDismissible: false,
                                           builder:
-                                              (context) => AlertDialog(
-                                                title: const Text('Erro'),
-                                                content: const Text(
-                                                  'Só é possível selecionar uma categoria por vez.',
-                                                ),
-                                                actions: [
-                                                  TextButton(
-                                                    onPressed:
-                                                        () => Navigator.pop(
+                                              (_) => CustomPopup(
+                                                title: "OPS!",
+                                                message:
+                                                    "Só pode escolher uma categoria",
+                                                type: PopupType.error,
+                                                onConfirm:
+                                                    () =>
+                                                        Navigator.of(
                                                           context,
-                                                        ),
-                                                    child: const Text('OK'),
-                                                  ),
-                                                ],
+                                                        ).pop(), // fecha o popup
+                                                onCancel:
+                                                    () =>
+                                                        Navigator.of(
+                                                          context,
+                                                        ).pop(), // opcional, fecha também
                                               ),
                                         );
                                       }
@@ -842,47 +858,59 @@ class _CriarDoacaoPageState extends State<Doar> {
                             ),
                           ),
                           SizedBox(height: verticalSpacing * 0.5),
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: horizontalPadding * 0.75,
-                              vertical: verticalSpacing * 0.5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              border: Border.all(color: AppColors.cinzaClaro),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: DropdownButtonHideUnderline(
-                              child: DropdownButton<int>(
-                                value: ongSelecionada,
-                                icon: Icon(
-                                  Icons.arrow_drop_down,
-                                  color: AppColors.cinzaClaro,
-                                  size: screenWidth * 0.06,
+                          carregandoOngs
+                              ? Center(child: CircularProgressIndicator())
+                              : Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: horizontalPadding * 0.75,
+                                  vertical: verticalSpacing * 0.5,
                                 ),
-                                isExpanded: true,
-                                onChanged: (value) {
-                                  setState(() {
-                                    ongSelecionada = value;
-                                    _showOngError = false;
-                                  });
-                                },
-                                items:
-                                    ongs.map((ong) {
-                                      return DropdownMenuItem<int>(
-                                        value: ong['id'],
-                                        child: Text(
-                                          ong['nome'] ?? 'Sem nome',
-                                          style: TextStyle(
-                                            fontFamily: 'Poppins',
-                                            fontSize: screenWidth * 0.04,
-                                          ),
-                                        ),
-                                      );
-                                    }).toList(),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  border: Border.all(
+                                    color: AppColors.cinzaClaro,
+                                  ),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: DropdownButtonHideUnderline(
+                                  child: DropdownButton<int>(
+                                    value: ongSelecionada,
+                                    icon: Icon(
+                                      Icons.arrow_drop_down,
+                                      color: AppColors.cinzaClaro,
+                                      size: screenWidth * 0.06,
+                                    ),
+                                    isExpanded: true,
+                                    onChanged: (value) {
+                                      setState(() {
+                                        ongSelecionada = value;
+                                        nomeDaOngSelecionada =
+                                            ongs.firstWhere(
+                                              (ong) => ong['id'] == value,
+                                              orElse:
+                                                  () => {
+                                                    "nome": "Desconhecida",
+                                                  },
+                                            )['nome'];
+                                        _showOngError = false;
+                                      });
+                                    },
+                                    items:
+                                        ongs.map((ong) {
+                                          return DropdownMenuItem<int>(
+                                            value: ong['id'],
+                                            child: Text(
+                                              ong['nome'] ?? 'Sem nome',
+                                              style: TextStyle(
+                                                fontFamily: 'Poppins',
+                                                fontSize: screenWidth * 0.04,
+                                              ),
+                                            ),
+                                          );
+                                        }).toList(),
+                                  ),
+                                ),
                               ),
-                            ),
-                          ),
                           if (_showOngError)
                             Padding(
                               padding: EdgeInsets.only(
