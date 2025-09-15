@@ -41,6 +41,7 @@ class _CriarDoacaoPageState extends State<Doar> {
   List<Map<String, dynamic>> categoriasSelecionadas = [];
   bool _showOngError = false;
   List<Map<String, dynamic>> ongs = [];
+  bool _showNomeError = false;
 
   int? categoriaSelecionada;
   int? ongSelecionada;
@@ -124,27 +125,45 @@ class _CriarDoacaoPageState extends State<Doar> {
   }
 
   Future<void> carregarOngs() async {
+    setState(() {
+      carregandoOngs = true;
+    });
+
     try {
-      final response = await http.get(Uri.parse("http://localhost:8080/ongs"));
+      final token = await AuthService.getToken();
+      final response = await http.get(
+        Uri.parse("http://localhost:8080/ongs"),
+        headers: {
+          "Authorization": "Bearer $token",
+          "Content-Type": "application/json",
+        },
+      );
 
       if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
+        final data = jsonDecode(utf8.decode(response.bodyBytes));
+
+        // pegar a lista dentro de "items"
+        final listaOngs = List<Map<String, dynamic>>.from(data["items"]);
+
+        // opcional: filtrar apenas ONGs ativas
+        final ongsAtivas =
+            listaOngs.where((ong) => ong["statusOng"] == "ATIVO").toList();
 
         setState(() {
-          ongs = List<Map<String, dynamic>>.from(data);
+          ongs = ongsAtivas;
           carregandoOngs = false;
         });
       } else {
+        print("Erro ao buscar ONGs: ${response.statusCode}");
         setState(() {
           carregandoOngs = false;
         });
-        print("Erro ao buscar ONGs: ${response.statusCode}");
       }
     } catch (e) {
+      print("Erro: $e");
       setState(() {
         carregandoOngs = false;
       });
-      print("Erro de conexão: $e");
     }
   }
 
@@ -192,11 +211,15 @@ class _CriarDoacaoPageState extends State<Doar> {
     setState(() {
       _showCategoriaError = categoriasSelecionadas.isEmpty;
       _showOngError = ongSelecionada == null;
+      _showNomeError = nomeController.text.trim().isEmpty; // ✅ novo
       imagemErro =
           _imagemBytes != null ? null : 'Por favor, selecione uma imagem.';
     });
 
-    if (_showCategoriaError || _showOngError || imagemErro != null) {
+    if (_showCategoriaError ||
+        _showOngError ||
+        _showNomeError ||
+        imagemErro != null) {
       return; // interrompe envio
     }
 
@@ -662,11 +685,26 @@ class _CriarDoacaoPageState extends State<Doar> {
                               return null;
                             },
                           ),
+                          if (_showNomeError)
+                            Padding(
+                              padding: EdgeInsets.only(
+                                top: verticalSpacing * 0.5,
+                                left: horizontalPadding,
+                              ),
+                              child: Text(
+                                'Por favor, insira o nome do brinquedo.',
+                                style: TextStyle(
+                                  color: Colors.red,
+                                  fontSize: screenWidth * 0.035,
+                                ),
+                              ),
+                            ),
                         ],
                       ),
 
                       const SizedBox(height: 16),
 
+                      // Categoria do brinquedo
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -845,13 +883,14 @@ class _CriarDoacaoPageState extends State<Doar> {
 
                       const SizedBox(height: 16),
 
+                      // Seleção da ONG
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             'Qual ONG deseja doar?',
                             style: TextStyle(
-                              fontSize: screenWidth * 0.045,
+                              fontSize: 16,
                               fontWeight: FontWeight.w600,
                               fontFamily: 'Poppins',
                               color: AppColors.cinzaEscuro,
@@ -870,7 +909,7 @@ class _CriarDoacaoPageState extends State<Doar> {
                                   border: Border.all(
                                     color: AppColors.cinzaClaro,
                                   ),
-                                  borderRadius: BorderRadius.circular(8),
+                                  borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: DropdownButtonHideUnderline(
                                   child: DropdownButton<int>(
@@ -901,9 +940,10 @@ class _CriarDoacaoPageState extends State<Doar> {
                                             value: ong['id'],
                                             child: Text(
                                               ong['nome'] ?? 'Sem nome',
-                                              style: TextStyle(
+                                              style: const TextStyle(
+                                                fontSize: 16,
                                                 fontFamily: 'Poppins',
-                                                fontSize: screenWidth * 0.04,
+                                                color: AppColors.cinzaEscuro2,
                                               ),
                                             ),
                                           );
