@@ -9,7 +9,6 @@ class Cadastro extends StatefulWidget {
   State<Cadastro> createState() => _CadastroState();
 }
 
-// Widget de senha com visibilidade
 class SenhaFormField extends StatefulWidget {
   final TextEditingController controller;
   final String? erro;
@@ -35,7 +34,7 @@ class _SenhaFormFieldState extends State<SenhaFormField> {
         color: AppColors.cinzaEscuro2,
       ),
       decoration: InputDecoration(
-        hintText: '******',
+        hintText: 'Digite sua senha',
         hintStyle: const TextStyle(
           color: AppColors.cinzaClaro,
           fontFamily: 'Poppins',
@@ -265,6 +264,12 @@ class _CadastroState extends State<Cadastro> {
                         '___.___.___-__',
                         erro: _cpfErro,
                       ),
+                      onChanged: (text) {
+                        setState(() {
+                          cpfController.text = formatCpf(cpfController.text);
+                          cpfController.selection = TextSelection.fromPosition(TextPosition(offset: cpfController.text.length));
+                        });
+                      },
                     ),
                     const SizedBox(height: fieldSpacing),
 
@@ -275,7 +280,7 @@ class _CadastroState extends State<Cadastro> {
                       style: inputStyle,
                       keyboardType: TextInputType.emailAddress,
                       decoration: fieldDecoration(
-                        'example@email.com',
+                        'Digite seu email',
                         erro: _emailErro,
                       ),
                     ),
@@ -322,6 +327,12 @@ class _CadastroState extends State<Cadastro> {
                       style: inputStyle,
                       keyboardType: TextInputType.number,
                       decoration: fieldDecoration('00000-000', erro: _cepErro),
+                      onChanged: (text) {
+                        setState(() {
+                          cepController.text = formatarCep(cepController.text);
+                          cepController.selection = TextSelection.fromPosition(TextPosition(offset: cepController.text.length));
+                        });
+                      },
                     ),
                     const SizedBox(height: fieldSpacing),
 
