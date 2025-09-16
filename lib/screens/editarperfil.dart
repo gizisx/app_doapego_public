@@ -213,7 +213,7 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
       digitos = digitos.substring(2);
 
     if (digitos.isEmpty)
-      _telefoneErro = "Por favor, insira o telefone.";
+      _telefoneErro = "Campo obrigatório.";
     else if (digitos.length < 10 || digitos.length > 11)
       _telefoneErro = "Número inválido";
     else
@@ -223,7 +223,7 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
   void _validarCep() {
     String cep = _cepController.text.replaceAll(RegExp(r'\D'), '');
     if (cep.isEmpty)
-      _cepErro = "Por favor, insira o CEP.";
+      _cepErro = "Campo obrigatório.";
     else if (cep.length != 8)
       _cepErro = "CEP inválido";
     else {
@@ -235,7 +235,7 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
   void _validarCpf() {
     String cpf = _cpfController.text.replaceAll(RegExp(r'\D'), '');
     if (cpf.isEmpty)
-      _cpfErro = "Por favor, insira o CPF.";
+      _cpfErro = "Campo obrigatório.";
     else if (cpf.length != 11)
       _cpfErro = "CPF inválido";
     else
@@ -276,9 +276,9 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
     });
 
     if (_nomeController.text.trim().isEmpty)
-      _nomeErro = "Por favor, insira o nome.";
+      _nomeErro = "Campo obrigatório.";
     if (_emailController.text.trim().isEmpty)
-      _emailErro = "Por favor, insira o e-mail.";
+      _emailErro = "Campo obrigatório.";
     else
       _validarEmail();
 
@@ -343,6 +343,7 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
         borderSide: BorderSide(color: AppColors.verdeEscuro1, width: 2),
       ),
       errorText: erro,
+      errorMaxLines: 2,
       errorStyle: const TextStyle(
         fontFamily: 'Poppins',
         fontSize: 14,
@@ -384,6 +385,106 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
         fontSize: 16,
         color: AppColors.cinzaEscuro,
       ),
+    );
+  }
+
+  Widget buildCampoComBorda(
+    TextEditingController controller,
+    String label, {
+    bool temErro = false,
+    TextInputType? keyboardType,
+    List<TextInputFormatter>? inputFormatters,
+  }) {
+    return TextField(
+      controller: controller,
+      cursorColor: AppColors.verdeEscuro1,
+      keyboardType: keyboardType,
+      inputFormatters: inputFormatters,
+      decoration: InputDecoration(
+        labelText: label,
+        labelStyle: const TextStyle(
+          fontFamily: 'Poppins',
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          color: AppColors.cinzaEscuro,
+        ),
+        filled: true,
+        fillColor: Colors.white,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide.none,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(
+            color: temErro ? AppColors.vermelhoEscuro1 : Colors.grey.shade300,
+            width: temErro ? 2 : 1,
+          ),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(
+            color: temErro ? AppColors.vermelhoEscuro1 : AppColors.verdeEscuro1,
+            width: 2,
+          ),
+        ),
+      ),
+      style: const TextStyle(
+        fontFamily: 'Poppins',
+        fontSize: 16,
+        color: AppColors.cinzaEscuro,
+      ),
+    );
+  }
+
+  Widget buildEstadoCidade() {
+    bool temErroEstado = _estadoErro != null;
+    bool temErroCidade = _cidadeErro != null;
+    String? erroCompartilhado;
+    
+    if (temErroEstado && temErroCidade) {
+      erroCompartilhado = "Campos obrigatórios.";
+    } else if (temErroEstado || temErroCidade) {
+      erroCompartilhado = "Campo obrigatório.";
+    }
+    
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: buildCampoComBorda(
+                _estadoController,
+                "Estado",
+                temErro: temErroEstado,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: buildCampoComBorda(
+                _cidadeController,
+                "Cidade",
+                temErro: temErroCidade,
+              ),
+            ),
+          ],
+        ),
+        if (erroCompartilhado != null)
+          Padding(
+            padding: const EdgeInsets.only(left: 12, top: 6),
+            child: Text(
+              erroCompartilhado,
+              style: const TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: AppColors.vermelhoEscuro1,
+              ),
+            ),
+          ),
+      ],
     );
   }
 
@@ -544,25 +645,7 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
                         inputFormatters: [CepInputFormatter()],
                       ),
                       const SizedBox(height: 18),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: buildCampo(
-                              _estadoController,
-                              "Estado",
-                              erro: _estadoErro,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: buildCampo(
-                              _cidadeController,
-                              "Cidade",
-                              erro: _cidadeErro,
-                            ),
-                          ),
-                        ],
-                      ),
+                      buildEstadoCidade(),
                       const SizedBox(height: 18),
                       buildCampo(
                         _bairroController,
