@@ -7,12 +7,7 @@ class DetalhesOng extends StatefulWidget {
   final String? localOng;
   final String? imagemOng;
 
-  const DetalhesOng({
-    super.key,
-    this.nomeOng,
-    this.localOng,
-    this.imagemOng,
-  });
+  const DetalhesOng({super.key, this.nomeOng, this.localOng, this.imagemOng});
 
   @override
   State<DetalhesOng> createState() => _DetalhesOngState();
@@ -26,8 +21,10 @@ class _DetalhesOngState extends State<DetalhesOng> {
   final String _emailOng = 'ONGcriancaep@gmail.com';
   final String _telefoneOng = '+55 (11) 99765-7636';
   final String _fundacaoOng = '15/04/2015';
-  final String _enderecoOng = 'Rua alegria, n°22, Pioneiros,\nBalneário Camboriú/SC-88331-085';
-  final String _descricaoOng = 'A Criança Esperança e Prosperidade é uma ONG dedicada a levar alegria e dignidade a crianças em situação de vulnerabilidade social por meio da arrecadação e distribuição de brinquedos.\nNossa missão é transformar realidades, proporcionando momentos de felicidade e inclusão para pequenos que enfrentam desafios diários.';
+  final String _enderecoOng =
+      'Rua alegria, n°22, Pioneiros,\nBalneário Camboriú/SC-88331-085';
+  final String _descricaoOng =
+      'A Criança Esperança e Prosperidade é uma ONG dedicada a levar alegria e dignidade a crianças em situação de vulnerabilidade social por meio da arrecadação e distribuição de brinquedos.\nNossa missão é transformar realidades, proporcionando momentos de felicidade e inclusão para pequenos que enfrentam desafios diários.';
 
   void _onItemTapped(int index) {
     setState(() {
@@ -48,7 +45,7 @@ class _DetalhesOngState extends State<DetalhesOng> {
     final isSmallScreen = screenWidth < 360;
     final isMediumScreen = screenWidth < 600;
     final isDesktop = screenWidth > 800;
-    
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: CustomScrollView(
@@ -86,15 +83,28 @@ class _DetalhesOngState extends State<DetalhesOng> {
           ),
           SliverPadding(
             padding: EdgeInsets.symmetric(
-              horizontal: isDesktop ? (screenWidth - 600) / 2 : isSmallScreen ? 4.0 : 8.0
+              horizontal:
+                  isDesktop
+                      ? (screenWidth - 600) / 2
+                      : isSmallScreen
+                      ? 4.0
+                      : 8.0,
             ),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
                 SizedBox(height: isSmallScreen ? 12 : 16),
                 Container(
-                  constraints: isDesktop ? const BoxConstraints(maxWidth: 600) : null,
+                  constraints:
+                      isDesktop ? const BoxConstraints(maxWidth: 600) : null,
                   margin: EdgeInsets.symmetric(
-                    horizontal: isDesktop ? 0 : isSmallScreen ? 16 : isMediumScreen ? 24 : 32
+                    horizontal:
+                        isDesktop
+                            ? 0
+                            : isSmallScreen
+                            ? 16
+                            : isMediumScreen
+                            ? 24
+                            : 32,
                   ),
                   padding: EdgeInsets.all(isSmallScreen ? 12 : 16),
                   decoration: BoxDecoration(
@@ -116,7 +126,12 @@ class _DetalhesOngState extends State<DetalhesOng> {
                     children: [
                       // Foto da ONG
                       Container(
-                        height: isSmallScreen ? 150 : isMediumScreen ? 180 : 200,
+                        height:
+                            isSmallScreen
+                                ? 150
+                                : isMediumScreen
+                                ? 180
+                                : 200,
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(12),
                           child: Image.asset(
@@ -158,7 +173,7 @@ class _DetalhesOngState extends State<DetalhesOng> {
                           style: TextStyle(
                             fontSize: isSmallScreen ? 14 : 16,
                             fontFamily: 'Poppins',
-                            color: AppColors.cinzaClaro,
+                            color: AppColors.cinzaEscuro3,
                           ),
                         ),
                       ),
@@ -183,7 +198,7 @@ class _DetalhesOngState extends State<DetalhesOng> {
                           style: TextStyle(
                             fontSize: isSmallScreen ? 14 : 16,
                             fontFamily: 'Poppins',
-                            color: AppColors.cinzaClaro,
+                            color: AppColors.cinzaEscuro3,
                           ),
                         ),
                       ),
@@ -208,7 +223,7 @@ class _DetalhesOngState extends State<DetalhesOng> {
                           style: TextStyle(
                             fontSize: isSmallScreen ? 14 : 16,
                             fontFamily: 'Poppins',
-                            color: AppColors.cinzaClaro,
+                            color: AppColors.cinzaEscuro3,
                           ),
                         ),
                       ),
@@ -233,7 +248,7 @@ class _DetalhesOngState extends State<DetalhesOng> {
                           style: TextStyle(
                             fontSize: isSmallScreen ? 14 : 16,
                             fontFamily: 'Poppins',
-                            color: AppColors.cinzaClaro,
+                            color: AppColors.cinzaEscuro3,
                           ),
                         ),
                       ),
@@ -242,6 +257,7 @@ class _DetalhesOngState extends State<DetalhesOng> {
                         alignment: Alignment.centerLeft,
                         child: Text(
                           _descricaoOng,
+                          textAlign: TextAlign.justify,
                           style: TextStyle(
                             fontSize: isSmallScreen ? 14 : 16,
                             fontFamily: 'Poppins',
@@ -256,7 +272,8 @@ class _DetalhesOngState extends State<DetalhesOng> {
                 SizedBox(height: isSmallScreen ? 16 : 24),
                 Center(
                   child: SizedBox(
-                    width: isSmallScreen ? screenWidth * 0.50 : screenWidth * 0.40,
+                    width:
+                        isSmallScreen ? screenWidth * 0.50 : screenWidth * 0.40,
                     height: isSmallScreen ? 48 : 52,
                     child: ElevatedButton(
                       onPressed: () => Navigator.pushNamed(context, '/doar'),

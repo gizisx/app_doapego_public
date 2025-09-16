@@ -35,7 +35,7 @@ class _SenhaFormFieldState extends State<SenhaFormField> {
         color: AppColors.cinzaEscuro2,
       ),
       decoration: InputDecoration(
-        hintText: '******',
+        hintText: 'Digite sua senha',
         hintStyle: const TextStyle(
           color: AppColors.cinzaClaro,
           fontFamily: 'Poppins',
@@ -204,7 +204,7 @@ class _LoginPageState extends State<LoginPage> {
                             keyboardType: TextInputType.emailAddress,
                             cursorColor: AppColors.cinzaEscuro,
                             decoration: InputDecoration(
-                              hintText: 'example@email.com',
+                              hintText: 'Digite seu e-mail',
                               hintStyle: const TextStyle(
                                 color: AppColors.cinzaClaro,
                                 fontFamily: 'Poppins',
