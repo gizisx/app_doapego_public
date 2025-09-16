@@ -14,6 +14,8 @@ import 'package:app_doapego/services/donationservice.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import 'package:app_doapego/services/authservice.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:app_doapego/widgets/upload_foto.dart';
 
 class Doar extends StatefulWidget {
   const Doar({super.key});
@@ -208,98 +210,29 @@ class _CriarDoacaoPageState extends State<Doar> {
   }
 
   Future<void> _validarEEnviar() async {
+    // 1️⃣ Atualiza flags de erro e validações básicas
     setState(() {
       _showCategoriaError = categoriasSelecionadas.isEmpty;
       _showOngError = ongSelecionada == null;
-      _showNomeError = nomeController.text.trim().isEmpty; // ✅ novo
+      _showNomeError = nomeController.text.trim().isEmpty;
       imagemErro =
           _imagemBytes != null ? null : 'Por favor, selecione uma imagem.';
     });
 
+    // 2️⃣ Se tiver algum erro, não prossegue
     if (_showCategoriaError ||
         _showOngError ||
         _showNomeError ||
         imagemErro != null) {
-      return; // interrompe envio
+      return;
     }
 
+    // 3️⃣ Valida o formulário do Flutter
     final isFormValid = _formKey.currentState?.validate() ?? false;
-    final isCategoriaSelected = categorias.isNotEmpty;
+    final isCategoriaSelected = categoriasSelecionadas.isNotEmpty;
     final isImageSelected = _imagemBytes != null;
-    final prefs = await SharedPreferences.getInstance();
-    final usuarioLogadoEmail = prefs.getString('userEmail');
-    final idDoUsuarioLogado = prefs.getInt('userId');
-    final nomeDoUsuario = prefs.getString('userName');
-    final nomeDaOngSelecionada =
-        ongs.firstWhere(
-          (ong) => ong['id'] == ongSelecionada,
-          orElse: () => {'nome': 'ONG desconhecida'},
-        )['nome'];
-    final nomeDoUsuarioLogado = prefs.getString('userName') ?? 'Usuário';
 
-    if (isFormValid && isCategoriaSelected && isImageSelected) {
-      if (usuarioLogadoEmail == null || idDoUsuarioLogado == null) {
-        showDialog(
-          context: context,
-          barrierDismissible: false,
-          builder:
-              (_) => CustomPopup(
-                title: "Erro!",
-                message:
-                    "Não foi possível identificar o usuário logado. Faça login novamente.",
-                type: PopupType.error,
-                onConfirm: () => Navigator.of(context).pop(),
-              ),
-        );
-        return;
-      }
-
-      final donationData = {
-        "id": null,
-        "nome": nomeController.text.trim(),
-        "dataDoacao": DateTime.now().toIso8601String(),
-        "status": "PENDENTE",
-        "categoriaDoacao": categoriaSelecionada,
-        "ong": {"id": ongSelecionada, "nome": nomeDaOngSelecionada},
-        "usuario": {"email": usuarioLogadoEmail, "nome": nomeDoUsuarioLogado},
-        "arquivosDoacao": [],
-      };
-
-      try {
-        print("Enviando dados: $donationData");
-        await DonationService.createDonation(donationData);
-
-        showDialog(
-          context: context,
-          barrierDismissible: false,
-          builder:
-              (_) => CustomPopup(
-                title: "Sucesso!",
-                message:
-                    "Solicitação de doação feita com sucesso! Aguarde a aprovação da ONG.",
-                type: PopupType.success,
-                onConfirm: () {
-                  Navigator.of(context).pop();
-                  Navigator.pushReplacementNamed(context, '/minhasdoacoes');
-                },
-              ),
-        );
-      } catch (e) {
-        print("Erro ao criar doação: $e");
-
-        showDialog(
-          context: context,
-          barrierDismissible: false,
-          builder:
-              (_) => CustomPopup(
-                title: "Erro!",
-                message: "Não foi possível salvar a doação. Tente novamente.",
-                type: PopupType.error,
-                onConfirm: () => Navigator.of(context).pop(),
-              ),
-        );
-      }
-    } else {
+    if (!isFormValid || !isCategoriaSelected || !isImageSelected) {
       showDialog(
         context: context,
         barrierDismissible: false,
@@ -311,6 +244,119 @@ class _CriarDoacaoPageState extends State<Doar> {
               onConfirm: () => Navigator.of(context).pop(),
             ),
       );
+      return;
+    }
+
+    // 4️⃣ Pega dados do usuário logado
+    final prefs = await SharedPreferences.getInstance();
+    final usuarioLogadoEmail = prefs.getString('userEmail');
+    final idDoUsuarioLogado = prefs.getInt('userId');
+    final nomeDoUsuarioLogado = prefs.getString('userName') ?? 'Usuário';
+
+    final nomeDaOngSelecionada =
+        ongs.firstWhere(
+          (ong) => ong['id'] == ongSelecionada,
+          orElse: () => {'nome': 'ONG desconhecida'},
+        )['nome'];
+
+    if (usuarioLogadoEmail == null || idDoUsuarioLogado == null) {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder:
+            (_) => CustomPopup(
+              title: "Erro!",
+              message:
+                  "Não foi possível identificar o usuário logado. Faça login novamente.",
+              type: PopupType.error,
+              onConfirm: () => Navigator.of(context).pop(),
+            ),
+      );
+      return;
+    }
+
+    // 5️⃣ Upload da imagem e envio da doação
+    try {
+      // Upload da imagem para Supabase
+      final timestamp = DateTime.now().millisecondsSinceEpoch;
+      final fileName = 'doacoes/$idDoUsuarioLogado/$timestamp.jpg';
+
+      await Supabase.instance.client.storage
+          .from('doacoes')
+          .uploadBinary(fileName, _imagemBytes!);
+
+      // Pegar URL pública da imagem
+      final resultUrl = Supabase.instance.client.storage
+          .from('doacoes')
+          .getPublicUrl(fileName);
+
+      // Montar dados da doação
+      final donationData = {
+        "id": null,
+        "nome": nomeController.text.trim(),
+        "dataDoacao": DateTime.now().toIso8601String(),
+        "status": "PENDENTE",
+        "categoriaDoacao": categoriaSelecionada,
+        "ong": {"id": ongSelecionada, "nome": nomeDaOngSelecionada},
+        "usuario": {"email": usuarioLogadoEmail, "nome": nomeDoUsuarioLogado},
+        "arquivosDoacao": [resultUrl],
+      };
+
+      // Enviar dados para a API
+      print("Enviando dados: $donationData");
+      await DonationService.createDonation(donationData);
+
+      // Pop-up de sucesso
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder:
+            (_) => CustomPopup(
+              title: "Sucesso!",
+              message:
+                  "Solicitação de doação feita com sucesso! Aguarde a aprovação da ONG.",
+              type: PopupType.success,
+              onConfirm: () {
+                Navigator.of(context).pop();
+                Navigator.pushReplacementNamed(context, '/minhasdoacoes');
+              },
+            ),
+      );
+    } catch (e) {
+      print("Erro ao criar doação: $e");
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder:
+            (_) => CustomPopup(
+              title: "Erro!",
+              message: "Não foi possível salvar a doação. Tente novamente.",
+              type: PopupType.error,
+              onConfirm: () => Navigator.of(context).pop(),
+            ),
+      );
+    }
+  }
+
+  Future<String?> uploadImagem(Uint8List imagemBytes, String userId) async {
+    try {
+      final timestamp = DateTime.now().millisecondsSinceEpoch;
+      final fileName = 'doacoes/$userId/$timestamp.jpg';
+
+      // Faz o upload da imagem (não retorna error, só lança exceção se der errado)
+      await Supabase.instance.client.storage
+          .from('doacoes')
+          .uploadBinary(fileName, imagemBytes);
+
+      // Obtém a URL pública da imagem
+      final publicUrl = Supabase.instance.client.storage
+          .from('doacoes')
+          .getPublicUrl(fileName);
+
+      return publicUrl;
+    } catch (e) {
+      print('Erro no upload da imagem: $e');
+      return null;
     }
   }
 

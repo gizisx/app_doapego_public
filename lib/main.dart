@@ -17,13 +17,24 @@ import 'package:app_doapego/screens/minhasdoacoes.dart';
 import 'package:app_doapego/screens/meuperfil.dart';
 import 'package:app_doapego/screens/editarperfil.dart';
 import 'package:app_doapego/screens/detalhesong.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Inicialização do Supabase
+  await Supabase.initialize(
+    url: 'https://dpheutistbbyckyfqugc.supabase.co', // URL do seu projeto
+    anonKey:
+        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRwaGV1dGlzdGJieWNreWZxdWdjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTYyNDI4NDYsImV4cCI6MjA3MTgxODg0Nn0.SnVFN1UK805uOFFmMP4E6T6YVIiyBt_Gi7lE_6eh4sI', // Chave pública do Supabase
+  );
+
   FlutterError.onError = (FlutterErrorDetails details) {
     FlutterError.dumpErrorToConsole(details);
     debugPrint('Flutter Error: ${details.exception}');
   };
-  runApp(DoapegoApp());
+
+  runApp(const DoapegoApp());
 }
 
 class WhiteGlowScrollBehavior extends MaterialScrollBehavior {
