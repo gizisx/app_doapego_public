@@ -16,6 +16,8 @@ import 'dart:convert';
 import 'package:app_doapego/services/authservice.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:app_doapego/widgets/upload_foto.dart';
+import 'package:jwt_decoder/jwt_decoder.dart';
+import 'package:mime/mime.dart';
 
 class Doar extends StatefulWidget {
   const Doar({super.key});
@@ -247,19 +249,9 @@ class _CriarDoacaoPageState extends State<Doar> {
       return;
     }
 
-    // 4️⃣ Pega dados do usuário logado
-    final prefs = await SharedPreferences.getInstance();
-    final usuarioLogadoEmail = prefs.getString('userEmail');
-    final idDoUsuarioLogado = prefs.getInt('userId');
-    final nomeDoUsuarioLogado = prefs.getString('userName') ?? 'Usuário';
-
-    final nomeDaOngSelecionada =
-        ongs.firstWhere(
-          (ong) => ong['id'] == ongSelecionada,
-          orElse: () => {'nome': 'ONG desconhecida'},
-        )['nome'];
-
-    if (usuarioLogadoEmail == null || idDoUsuarioLogado == null) {
+    // 4️⃣ Pega dados do usuário logado via token
+    final token = await AuthService.getToken();
+    if (token == null) {
       showDialog(
         context: context,
         barrierDismissible: false,
@@ -275,22 +267,48 @@ class _CriarDoacaoPageState extends State<Doar> {
       return;
     }
 
+    // Decodifica o token
+    final decoded = JwtDecoder.decode(token);
+    final usuarioLogadoEmail = decoded['email'];
+    final idDoUsuarioLogado = decoded['id'];
+    final nomeDoUsuarioLogado = decoded['nome'];
+
+    // Nome da ONG
+    final nomeDaOngSelecionada =
+        ongs.firstWhere(
+          (ong) => ong['id'] == ongSelecionada,
+          orElse: () => {'nome': 'ONG desconhecida'},
+        )['nome'];
+
     // 5️⃣ Upload da imagem e envio da doação
     try {
-      // Upload da imagem para Supabase
+      // 1️⃣ Timestamp para o nome do arquivo
       final timestamp = DateTime.now().millisecondsSinceEpoch;
-      final fileName = 'doacoes/$idDoUsuarioLogado/$timestamp.jpg';
 
+      // 2️⃣ Detecta a extensão correta a partir dos bytes da imagem
+      String extension = 'jpg'; // fallback
+      final mimeType = lookupMimeType('', headerBytes: _imagemBytes!);
+      if (mimeType != null) {
+        extension = mimeType.split('/').last;
+        if (extension == 'jpeg') extension = 'jpg';
+      }
+
+      // 3️⃣ Nome do arquivo completo
+      final fileName = 'doacoes/$idDoUsuarioLogado/$timestamp.$extension';
+
+      // 4️⃣ Upload para o bucket 'tcc-images'
       await Supabase.instance.client.storage
-          .from('doacoes')
+          .from('tcc-images')
           .uploadBinary(fileName, _imagemBytes!);
 
-      // Pegar URL pública da imagem
+      // 5️⃣ Pega URL pública
       final resultUrl = Supabase.instance.client.storage
-          .from('doacoes')
+          .from('tcc-images')
           .getPublicUrl(fileName);
 
-      // Montar dados da doação
+      debugPrint('📸 URL da imagem no Supabase: $resultUrl');
+
+      // 6️⃣ Monta os dados da doação
       final donationData = {
         "id": null,
         "nome": nomeController.text.trim(),
@@ -298,15 +316,14 @@ class _CriarDoacaoPageState extends State<Doar> {
         "status": "PENDENTE",
         "categoriaDoacao": categoriaSelecionada,
         "ong": {"id": ongSelecionada, "nome": nomeDaOngSelecionada},
-        "usuario": {"email": usuarioLogadoEmail, "nome": nomeDoUsuarioLogado},
+        "usuario": {"id": idDoUsuarioLogado},
         "arquivosDoacao": [resultUrl],
       };
 
-      // Enviar dados para a API
-      print("Enviando dados: $donationData");
+      // 7️⃣ Envia para sua API
       await DonationService.createDonation(donationData);
 
-      // Pop-up de sucesso
+      // 8️⃣ Pop-up de sucesso
       showDialog(
         context: context,
         barrierDismissible: false,
@@ -323,7 +340,7 @@ class _CriarDoacaoPageState extends State<Doar> {
             ),
       );
     } catch (e) {
-      print("Erro ao criar doação: $e");
+      debugPrint("Erro ao criar doação: $e");
       showDialog(
         context: context,
         barrierDismissible: false,

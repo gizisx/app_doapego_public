@@ -257,7 +257,6 @@ class _DetalhesOngState extends State<DetalhesOng> {
                         alignment: Alignment.centerLeft,
                         child: Text(
                           _descricaoOng,
-                          textAlign: TextAlign.justify,
                           style: TextStyle(
                             fontSize: isSmallScreen ? 14 : 16,
                             fontFamily: 'Poppins',
