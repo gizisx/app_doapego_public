@@ -40,6 +40,7 @@ class _CriarDoacaoPageState extends State<Doar> {
   String? tokenDoUsuario; // variável global ou dentro do seu state
   String? nomeDaOngSelecionada;
 
+  bool _isLoading = false;
   bool _showCategoriaError = false;
   List<Map<String, dynamic>> categorias = [];
   List<Map<String, dynamic>> categoriasSelecionadas = [];
@@ -211,47 +212,51 @@ class _CriarDoacaoPageState extends State<Doar> {
     }
   }
 
-  Future<void> _validarEEnviar() async {
-    // 1️⃣ Atualiza flags de erro e validações básicas
-    setState(() {
-      _showCategoriaError = categoriasSelecionadas.isEmpty;
-      _showOngError = ongSelecionada == null;
-      _showNomeError = nomeController.text.trim().isEmpty;
-      imagemErro =
-          _imagemBytes != null ? null : 'Por favor, selecione uma imagem.';
-    });
+  static Future<http.Response> createDonation(Map<String, dynamic> data) async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = await prefs.getString('jwt_token');
 
-    // 2️⃣ Se tiver algum erro, não prossegue
+    final response = await http.post(
+      Uri.parse('http://localhost:8080/doacoes'),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+      body: jsonEncode(data),
+    );
+
+    return response; // retorna o response
+  }
+
+  Future<void> _validarEEnviar() async {
+    setState(() => _isLoading = true);
+
+    // 1️⃣ Atualiza flags de erro e validações básicas
+    _showCategoriaError = categoriasSelecionadas.isEmpty;
+    _showOngError = ongSelecionada == null;
+    _showNomeError = nomeController.text.trim().isEmpty;
+    imagemErro =
+        _imagemBytes != null ? null : 'Por favor, selecione uma imagem.';
+
     if (_showCategoriaError ||
         _showOngError ||
         _showNomeError ||
         imagemErro != null) {
+      setState(() => _isLoading = false);
       return;
     }
 
-    // 3️⃣ Valida o formulário do Flutter
+    // 2️⃣ Valida formulário
     final isFormValid = _formKey.currentState?.validate() ?? false;
-    final isCategoriaSelected = categoriasSelecionadas.isNotEmpty;
-    final isImageSelected = _imagemBytes != null;
-
-    if (!isFormValid || !isCategoriaSelected || !isImageSelected) {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder:
-            (_) => CustomPopup(
-              title: "Erro!",
-              message: "Por favor, preencha todos os campos obrigatórios.",
-              type: PopupType.error,
-              onConfirm: () => Navigator.of(context).pop(),
-            ),
-      );
+    if (!isFormValid) {
+      setState(() => _isLoading = false);
       return;
     }
 
-    // 4️⃣ Pega dados do usuário logado via token
+    // 3️⃣ Pega dados do usuário via token
     final token = await AuthService.getToken();
     if (token == null) {
+      setState(() => _isLoading = false);
       showDialog(
         context: context,
         barrierDismissible: false,
@@ -267,80 +272,98 @@ class _CriarDoacaoPageState extends State<Doar> {
       return;
     }
 
-    // Decodifica o token
     final decoded = JwtDecoder.decode(token);
-    final usuarioLogadoEmail = decoded['email'];
     final idDoUsuarioLogado = decoded['id'];
     final nomeDoUsuarioLogado = decoded['nome'];
+    final usuarioLogadoEmail = decoded['email'];
 
-    // Nome da ONG
+    // 4️⃣ Nome da ONG
     final nomeDaOngSelecionada =
         ongs.firstWhere(
           (ong) => ong['id'] == ongSelecionada,
           orElse: () => {'nome': 'ONG desconhecida'},
         )['nome'];
 
-    // 5️⃣ Upload da imagem e envio da doação
     try {
-      // 1️⃣ Timestamp para o nome do arquivo
+      // 5️⃣ Upload da imagem para Supabase
       final timestamp = DateTime.now().millisecondsSinceEpoch;
 
-      // 2️⃣ Detecta a extensão correta a partir dos bytes da imagem
-      String extension = 'jpg'; // fallback
+      String extension = 'jpg';
       final mimeType = lookupMimeType('', headerBytes: _imagemBytes!);
       if (mimeType != null) {
         extension = mimeType.split('/').last;
         if (extension == 'jpeg') extension = 'jpg';
       }
 
-      // 3️⃣ Nome do arquivo completo
-      final fileName = 'doacoes/$idDoUsuarioLogado/$timestamp.$extension';
+      final fileName = 'tcc-images/$idDoUsuarioLogado/$timestamp.$extension';
+      debugPrint('📸 Nome do arquivo: $fileName');
 
-      // 4️⃣ Upload para o bucket 'tcc-images'
       await Supabase.instance.client.storage
           .from('tcc-images')
           .uploadBinary(fileName, _imagemBytes!);
 
-      // 5️⃣ Pega URL pública
       final resultUrl = Supabase.instance.client.storage
           .from('tcc-images')
           .getPublicUrl(fileName);
-
-      debugPrint('📸 URL da imagem no Supabase: $resultUrl');
+      debugPrint('📸 URL pública da imagem: $resultUrl');
 
       // 6️⃣ Monta os dados da doação
       final donationData = {
         "id": null,
         "nome": nomeController.text.trim(),
         "dataDoacao": DateTime.now().toIso8601String(),
-        "status": "PENDENTE",
+        "status": "ANALISE",
         "categoriaDoacao": categoriaSelecionada,
         "ong": {"id": ongSelecionada, "nome": nomeDaOngSelecionada},
-        "usuario": {"id": idDoUsuarioLogado},
+        "usuario": {
+          "id": idDoUsuarioLogado,
+          "nome": nomeDoUsuarioLogado,
+          "email": usuarioLogadoEmail,
+        },
         "arquivosDoacao": [resultUrl],
       };
 
-      // 7️⃣ Envia para sua API
-      await DonationService.createDonation(donationData);
+      // 7️⃣ Envia para a API e pega resposta
+      final response = await DonationService.createDonation(donationData);
 
-      // 8️⃣ Pop-up de sucesso
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder:
-            (_) => CustomPopup(
-              title: "Sucesso!",
-              message:
-                  "Solicitação de doação feita com sucesso! Aguarde a aprovação da ONG.",
-              type: PopupType.success,
-              onConfirm: () {
-                Navigator.of(context).pop();
-                Navigator.pushReplacementNamed(context, '/minhasdoacoes');
-              },
-            ),
-      );
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final doacaoCriada = jsonDecode(response.body);
+        final doacaoId = doacaoCriada['id'];
+        debugPrint('🆔 ID da doação criada: $doacaoId');
+
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder:
+              (_) => CustomPopup(
+                title: "Sucesso!",
+                message:
+                    "Solicitação de doação feita com sucesso! Aguarde a aprovação da ONG.",
+                type: PopupType.success,
+                onConfirm: () {
+                  Navigator.of(context).pop();
+                  Navigator.pushReplacementNamed(context, '/minhasdoacoes');
+                },
+              ),
+        );
+      } else {
+        debugPrint(
+          'Erro ao criar doação: ${response.statusCode} ${response.body}',
+        );
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder:
+              (_) => CustomPopup(
+                title: "Erro!",
+                message: "Não foi possível salvar a doação. Tente novamente.",
+                type: PopupType.error,
+                onConfirm: () => Navigator.of(context).pop(),
+              ),
+        );
+      }
     } catch (e) {
-      debugPrint("Erro ao criar doação: $e");
+      debugPrint('Erro no processo de doação: $e');
       showDialog(
         context: context,
         barrierDismissible: false,
@@ -352,13 +375,15 @@ class _CriarDoacaoPageState extends State<Doar> {
               onConfirm: () => Navigator.of(context).pop(),
             ),
       );
+    } finally {
+      setState(() => _isLoading = false);
     }
   }
 
   Future<String?> uploadImagem(Uint8List imagemBytes, String userId) async {
     try {
       final timestamp = DateTime.now().millisecondsSinceEpoch;
-      final fileName = 'doacoes/$userId/$timestamp.jpg';
+      final fileName = 'tcc-images/$userId/$timestamp.jpg';
 
       // Faz o upload da imagem (não retorna error, só lança exceção se der errado)
       await Supabase.instance.client.storage
@@ -1049,28 +1074,33 @@ class _CriarDoacaoPageState extends State<Doar> {
                 width: buttonWidth,
                 height: 52,
                 child: ElevatedButton(
-                  onPressed: _validarEEnviar,
+                  onPressed:
+                      _isLoading
+                          ? null
+                          : _validarEEnviar, // desabilita enquanto carrega
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.vermelhoEscuro1,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(40),
                     ),
-                    padding: EdgeInsets.zero, // garante alinhamento vertical
+                    padding: EdgeInsets.zero,
                     elevation: 2,
                   ),
-                  child: const Center(
-                    // força centralização
-                    child: Text(
-                      'DOAR',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'Poppins',
-                        fontSize: 24, // reduzi para caber melhor em 48px
-                        color: Colors.white,
-                        height: 1.2, // evita corte no topo/baixo
-                      ),
-                    ),
-                  ),
+                  child:
+                      _isLoading
+                          ? const CircularProgressIndicator(color: Colors.white)
+                          : const Center(
+                            child: Text(
+                              'DOAR',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontFamily: 'Poppins',
+                                fontSize: 24,
+                                color: Colors.white,
+                                height: 1.2,
+                              ),
+                            ),
+                          ),
                 ),
               ),
               const SizedBox(height: 24),

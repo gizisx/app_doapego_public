@@ -31,7 +31,9 @@ class DonationService {
   }
 
   // Criar nova doação
-  static Future<void> createDonation(Map<String, dynamic> donation) async {
+  static Future<http.Response> createDonation(
+    Map<String, dynamic> donation,
+  ) async {
     try {
       final token = await AuthService.getToken();
       final response = await http.post(
@@ -43,15 +45,18 @@ class DonationService {
         body: jsonEncode(donation),
       );
 
-      // PRINTS PARA DEBUG
+      // DEBUG
       print("Status: ${response.statusCode}");
       print("Body: ${response.body}");
 
       if (response.statusCode != 201 && response.statusCode != 200) {
         throw Exception('Erro ao criar doação. Código: ${response.statusCode}');
       }
+
+      // ⚠️ Retorna o response para poder acessar statusCode e body
+      return response;
     } catch (e) {
-      print("Erro na requisição: $e"); // <--- print real do erro
+      print("Erro na requisição: $e");
       throw Exception('Erro na requisição: $e');
     }
   }
