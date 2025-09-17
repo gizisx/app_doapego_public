@@ -1,12 +1,61 @@
 // lib/screens/register_screen.dart
 import 'package:app_doapego/utils/colors.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class Cadastro extends StatefulWidget {
   const Cadastro({super.key});
 
   @override
   State<Cadastro> createState() => _CadastroState();
+}
+
+// Formatador de CPF
+class CpfInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    var digits = newValue.text.replaceAll(RegExp(r'\D'), '');
+    if (digits.length > 11) digits = digits.substring(0, 11);
+
+    String formatted = digits;
+    if (digits.length >= 4 && digits.length <= 6) {
+      formatted = '${digits.substring(0, 3)}.${digits.substring(3)}';
+    } else if (digits.length > 6 && digits.length <= 9) {
+      formatted =
+          '${digits.substring(0, 3)}.${digits.substring(3, 6)}.${digits.substring(6)}';
+    } else if (digits.length > 9) {
+      formatted =
+          '${digits.substring(0, 3)}.${digits.substring(3, 6)}.${digits.substring(6, 9)}-${digits.substring(9)}';
+    }
+
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
+    );
+  }
+}
+
+// Formatador de CEP
+class CepInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    var digits = newValue.text.replaceAll(RegExp(r'\D'), '');
+    if (digits.length > 8) digits = digits.substring(0, 8);
+    String formatted = digits;
+    if (digits.length > 5) {
+      formatted = digits.substring(0, 5) + '-' + digits.substring(5);
+    }
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
+    );
+  }
 }
 
 class SenhaFormField extends StatefulWidget {
@@ -111,23 +160,11 @@ class _CadastroState extends State<Cadastro> {
     return digits.length == 11;
   }
 
-  String formatCpf(String cpf) {
-    final digits = cpf.replaceAll(RegExp(r'\D'), '');
-    if (digits.length != 11) return cpf;
-    return '${digits.substring(0, 3)}.${digits.substring(3, 6)}.${digits.substring(6, 9)}-${digits.substring(9)}';
-  }
-
   String? validarCep(String cep) {
     final digits = cep.replaceAll(RegExp(r'\D'), '');
     if (digits.isEmpty) return 'Informe o CEP';
     if (digits.length != 8) return 'CEP inválido';
     return null;
-  }
-
-  String formatarCep(String cep) {
-    final digits = cep.replaceAll(RegExp(r'\D'), '');
-    if (digits.length != 8) return cep;
-    return '${digits.substring(0, 5)}-${digits.substring(5)}';
   }
 
   @override
@@ -206,7 +243,7 @@ class _CadastroState extends State<Cadastro> {
                   ),
                 ),
               ),
-              SizedBox(height: screenHeight * 0.05),
+              SizedBox(height: screenHeight * 0.03),
               const Center(
                 child: Text(
                   'CADASTRO',
@@ -218,9 +255,9 @@ class _CadastroState extends State<Cadastro> {
                   ),
                 ),
               ),
-              SizedBox(height: screenHeight * 0.04),
+              SizedBox(height: screenHeight * 0.06),
 
-              // ---------- PRIMEIRA CAIXA ----------
+              // PRIMEIRA CAIXA
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -247,10 +284,7 @@ class _CadastroState extends State<Cadastro> {
                     TextField(
                       controller: nomeController,
                       style: inputStyle,
-                      decoration: fieldDecoration(
-                        'Digite seu nome',
-                        erro: _nomeErro,
-                      ),
+                      decoration: fieldDecoration('Digite seu nome', erro: _nomeErro),
                     ),
                     const SizedBox(height: fieldSpacing),
 
@@ -260,16 +294,8 @@ class _CadastroState extends State<Cadastro> {
                       controller: cpfController,
                       style: inputStyle,
                       keyboardType: TextInputType.number,
-                      decoration: fieldDecoration(
-                        '___.___.___-__',
-                        erro: _cpfErro,
-                      ),
-                      onChanged: (text) {
-                        setState(() {
-                          cpfController.text = formatCpf(cpfController.text);
-                          cpfController.selection = TextSelection.fromPosition(TextPosition(offset: cpfController.text.length));
-                        });
-                      },
+                      inputFormatters: [CpfInputFormatter()],
+                      decoration: fieldDecoration('___.___.___-__', erro: _cpfErro),
                     ),
                     const SizedBox(height: fieldSpacing),
 
@@ -279,26 +305,20 @@ class _CadastroState extends State<Cadastro> {
                       controller: emailController,
                       style: inputStyle,
                       keyboardType: TextInputType.emailAddress,
-                      decoration: fieldDecoration(
-                        'Digite seu email',
-                        erro: _emailErro,
-                      ),
+                      decoration: fieldDecoration('Digite seu email', erro: _emailErro),
                     ),
                     const SizedBox(height: fieldSpacing),
 
                     Text('Senha', style: labelStyle),
                     const SizedBox(height: 8),
-                    SenhaFormField(
-                      controller: senhaController,
-                      erro: _senhaErro,
-                    ),
+                    SenhaFormField(controller: senhaController, erro: _senhaErro),
                   ],
                 ),
               ),
 
               const SizedBox(height: 24),
 
-              // ---------- SEGUNDA CAIXA (ENDEREÇO) ----------
+              // SEGUNDA CAIXA
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -326,13 +346,8 @@ class _CadastroState extends State<Cadastro> {
                       controller: cepController,
                       style: inputStyle,
                       keyboardType: TextInputType.number,
+                      inputFormatters: [CepInputFormatter()],
                       decoration: fieldDecoration('00000-000', erro: _cepErro),
-                      onChanged: (text) {
-                        setState(() {
-                          cepController.text = formatarCep(cepController.text);
-                          cepController.selection = TextSelection.fromPosition(TextPosition(offset: cepController.text.length));
-                        });
-                      },
                     ),
                     const SizedBox(height: fieldSpacing),
 
@@ -393,9 +408,8 @@ class _CadastroState extends State<Cadastro> {
                 ),
               ),
 
-              SizedBox(height: screenHeight * 0.04),
+              SizedBox(height: screenHeight * 0.05),
 
-              // Botão CADASTRAR
               Center(
                 child: SizedBox(
                   width: buttonWidth,
@@ -415,16 +429,7 @@ class _CadastroState extends State<Cadastro> {
                             : (senhaController.text.length < 6 || senhaController.text.length > 20
                                 ? 'Senha deve ter entre 6 e 20 caracteres'
                                 : null);
-
-                        if (_cpfErro == null) {
-                          cpfController.text = formatCpf(cpfController.text);
-                        }
-
                         _cepErro = validarCep(cepController.text);
-                        if (_cepErro == null) {
-                          cepController.text = formatarCep(cepController.text);
-                        }
-
                         _estadoErro = estadoController.text.isEmpty ? 'Informe o Estado' : null;
                         _cidadeErro = cidadeController.text.isEmpty ? 'Informe a Cidade' : null;
                         _bairroErro = bairroController.text.isEmpty ? 'Informe o Bairro' : null;
@@ -467,7 +472,6 @@ class _CadastroState extends State<Cadastro> {
               ),
               const SizedBox(height: 16),
 
-              // Footer
               Center(
                 child: Column(
                   children: [
