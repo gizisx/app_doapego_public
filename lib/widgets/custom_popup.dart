@@ -121,13 +121,14 @@ class CustomPopup extends StatelessWidget {
           else
             SizedBox(
               width: double.infinity,
+              height: 48,
               child: TextButton(
                 onPressed: onConfirm ?? () => Navigator.pop(context),
                 child: Text(
                   _getButtonLabel(),
                   style: TextStyle(
                     fontFamily: 'Poppins',
-                    fontSize: 16,
+                    fontSize: 18,
                     fontWeight: FontWeight.bold,
                     color: _getTitleColor(),
                   ),

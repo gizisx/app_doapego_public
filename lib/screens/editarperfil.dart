@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:app_doapego/utils/colors.dart';
 import 'package:app_doapego/utils/custom_bottom_navbar.dart';
+import 'package:app_doapego/widgets/custom_popup.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 import 'package:flutter/foundation.dart' show Uint8List, kIsWeb;
@@ -303,19 +304,22 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
 
     await Future.delayed(const Duration(seconds: 1));
 
-    final enderecoConcatenado =
-        '${_enderecoController.text}, n°${_numeroController.text}, '
-        '${_bairroController.text}, ${_cidadeController.text}/${_estadoController.text}-${_cepController.text.replaceAll(RegExp(r'\D'), '')}';
-
-    Navigator.pop(context, {
-      'nome': _nomeController.text,
-      'email': _emailController.text,
-      'telefone': _telefoneController.text,
-      'cpf': _cpfController.text,
-      'endereco': enderecoConcatenado,
-    });
-
     setState(() => _isLoading = false);
+
+    // mensagem de sucesso
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => CustomPopup(
+        title: "Sucesso!",
+        message: "Perfil atualizado com sucesso.",
+        type: PopupType.success,
+        onConfirm: () {
+          Navigator.of(context).pop(); // fecha o popup
+          Navigator.pop(context); // volta pra tela anterior
+        },
+      ),
+    );
   }
 
   InputDecoration inputDecoration(String label, {String? erro}) {
