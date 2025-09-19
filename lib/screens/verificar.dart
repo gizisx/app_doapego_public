@@ -26,7 +26,25 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
 
   void _continuar() {
     if (_formKey.currentState?.validate() == true) {
-      _mostrarSucessoDialogo();
+      if (_codigoController.text.trim() == "123456") {
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (_) => CustomPopup(
+            title: "Sucesso!",
+            message: "Seu e-mail foi verificado com sucesso!",
+            type: PopupType.success,
+            onConfirm: () {
+              Navigator.of(context).pop(); // fecha o popup
+              Navigator.pushNamedAndRemoveUntil(
+                context,
+                '/novasenha', // rota da próxima tela
+                (route) => false,
+              );
+            },
+          ),
+        );
+      }
     }
   }
 
@@ -34,6 +52,7 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
     if (!_reenviarAtivo) return;
     setState(() => _reenviarAtivo = false);
 
+    // Mostrar SnackBar ao invés de CustomPopup
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: const Text(
@@ -53,36 +72,16 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
       ),
     );
 
+    // Reabilita o botão após 30 segundos
     Future.delayed(const Duration(seconds: 30), () {
       if (mounted) setState(() => _reenviarAtivo = true);
     });
   }
 
-  // Mensagem de sucesso no padrão da tela de login
-  void _mostrarSucessoDialogo() {
-    if (!mounted) return;
-
-    showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder:
-          (context) => CustomPopup(
-            title: "Sucesso!",
-            message: "Seu e-mail foi verificado com sucesso!",
-            type: PopupType.success,
-            onConfirm: () {
-              Navigator.of(context).pop();
-              Navigator.pushNamed(context, '/novasenha');
-            },
-          ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final larguraTela = MediaQuery.of(context).size.width;
-    final double buttonWidth =
-        (larguraTela * 0.8 > 280 ? 280 : larguraTela * 0.8).toDouble();
+    final double buttonWidth = (larguraTela * 0.8 > 280 ? 280 : larguraTela * 0.8).toDouble();
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -140,104 +139,100 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                TextFormField(
-                  controller: _codigoController,
-                  keyboardType: TextInputType.text,
-                  textCapitalization: TextCapitalization.characters,
-                  maxLength: 6,
-                  cursorColor: AppColors.cinzaEscuro,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontFamily: 'Poppins',
-                    color: AppColors.cinzaEscuro2,
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 400),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: TextFormField(
+                        controller: _codigoController,
+                        keyboardType: TextInputType.text,
+                        textCapitalization: TextCapitalization.characters,
+                        maxLength: 6,
+                        cursorColor: AppColors.cinzaEscuro,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontFamily: 'Poppins',
+                          color: AppColors.cinzaEscuro2,
+                        ),
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
+                        decoration: InputDecoration(
+                          hintText: 'AB93CS',
+                          counterText: "",
+                          filled: true,
+                          fillColor: Colors.white,
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                          hintStyle: const TextStyle(
+                            color: AppColors.cinzaClaro,
+                            fontFamily: 'Poppins',
+                            fontSize: 16,
+                          ),
+                          errorStyle: const TextStyle(
+                            color: AppColors.vermelhoEscuro1,
+                            fontFamily: 'Poppins',
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(color: AppColors.cinzaEscuro),
+                          ),
+                          errorBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(color: AppColors.vermelhoEscuro1, width: 2),
+                          ),
+                          focusedErrorBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(color: AppColors.vermelhoEscuro1, width: 2),
+                          ),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) return 'Por favor, insira o código.';
+                          if (value.trim().length != 6) return 'O código deve conter 6 caracteres.';
+                          if (value.trim() != "123456") return 'Código inválido, tente novamente.';
+                          return null;
+                        },
+                      ),
+                    ),
                   ),
-                  autovalidateMode: AutovalidateMode.onUserInteraction,
-                  decoration: InputDecoration(
-                    hintText: 'AB93CS',
-                    counterText: "",
-                    filled: true,
-                    fillColor: Colors.white,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 16,
-                    ),
-                    hintStyle: const TextStyle(
-                      color: AppColors.cinzaClaro,
-                      fontFamily: 'Poppins',
-                      fontSize: 16,
-                    ),
-                    errorStyle: TextStyle(
-                      color: AppColors.vermelhoEscuro1,
-                      fontFamily: 'Poppins',
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: AppColors.cinzaClaro),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: AppColors.cinzaClaro),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(
-                        color: AppColors.cinzaEscuro,
-                      ),
-                    ),
-                    errorBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(
-                        color: AppColors.vermelhoEscuro1,
-                        width: 2,
-                      ),
-                    ),
-                    focusedErrorBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(
-                        color: AppColors.vermelhoEscuro1,
-                        width: 2,
-                      ),
-                    ),
-                  ),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Por favor, insira o código.';
-                    }
-                    if (value.trim().length != 6) {
-                      return 'O código deve conter 6 caracteres.';
-                    }
-                    if (value.trim() != "123456") {
-                      return 'Código inválido, tente novamente.';
-                    }
-                    return null;
-                  },
                 ),
                 const SizedBox(height: 72),
-                SizedBox(
-                  width: buttonWidth,
-                  height: 48,
-                  child: ElevatedButton(
-                    onPressed: _continuar,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.vermelhoEscuro1,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(24),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 0),
-                      elevation: 0,
-                    ),
-                    child: const Center(
-                      child: Text(
-                        'CONTINUAR',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 20,
-                          height: 1.2,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 280),
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: 48,
+                      child: ElevatedButton(
+                        onPressed: _continuar,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.vermelhoEscuro1,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(24),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 0),
+                          elevation: 0,
+                        ),
+                        child: const Center(
+                          child: Text(
+                            'CONTINUAR',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontFamily: 'Poppins',
+                              fontSize: 20,
+                              height: 1.2,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -259,14 +254,9 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
                     TextButton(
                       onPressed: _reenviarAtivo ? _reenviarCodigo : null,
                       child: Text(
-                        _reenviarAtivo
-                            ? 'Reenviar código'
-                            : 'Aguarde para reenviar...',
+                        _reenviarAtivo ? 'Reenviar código' : 'Aguarde para reenviar...',
                         style: TextStyle(
-                          color:
-                              _reenviarAtivo
-                                  ? AppColors.cinzaEscuro2
-                                  : AppColors.cinzaClaro,
+                          color: _reenviarAtivo ? AppColors.cinzaEscuro2 : AppColors.cinzaClaro,
                           fontWeight: FontWeight.w600,
                           fontSize: 16,
                           decoration: TextDecoration.underline,

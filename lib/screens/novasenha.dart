@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:app_doapego/utils/colors.dart';
 import 'package:app_doapego/services/authservice.dart';
+import 'package:app_doapego/widgets/custom_popup.dart'; // Import do CustomPopup
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 
@@ -110,61 +111,19 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
     );
   }
 
+  // Aqui está a mudança principal: agora usamos CustomPopup
   void _mostrarSucessoDialogo() {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        backgroundColor: Colors.white,
-        child: Container(
-          constraints: const BoxConstraints(maxWidth: 350),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-                alignment: Alignment.center,
-                child: const Text(
-                  'Senha redefinida com sucesso!\nFaça login com a nova senha.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontFamily: 'Poppins',
-                    fontWeight: FontWeight.w600,
-                    fontSize: 18,
-                    color: AppColors.cinzaEscuro2,
-                  ),
-                ),
-              ),
-              const Divider(color: AppColors.cinzaClaro, thickness: 1, height: 1),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: 180,
-                child: TextButton(
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                    Navigator.pushReplacementNamed(context, '/login');
-                  },
-                  style: TextButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                  ),
-                  child: const Text(
-                    'LOGIN',
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-            ],
-          ),
-        ),
+      builder: (ctx) => CustomPopup(
+        title: "Sucesso!",
+        message: "Senha redefinida com sucesso!\nFaça login com a nova senha.",
+        type: PopupType.success,
+        onConfirm: () {
+          Navigator.of(context).pop(); // fecha o popup
+          Navigator.pushReplacementNamed(context, '/login'); // navega para login
+        },
       ),
     );
   }
@@ -185,13 +144,11 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
       backgroundColor: Colors.white,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding:
-              const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               const SizedBox(height: 8),
-              // Título DOAPEGO com estilo consistente
               const Text(
                 'DOAPEGO',
                 style: TextStyle(
@@ -256,33 +213,26 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
-                    borderSide:
-                        const BorderSide(color: AppColors.cinzaClaro),
+                    borderSide: const BorderSide(color: AppColors.cinzaClaro),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
-                    borderSide:
-                        const BorderSide(color: AppColors.cinzaClaro),
+                    borderSide: const BorderSide(color: AppColors.cinzaClaro),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
-                    borderSide:
-                        const BorderSide(color: AppColors.cinzaEscuro),
+                    borderSide: const BorderSide(color: AppColors.cinzaEscuro),
                   ),
                   filled: true,
                   fillColor: Colors.white,
                   suffixIcon: IconButton(
                     icon: Icon(
-                      _senhaVisivel
-                          ? Icons.visibility
-                          : Icons.visibility_off,
+                      _senhaVisivel ? Icons.visibility : Icons.visibility_off,
                       color: AppColors.cinzaEscuro,
                     ),
-                    onPressed: () =>
-                        setState(() => _senhaVisivel = !_senhaVisivel),
+                    onPressed: () => setState(() => _senhaVisivel = !_senhaVisivel),
                   ),
-                  contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16, vertical: 16),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                 ),
               ),
               const SizedBox(height: 24),
@@ -318,34 +268,26 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
-                    borderSide:
-                        const BorderSide(color: AppColors.cinzaClaro),
+                    borderSide: const BorderSide(color: AppColors.cinzaClaro),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
-                    borderSide:
-                        const BorderSide(color: AppColors.cinzaClaro),
+                    borderSide: const BorderSide(color: AppColors.cinzaClaro),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
-                    borderSide:
-                        const BorderSide(color: AppColors.cinzaEscuro),
+                    borderSide: const BorderSide(color: AppColors.cinzaEscuro),
                   ),
                   filled: true,
                   fillColor: Colors.white,
                   suffixIcon: IconButton(
                     icon: Icon(
-                      _confirmarSenhaVisivel
-                          ? Icons.visibility
-                          : Icons.visibility_off,
+                      _confirmarSenhaVisivel ? Icons.visibility : Icons.visibility_off,
                       color: AppColors.cinzaEscuro,
                     ),
-                    onPressed: () => setState(
-                        () => _confirmarSenhaVisivel =
-                            !_confirmarSenhaVisivel),
+                    onPressed: () => setState(() => _confirmarSenhaVisivel = !_confirmarSenhaVisivel),
                   ),
-                  contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16, vertical: 16),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                 ),
               ),
               const SizedBox(height: 72),
@@ -356,8 +298,7 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
                   onPressed: _isLoading ? null : _onSalvarPressed,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.vermelhoEscuro1,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(24)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
                     padding: const EdgeInsets.symmetric(vertical: 0),
                     elevation: 0,
                   ),
