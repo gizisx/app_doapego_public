@@ -229,35 +229,29 @@ class _CriarDoacaoPageState extends State<Doar> {
   }
 
   Future<void> _validarEEnviar() async {
-    setState(() => _isLoading = true);
+  setState(() => _isLoading = true);
 
-    // 1️⃣ Atualiza flags de erro e validações básicas
-    _showCategoriaError = categoriasSelecionadas.isEmpty;
-    _showOngError = ongSelecionada == null;
-    _showNomeError = nomeController.text.trim().isEmpty;
-    imagemErro =
-        _imagemBytes != null ? null : 'Por favor, selecione uma imagem.';
+  // Validar campos
+  _showCategoriaError = categoriasSelecionadas.isEmpty;
+  _showOngError = ongSelecionada == null;
+  _showNomeError = nomeController.text.trim().isEmpty;
+  imagemErro = _imagemBytes != null ? null : 'Por favor, selecione uma imagem.';
 
-    if (_showCategoriaError ||
-        _showOngError ||
-        _showNomeError ||
-        imagemErro != null) {
-      setState(() => _isLoading = false);
-      return;
-    }
+  if (_showCategoriaError || _showOngError || _showNomeError || imagemErro != null) {
+    setState(() => _isLoading = false);
+    return;
+  }
 
-    // 2️⃣ Valida formulário
-    final isFormValid = _formKey.currentState?.validate() ?? false;
-    if (!isFormValid) {
-      setState(() => _isLoading = false);
-      return;
-    }
+  final isFormValid = _formKey.currentState?.validate() ?? false;
+  if (!isFormValid) {
+    setState(() => _isLoading = false);
+    return;
+  }
 
-    // 3️⃣ Pega dados do usuário via token
-    final token = await AuthService.getToken();
-    if (token == null) {
-      setState(() => _isLoading = false);
-      showDialog(
+  final token = await AuthService.getToken();
+  if (token == null) {
+    setState(() => _isLoading = false);
+    showDialog(
         context: context,
         barrierDismissible: false,
         builder:
@@ -268,70 +262,102 @@ class _CriarDoacaoPageState extends State<Doar> {
               type: PopupType.error,
               onConfirm: () => Navigator.of(context).pop(),
             ),
-      );
-      return;
+      ); // popup erro usuário não logado
+    return;
+  }
+  
+
+  final decoded = JwtDecoder.decode(token);
+  final idDoUsuarioLogado = decoded['id'];
+  // tenta pegar nome/email via API, porque token pode não ter
+  String? nomeDoUsuarioLogado;
+  String? usuarioLogadoEmail;
+  try {
+    final respUser = await http.get(
+      Uri.parse('http://localhost:8080/usuarios/$idDoUsuarioLogado'),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+    );
+    if (respUser.statusCode == 200) {
+      final userMap = jsonDecode(respUser.body);
+      nomeDoUsuarioLogado = userMap['nome'];
+      usuarioLogadoEmail = userMap['email'];
+    } else {
+      nomeDoUsuarioLogado = '';
+      usuarioLogadoEmail = '';
+    }
+  } catch (_) {
+    nomeDoUsuarioLogado = '';
+    usuarioLogadoEmail = '';
+  }
+
+  final nomeDaOng = ongs.firstWhere(
+    (ong) => ong['id'] == ongSelecionada,
+    orElse: () => {'nome': 'ONG desconhecida'},
+  )['nome'];
+  
+
+  try {
+    final timestamp = DateTime.now().millisecondsSinceEpoch;
+    String extension = 'jpg';
+    final mimeType = lookupMimeType('', headerBytes: _imagemBytes!);
+    if (mimeType != null) {
+      extension = mimeType.split('/').last;
+      if (extension == 'jpeg') extension = 'jpg';
     }
 
-    final decoded = JwtDecoder.decode(token);
-    final idDoUsuarioLogado = decoded['id'];
-    final nomeDoUsuarioLogado = decoded['nome'];
-    final usuarioLogadoEmail = decoded['email'];
+    final fileName = 'tcc-images/$idDoUsuarioLogado/$timestamp.$extension';
+    debugPrint('📸 Nome do arquivo: $fileName');
 
-    // 4️⃣ Nome da ONG
-    final nomeDaOngSelecionada =
-        ongs.firstWhere(
-          (ong) => ong['id'] == ongSelecionada,
-          orElse: () => {'nome': 'ONG desconhecida'},
-        )['nome'];
+    await Supabase.instance.client.storage
+        .from('tcc-images')
+        .uploadBinary(fileName, _imagemBytes!);
 
-    try {
-      // 5️⃣ Upload da imagem para Supabase
-      final timestamp = DateTime.now().millisecondsSinceEpoch;
+    final resultUrl = Supabase.instance.client.storage
+        .from('tcc-images')
+        .getPublicUrl(fileName);
+    debugPrint('📸 URL pública da imagem: $resultUrl');
 
-      String extension = 'jpg';
-      final mimeType = lookupMimeType('', headerBytes: _imagemBytes!);
-      if (mimeType != null) {
-        extension = mimeType.split('/').last;
-        if (extension == 'jpeg') extension = 'jpg';
-      }
+    final arquivosDoacao = [
+  {
+    "id": null, // ou algum valor se já existir
+    "link": resultUrl,
+    "tipo": "FOTO"
+  }
+];
 
-      final fileName = 'tcc-images/$idDoUsuarioLogado/$timestamp.$extension';
-      debugPrint('📸 Nome do arquivo: $fileName');
+final donationData = {
+  "nome": nomeController.text.trim(),
+  "dataDoacao": DateTime.now().toIso8601String(),
+  "status": "ANALISE",
+  "categoriaDoacao": categoriaSelecionada ?? '',
+  "ongId": ongSelecionada,
+  "ongNome": nomeDaOngSelecionada,
+  "usuarioNome": nomeDoUsuarioLogado,
+  "usuarioEmail": usuarioLogadoEmail,
+  "arquivosDoacao": arquivosDoacao,
+};
 
-      await Supabase.instance.client.storage
-          .from('tcc-images')
-          .uploadBinary(fileName, _imagemBytes!);
 
-      final resultUrl = Supabase.instance.client.storage
-          .from('tcc-images')
-          .getPublicUrl(fileName);
-      debugPrint('📸 URL pública da imagem: $resultUrl');
+// Antes de enviar para a API
+debugPrint('📦 Dados da doação que será enviada:');
+debugPrint('Nome do brinquedo: ${nomeController.text.trim()}');
+debugPrint('Status: ANALISE');
+debugPrint('Categoria: ${categoriaSelecionada}');
+debugPrint('ONG ID: ${ongSelecionada}, Nome da ONG: $nomeDaOngSelecionada');
+debugPrint('Usuario ID: $idDoUsuarioLogado, Nome: $nomeDoUsuarioLogado, Email: $usuarioLogadoEmail');
+debugPrint('URL da imagem: $resultUrl');
 
-      // 6️⃣ Monta os dados da doação
-      final donationData = {
-        "id": null,
-        "nome": nomeController.text.trim(),
-        "dataDoacao": DateTime.now().toIso8601String(),
-        "status": "ANALISE",
-        "categoriaDoacao": categoriaSelecionada,
-        "ong": {"id": ongSelecionada, "nome": nomeDaOngSelecionada},
-        "usuario": {
-          "id": idDoUsuarioLogado,
-          "nome": nomeDoUsuarioLogado,
-          "email": usuarioLogadoEmail,
-        },
-        "arquivosDoacao": [resultUrl],
-      };
 
-      // 7️⃣ Envia para a API e pega resposta
-      final response = await DonationService.createDonation(donationData);
 
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        final doacaoCriada = jsonDecode(response.body);
-        final doacaoId = doacaoCriada['id'];
-        debugPrint('🆔 ID da doação criada: $doacaoId');
-
-        showDialog(
+    final response = await DonationService.createDonation(donationData);
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      final created = jsonDecode(response.body);
+      final doacaoId = created['id'];
+      debugPrint('🆔 ID da doação criada: $doacaoId');
+      showDialog(
           context: context,
           barrierDismissible: false,
           builder:
@@ -345,12 +371,10 @@ class _CriarDoacaoPageState extends State<Doar> {
                   Navigator.pushReplacementNamed(context, '/minhasdoacoes');
                 },
               ),
-        );
-      } else {
-        debugPrint(
-          'Erro ao criar doação: ${response.statusCode} ${response.body}',
-        );
-        showDialog(
+        ); // popup sucesso
+    } else {
+      debugPrint('Erro ao criar doação: ${response.statusCode} ${response.body}');
+      showDialog(
           context: context,
           barrierDismissible: false,
           builder:
@@ -360,11 +384,11 @@ class _CriarDoacaoPageState extends State<Doar> {
                 type: PopupType.error,
                 onConfirm: () => Navigator.of(context).pop(),
               ),
-        );
-      }
-    } catch (e) {
-      debugPrint('Erro no processo de doação: $e');
-      showDialog(
+        ); // popup erro
+    }
+  } catch (e) {
+    debugPrint('Erro no processo de doação: $e');
+    showDialog(
         context: context,
         barrierDismissible: false,
         builder:
@@ -375,10 +399,11 @@ class _CriarDoacaoPageState extends State<Doar> {
               onConfirm: () => Navigator.of(context).pop(),
             ),
       );
-    } finally {
-      setState(() => _isLoading = false);
-    }
+  } finally {
+    setState(() => _isLoading = false);
   }
+}
+
 
   Future<String?> uploadImagem(Uint8List imagemBytes, String userId) async {
     try {
