@@ -3,6 +3,7 @@ import 'package:app_doapego/utils/colors.dart';
 import 'package:app_doapego/services/authservice.dart';
 import 'package:app_doapego/widgets/custom_popup.dart'; // Import do CustomPopup
 import 'dart:convert';
+import '../config.dart';
 import 'package:http/http.dart' as http;
 
 class NovaSenhaPage extends StatefulWidget {
@@ -14,7 +15,8 @@ class NovaSenhaPage extends StatefulWidget {
 
 class _NovaSenhaPageState extends State<NovaSenhaPage> {
   final TextEditingController _senhaController = TextEditingController();
-  final TextEditingController _confirmarSenhaController = TextEditingController();
+  final TextEditingController _confirmarSenhaController =
+      TextEditingController();
 
   bool _senhaVisivel = false;
   bool _confirmarSenhaVisivel = false;
@@ -38,7 +40,7 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
 
     try {
       final response = await http.patch(
-        Uri.parse('http://localhost:8080/usuarios/$userId'),
+        Uri.parse('$baseUrl/usuarios/$userId'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
@@ -116,15 +118,20 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => CustomPopup(
-        title: "Sucesso!",
-        message: "Senha redefinida com sucesso!\nFaça login com a nova senha.",
-        type: PopupType.success,
-        onConfirm: () {
-          Navigator.of(context).pop(); // fecha o popup
-          Navigator.pushReplacementNamed(context, '/login'); // navega para login
-        },
-      ),
+      builder:
+          (ctx) => CustomPopup(
+            title: "Sucesso!",
+            message:
+                "Senha redefinida com sucesso!\nFaça login com a nova senha.",
+            type: PopupType.success,
+            onConfirm: () {
+              Navigator.of(context).pop(); // fecha o popup
+              Navigator.pushReplacementNamed(
+                context,
+                '/login',
+              ); // navega para login
+            },
+          ),
     );
   }
 
@@ -138,7 +145,8 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
   @override
   Widget build(BuildContext context) {
     final larguraTela = MediaQuery.of(context).size.width;
-    final double buttonWidth = (larguraTela * 0.8 > 216 ? 216 : larguraTela * 0.8);
+    final double buttonWidth =
+        (larguraTela * 0.8 > 216 ? 216 : larguraTela * 0.8);
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -230,9 +238,13 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
                       _senhaVisivel ? Icons.visibility : Icons.visibility_off,
                       color: AppColors.cinzaEscuro,
                     ),
-                    onPressed: () => setState(() => _senhaVisivel = !_senhaVisivel),
+                    onPressed:
+                        () => setState(() => _senhaVisivel = !_senhaVisivel),
                   ),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 16,
+                  ),
                 ),
               ),
               const SizedBox(height: 24),
@@ -282,12 +294,21 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
                   fillColor: Colors.white,
                   suffixIcon: IconButton(
                     icon: Icon(
-                      _confirmarSenhaVisivel ? Icons.visibility : Icons.visibility_off,
+                      _confirmarSenhaVisivel
+                          ? Icons.visibility
+                          : Icons.visibility_off,
                       color: AppColors.cinzaEscuro,
                     ),
-                    onPressed: () => setState(() => _confirmarSenhaVisivel = !_confirmarSenhaVisivel),
+                    onPressed:
+                        () => setState(
+                          () =>
+                              _confirmarSenhaVisivel = !_confirmarSenhaVisivel,
+                        ),
                   ),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 16,
+                  ),
                 ),
               ),
               const SizedBox(height: 72),
@@ -298,29 +319,35 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
                   onPressed: _isLoading ? null : _onSalvarPressed,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.vermelhoEscuro1,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(24),
+                    ),
                     padding: const EdgeInsets.symmetric(vertical: 0),
                     elevation: 0,
                   ),
-                  child: _isLoading
-                      ? const SizedBox(
-                          height: 24,
-                          width: 24,
-                          child: CircularProgressIndicator(
-                              color: Colors.white, strokeWidth: 3),
-                        )
-                      : const Center(
-                          child: Text(
-                            'SALVAR',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
+                  child:
+                      _isLoading
+                          ? const SizedBox(
+                            height: 24,
+                            width: 24,
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 3,
+                            ),
+                          )
+                          : const Center(
+                            child: Text(
+                              'SALVAR',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
                                 fontFamily: 'Poppins',
                                 fontSize: 20,
                                 height: 1.2,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.white),
+                                color: Colors.white,
+                              ),
+                            ),
                           ),
-                        ),
                 ),
               ),
             ],

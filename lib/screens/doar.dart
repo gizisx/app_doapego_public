@@ -1,4 +1,6 @@
 import 'dart:convert' show base64Encode;
+import '../config.dart';
+
 import 'package:http/http.dart' as http;
 import 'package:app_doapego/screens/home.dart' hide Ong;
 import 'package:flutter/material.dart';
@@ -108,7 +110,7 @@ class _CriarDoacaoPageState extends State<Doar> {
     try {
       final token = await AuthService.getToken();
       final response = await http.get(
-        Uri.parse('http://localhost:8080/categorias-doacao'),
+        Uri.parse('$baseUrl/categorias-doacao'),
         headers: {'Authorization': 'Bearer $token'},
       );
 
@@ -137,7 +139,7 @@ class _CriarDoacaoPageState extends State<Doar> {
     try {
       final token = await AuthService.getToken();
       final response = await http.get(
-        Uri.parse("http://localhost:8080/ongs"),
+        Uri.parse("$baseUrl/ongs"),
         headers: {
           "Authorization": "Bearer $token",
           "Content-Type": "application/json",
@@ -182,9 +184,7 @@ class _CriarDoacaoPageState extends State<Doar> {
   }
 
   Future<void> _fetchCategorias() async {
-    final response = await http.get(
-      Uri.parse("http://localhost:8080/categorias-doacao"),
-    );
+    final response = await http.get(Uri.parse("$baseUrl/categorias-doacao"));
 
     if (response.statusCode == 200) {
       final List<dynamic> data = jsonDecode(response.body);
@@ -197,7 +197,7 @@ class _CriarDoacaoPageState extends State<Doar> {
   }
 
   Future<void> _fetchOngs() async {
-    final response = await http.get(Uri.parse("http://localhost:8080/ongs"));
+    final response = await http.get(Uri.parse("$baseUrl/ongs"));
 
     if (response.statusCode == 200) {
       final List<dynamic> data = jsonDecode(response.body);
@@ -217,7 +217,7 @@ class _CriarDoacaoPageState extends State<Doar> {
     final token = await prefs.getString('jwt_token');
 
     final response = await http.post(
-      Uri.parse('http://localhost:8080/doacoes'),
+      Uri.parse('$baseUrl/doacoes'),
       headers: {
         'Content-Type': 'application/json',
         'Authorization': 'Bearer $token',
@@ -229,29 +229,33 @@ class _CriarDoacaoPageState extends State<Doar> {
   }
 
   Future<void> _validarEEnviar() async {
-  setState(() => _isLoading = true);
+    setState(() => _isLoading = true);
 
-  // Validar campos
-  _showCategoriaError = categoriasSelecionadas.isEmpty;
-  _showOngError = ongSelecionada == null;
-  _showNomeError = nomeController.text.trim().isEmpty;
-  imagemErro = _imagemBytes != null ? null : 'Por favor, selecione uma imagem.';
+    // Validar campos
+    _showCategoriaError = categoriasSelecionadas.isEmpty;
+    _showOngError = ongSelecionada == null;
+    _showNomeError = nomeController.text.trim().isEmpty;
+    imagemErro =
+        _imagemBytes != null ? null : 'Por favor, selecione uma imagem.';
 
-  if (_showCategoriaError || _showOngError || _showNomeError || imagemErro != null) {
-    setState(() => _isLoading = false);
-    return;
-  }
+    if (_showCategoriaError ||
+        _showOngError ||
+        _showNomeError ||
+        imagemErro != null) {
+      setState(() => _isLoading = false);
+      return;
+    }
 
-  final isFormValid = _formKey.currentState?.validate() ?? false;
-  if (!isFormValid) {
-    setState(() => _isLoading = false);
-    return;
-  }
+    final isFormValid = _formKey.currentState?.validate() ?? false;
+    if (!isFormValid) {
+      setState(() => _isLoading = false);
+      return;
+    }
 
-  final token = await AuthService.getToken();
-  if (token == null) {
-    setState(() => _isLoading = false);
-    showDialog(
+    final token = await AuthService.getToken();
+    if (token == null) {
+      setState(() => _isLoading = false);
+      showDialog(
         context: context,
         barrierDismissible: false,
         builder:
@@ -263,101 +267,101 @@ class _CriarDoacaoPageState extends State<Doar> {
               onConfirm: () => Navigator.of(context).pop(),
             ),
       ); // popup erro usuário não logado
-    return;
-  }
-  
+      return;
+    }
 
-  final decoded = JwtDecoder.decode(token);
-  final idDoUsuarioLogado = decoded['id'];
-  // tenta pegar nome/email via API, porque token pode não ter
-  String? nomeDoUsuarioLogado;
-  String? usuarioLogadoEmail;
-  try {
-    final respUser = await http.get(
-      Uri.parse('http://localhost:8080/usuarios/$idDoUsuarioLogado'),
-      headers: {
-        'Authorization': 'Bearer $token',
-        'Content-Type': 'application/json',
-      },
-    );
-    if (respUser.statusCode == 200) {
-      final userMap = jsonDecode(respUser.body);
-      nomeDoUsuarioLogado = userMap['nome'];
-      usuarioLogadoEmail = userMap['email'];
-    } else {
+    final decoded = JwtDecoder.decode(token);
+    final idDoUsuarioLogado = decoded['id'];
+    // tenta pegar nome/email via API, porque token pode não ter
+    String? nomeDoUsuarioLogado;
+    String? usuarioLogadoEmail;
+    try {
+      final respUser = await http.get(
+        Uri.parse('$baseUrl/usuarios/$idDoUsuarioLogado'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+      );
+      if (respUser.statusCode == 200) {
+        final userMap = jsonDecode(respUser.body);
+        nomeDoUsuarioLogado = userMap['nome'];
+        usuarioLogadoEmail = userMap['email'];
+      } else {
+        nomeDoUsuarioLogado = '';
+        usuarioLogadoEmail = '';
+      }
+    } catch (_) {
       nomeDoUsuarioLogado = '';
       usuarioLogadoEmail = '';
     }
-  } catch (_) {
-    nomeDoUsuarioLogado = '';
-    usuarioLogadoEmail = '';
-  }
 
-  final nomeDaOng = ongs.firstWhere(
-    (ong) => ong['id'] == ongSelecionada,
-    orElse: () => {'nome': 'ONG desconhecida'},
-  )['nome'];
-  
+    final nomeDaOng =
+        ongs.firstWhere(
+          (ong) => ong['id'] == ongSelecionada,
+          orElse: () => {'nome': 'ONG desconhecida'},
+        )['nome'];
 
-  try {
-    final timestamp = DateTime.now().millisecondsSinceEpoch;
-    String extension = 'jpg';
-    final mimeType = lookupMimeType('', headerBytes: _imagemBytes!);
-    if (mimeType != null) {
-      extension = mimeType.split('/').last;
-      if (extension == 'jpeg') extension = 'jpg';
-    }
+    try {
+      final timestamp = DateTime.now().millisecondsSinceEpoch;
+      String extension = 'jpg';
+      final mimeType = lookupMimeType('', headerBytes: _imagemBytes!);
+      if (mimeType != null) {
+        extension = mimeType.split('/').last;
+        if (extension == 'jpeg') extension = 'jpg';
+      }
 
-    final fileName = 'tcc-images/$idDoUsuarioLogado/$timestamp.$extension';
-    debugPrint('📸 Nome do arquivo: $fileName');
+      final fileName = 'tcc-images/$idDoUsuarioLogado/$timestamp.$extension';
+      debugPrint('📸 Nome do arquivo: $fileName');
 
-    await Supabase.instance.client.storage
-        .from('tcc-images')
-        .uploadBinary(fileName, _imagemBytes!);
+      await Supabase.instance.client.storage
+          .from('tcc-images')
+          .uploadBinary(fileName, _imagemBytes!);
 
-    final resultUrl = Supabase.instance.client.storage
-        .from('tcc-images')
-        .getPublicUrl(fileName);
-    debugPrint('📸 URL pública da imagem: $resultUrl');
+      final resultUrl = Supabase.instance.client.storage
+          .from('tcc-images')
+          .getPublicUrl(fileName);
+      debugPrint('📸 URL pública da imagem: $resultUrl');
 
-    final arquivosDoacao = [
-  {
-    "id": null, // ou algum valor se já existir
-    "link": resultUrl,
-    "tipo": "FOTO"
-  }
-];
+      final arquivosDoacao = [
+        {
+          "id": null, // ou algum valor se já existir
+          "link": resultUrl,
+          "tipo": "FOTO",
+        },
+      ];
 
-final donationData = {
-  "nome": nomeController.text.trim(),
-  "dataDoacao": DateTime.now().toIso8601String(),
-  "status": "ANALISE",
-  "categoriaDoacao": categoriaSelecionada ?? '',
-  "ongId": ongSelecionada,
-  "ongNome": nomeDaOngSelecionada,
-  "usuarioNome": nomeDoUsuarioLogado,
-  "usuarioEmail": usuarioLogadoEmail,
-  "arquivosDoacao": arquivosDoacao,
-};
+      final donationData = {
+        "nome": nomeController.text.trim(),
+        "dataDoacao": DateTime.now().toIso8601String(),
+        "status": "ANALISE",
+        "categoriaDoacao": categoriaSelecionada ?? '',
+        "ongId": ongSelecionada,
+        "ongNome": nomeDaOngSelecionada,
+        "usuarioNome": nomeDoUsuarioLogado,
+        "usuarioEmail": usuarioLogadoEmail,
+        "arquivosDoacao": arquivosDoacao,
+      };
 
+      // Antes de enviar para a API
+      debugPrint('📦 Dados da doação que será enviada:');
+      debugPrint('Nome do brinquedo: ${nomeController.text.trim()}');
+      debugPrint('Status: ANALISE');
+      debugPrint('Categoria: ${categoriaSelecionada}');
+      debugPrint(
+        'ONG ID: ${ongSelecionada}, Nome da ONG: $nomeDaOngSelecionada',
+      );
+      debugPrint(
+        'Usuario ID: $idDoUsuarioLogado, Nome: $nomeDoUsuarioLogado, Email: $usuarioLogadoEmail',
+      );
+      debugPrint('URL da imagem: $resultUrl');
 
-// Antes de enviar para a API
-debugPrint('📦 Dados da doação que será enviada:');
-debugPrint('Nome do brinquedo: ${nomeController.text.trim()}');
-debugPrint('Status: ANALISE');
-debugPrint('Categoria: ${categoriaSelecionada}');
-debugPrint('ONG ID: ${ongSelecionada}, Nome da ONG: $nomeDaOngSelecionada');
-debugPrint('Usuario ID: $idDoUsuarioLogado, Nome: $nomeDoUsuarioLogado, Email: $usuarioLogadoEmail');
-debugPrint('URL da imagem: $resultUrl');
-
-
-
-    final response = await DonationService.createDonation(donationData);
-    if (response.statusCode == 200 || response.statusCode == 201) {
-      final created = jsonDecode(response.body);
-      final doacaoId = created['id'];
-      debugPrint('🆔 ID da doação criada: $doacaoId');
-      showDialog(
+      final response = await DonationService.createDonation(donationData);
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final created = jsonDecode(response.body);
+        final doacaoId = created['id'];
+        debugPrint('🆔 ID da doação criada: $doacaoId');
+        showDialog(
           context: context,
           barrierDismissible: false,
           builder:
@@ -372,9 +376,11 @@ debugPrint('URL da imagem: $resultUrl');
                 },
               ),
         ); // popup sucesso
-    } else {
-      debugPrint('Erro ao criar doação: ${response.statusCode} ${response.body}');
-      showDialog(
+      } else {
+        debugPrint(
+          'Erro ao criar doação: ${response.statusCode} ${response.body}',
+        );
+        showDialog(
           context: context,
           barrierDismissible: false,
           builder:
@@ -385,10 +391,10 @@ debugPrint('URL da imagem: $resultUrl');
                 onConfirm: () => Navigator.of(context).pop(),
               ),
         ); // popup erro
-    }
-  } catch (e) {
-    debugPrint('Erro no processo de doação: $e');
-    showDialog(
+      }
+    } catch (e) {
+      debugPrint('Erro no processo de doação: $e');
+      showDialog(
         context: context,
         barrierDismissible: false,
         builder:
@@ -399,11 +405,10 @@ debugPrint('URL da imagem: $resultUrl');
               onConfirm: () => Navigator.of(context).pop(),
             ),
       );
-  } finally {
-    setState(() => _isLoading = false);
+    } finally {
+      setState(() => _isLoading = false);
+    }
   }
-}
-
 
   Future<String?> uploadImagem(Uint8List imagemBytes, String userId) async {
     try {

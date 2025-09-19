@@ -1,16 +1,16 @@
 import 'dart:convert';
+import '../config.dart';
+
 import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthService {
-  static const String _baseUrl = 'http://localhost:8080/auth/user/login';
-
   static Future<String?> loginUser(String email, String senha) async {
     try {
       final response = await http.post(
-        Uri.parse(_baseUrl),
+        Uri.parse('$baseUrl/auth/user/login'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({'email': email, 'senha': senha}),
       );

@@ -1,17 +1,17 @@
 import 'dart:convert';
+import '../config.dart';
+
 import 'package:http/http.dart' as http;
 import 'authservice.dart';
 
 class DonationService {
-  static const String _baseUrl = 'http://localhost:8080/doacoes';
-
   // Buscar doação por ID
   static Future<Map<String, dynamic>?> getDonationById(int id) async {
     try {
       final token = await AuthService.getToken();
 
       final response = await http.get(
-        Uri.parse('$_baseUrl/$id'),
+        Uri.parse('$baseUrl/doacoes/$id'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
@@ -37,7 +37,7 @@ class DonationService {
     try {
       final token = await AuthService.getToken();
       final response = await http.post(
-        Uri.parse(_baseUrl),
+        Uri.parse('$baseUrl/doacoes'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
