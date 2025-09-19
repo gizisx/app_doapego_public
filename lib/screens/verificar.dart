@@ -67,8 +67,8 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
       barrierDismissible: false,
       builder:
           (context) => CustomPopup(
-            title: "Sucesso",
-            message: "Seu e-mail foi verificado com sucesso.",
+            title: "Sucesso!",
+            message: "Seu e-mail foi verificado com sucesso!",
             type: PopupType.success,
             onConfirm: () {
               Navigator.of(context).pop();

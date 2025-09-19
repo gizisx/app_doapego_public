@@ -62,7 +62,7 @@ class SenhaFormField extends StatefulWidget {
   final TextEditingController controller;
   final String? erro;
 
-  SenhaFormField({super.key, required this.controller, this.erro});
+  const SenhaFormField({super.key, required this.controller, this.erro});
 
   @override
   State<SenhaFormField> createState() => _SenhaFormFieldState();
@@ -167,10 +167,42 @@ class _CadastroState extends State<Cadastro> {
     return null;
   }
 
+  InputDecoration fieldDecoration(String hint, {String? erro}) {
+    return InputDecoration(
+      hintText: hint,
+      hintStyle: const TextStyle(
+        color: AppColors.cinzaClaro,
+        fontFamily: 'Poppins',
+        fontSize: 16,
+      ),
+      errorText: erro,
+      errorStyle: const TextStyle(
+        color: AppColors.vermelhoEscuro1,
+        fontFamily: 'Poppins',
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+      ),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+        borderSide: const BorderSide(color: AppColors.cinzaClaro),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+        borderSide: const BorderSide(color: AppColors.cinzaClaro),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+        borderSide: const BorderSide(color: AppColors.cinzaEscuro),
+      ),
+      filled: true,
+      fillColor: Colors.white,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
     final buttonWidth = screenWidth * 0.4;
     const double fieldSpacing = 16;
 
@@ -187,44 +219,7 @@ class _CadastroState extends State<Cadastro> {
       color: AppColors.cinzaEscuro2,
     );
 
-    InputDecoration fieldDecoration(String hint, {String? erro}) {
-      return InputDecoration(
-        hintText: hint,
-        hintStyle: const TextStyle(
-          color: AppColors.cinzaClaro,
-          fontFamily: 'Poppins',
-          fontSize: 16,
-        ),
-        errorText: erro,
-        errorStyle: const TextStyle(
-          color: AppColors.vermelhoEscuro1,
-          fontFamily: 'Poppins',
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: AppColors.cinzaClaro),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: AppColors.cinzaClaro),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: AppColors.cinzaEscuro),
-        ),
-        filled: true,
-        fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 16,
-        ),
-      );
-    }
-
     return Scaffold(
-      resizeToAvoidBottomInset: true,
       backgroundColor: Colors.white,
       body: SafeArea(
         child: SingleChildScrollView(
@@ -243,7 +238,7 @@ class _CadastroState extends State<Cadastro> {
                   ),
                 ),
               ),
-              SizedBox(height: screenHeight * 0.03),
+              const SizedBox(height: 24),
               const Center(
                 child: Text(
                   'CADASTRO',
@@ -255,7 +250,7 @@ class _CadastroState extends State<Cadastro> {
                   ),
                 ),
               ),
-              SizedBox(height: screenHeight * 0.06),
+              const SizedBox(height: 24),
 
               // PRIMEIRA CAIXA
               Container(
@@ -279,45 +274,75 @@ class _CadastroState extends State<Cadastro> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    const SizedBox(height: 4), // topo
                     Text('Nome completo', style: labelStyle),
                     const SizedBox(height: 8),
-                    TextField(
-                      controller: nomeController,
-                      style: inputStyle,
-                      decoration: fieldDecoration('Digite seu nome', erro: _nomeErro),
+                    Center(
+                      child: SizedBox(
+                        width: 400,
+                        child: TextField(
+                          controller: nomeController,
+                          style: inputStyle,
+                          decoration: fieldDecoration(
+                            'Digite seu nome',
+                            erro: _nomeErro,
+                          ),
+                        ),
+                      ),
                     ),
                     const SizedBox(height: fieldSpacing),
-
                     Text('CPF', style: labelStyle),
                     const SizedBox(height: 8),
-                    TextField(
-                      controller: cpfController,
-                      style: inputStyle,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [CpfInputFormatter()],
-                      decoration: fieldDecoration('___.___.___-__', erro: _cpfErro),
+                    Center(
+                      child: SizedBox(
+                        width: 400,
+                        child: TextField(
+                          controller: cpfController,
+                          style: inputStyle,
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [CpfInputFormatter()],
+                          decoration: fieldDecoration(
+                            '___.___.___-__',
+                            erro: _cpfErro,
+                          ),
+                        ),
+                      ),
                     ),
                     const SizedBox(height: fieldSpacing),
-
                     Text('E-mail', style: labelStyle),
                     const SizedBox(height: 8),
-                    TextField(
-                      controller: emailController,
-                      style: inputStyle,
-                      keyboardType: TextInputType.emailAddress,
-                      decoration: fieldDecoration('Digite seu email', erro: _emailErro),
+                    Center(
+                      child: SizedBox(
+                        width: 400,
+                        child: TextField(
+                          controller: emailController,
+                          style: inputStyle,
+                          keyboardType: TextInputType.emailAddress,
+                          decoration: fieldDecoration(
+                            'Digite seu email',
+                            erro: _emailErro,
+                          ),
+                        ),
+                      ),
                     ),
                     const SizedBox(height: fieldSpacing),
-
                     Text('Senha', style: labelStyle),
                     const SizedBox(height: 8),
-                    SenhaFormField(controller: senhaController, erro: _senhaErro),
+                    Center(
+                      child: SizedBox(
+                        width: 400,
+                        child: SenhaFormField(
+                          controller: senhaController,
+                          erro: _senhaErro,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 4), // base
                   ],
                 ),
               ),
 
-              const SizedBox(height: 24),
-
+              const SizedBox(height: 24), // entre caixas
               // SEGUNDA CAIXA
               Container(
                 padding: const EdgeInsets.all(16),
@@ -340,101 +365,177 @@ class _CadastroState extends State<Cadastro> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    const SizedBox(height: 4), // topo
                     Text('CEP', style: labelStyle),
                     const SizedBox(height: 8),
-                    TextField(
-                      controller: cepController,
-                      style: inputStyle,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [CepInputFormatter()],
-                      decoration: fieldDecoration('00000-000', erro: _cepErro),
+                    Center(
+                      child: SizedBox(
+                        width: 400,
+                        child: TextField(
+                          controller: cepController,
+                          style: inputStyle,
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [CepInputFormatter()],
+                          decoration: fieldDecoration(
+                            '00000-000',
+                            erro: _cepErro,
+                          ),
+                        ),
+                      ),
                     ),
                     const SizedBox(height: fieldSpacing),
-
                     Text('Estado', style: labelStyle),
                     const SizedBox(height: 8),
-                    TextField(
-                      controller: estadoController,
-                      style: inputStyle,
-                      decoration: fieldDecoration('Digite seu estado', erro: _estadoErro),
+                    Center(
+                      child: SizedBox(
+                        width: 400,
+                        child: TextField(
+                          controller: estadoController,
+                          style: inputStyle,
+                          decoration: fieldDecoration(
+                            'Digite seu estado',
+                            erro: _estadoErro,
+                          ),
+                        ),
+                      ),
                     ),
                     const SizedBox(height: fieldSpacing),
-
                     Text('Cidade', style: labelStyle),
                     const SizedBox(height: 8),
-                    TextField(
-                      controller: cidadeController,
-                      style: inputStyle,
-                      decoration: fieldDecoration('Digite sua cidade', erro: _cidadeErro),
+                    Center(
+                      child: SizedBox(
+                        width: 400,
+                        child: TextField(
+                          controller: cidadeController,
+                          style: inputStyle,
+                          decoration: fieldDecoration(
+                            'Digite sua cidade',
+                            erro: _cidadeErro,
+                          ),
+                        ),
+                      ),
                     ),
                     const SizedBox(height: fieldSpacing),
-
                     Text('Bairro', style: labelStyle),
                     const SizedBox(height: 8),
-                    TextField(
-                      controller: bairroController,
-                      style: inputStyle,
-                      decoration: fieldDecoration('Digite seu bairro', erro: _bairroErro),
+                    Center(
+                      child: SizedBox(
+                        width: 400,
+                        child: TextField(
+                          controller: bairroController,
+                          style: inputStyle,
+                          decoration: fieldDecoration(
+                            'Digite seu bairro',
+                            erro: _bairroErro,
+                          ),
+                        ),
+                      ),
                     ),
                     const SizedBox(height: fieldSpacing),
-
                     Text('Logradouro', style: labelStyle),
                     const SizedBox(height: 8),
-                    TextField(
-                      controller: logradouroController,
-                      style: inputStyle,
-                      decoration: fieldDecoration('Digite o logradouro', erro: _logradouroErro),
+                    Center(
+                      child: SizedBox(
+                        width: 400,
+                        child: TextField(
+                          controller: logradouroController,
+                          style: inputStyle,
+                          decoration: fieldDecoration(
+                            'Digite o logradouro',
+                            erro: _logradouroErro,
+                          ),
+                        ),
+                      ),
                     ),
                     const SizedBox(height: fieldSpacing),
-
                     Text('Número', style: labelStyle),
                     const SizedBox(height: 8),
-                    TextField(
-                      controller: numeroController,
-                      style: inputStyle,
-                      keyboardType: TextInputType.number,
-                      decoration: fieldDecoration('Digite o número', erro: _numeroErro),
+                    Center(
+                      child: SizedBox(
+                        width: 400,
+                        child: TextField(
+                          controller: numeroController,
+                          style: inputStyle,
+                          keyboardType: TextInputType.number,
+                          decoration: fieldDecoration(
+                            'Digite o número',
+                            erro: _numeroErro,
+                          ),
+                        ),
+                      ),
                     ),
                     const SizedBox(height: fieldSpacing),
-
                     Text('Complemento', style: labelStyle),
                     const SizedBox(height: 8),
-                    TextField(
-                      controller: complementoController,
-                      style: inputStyle,
-                      decoration: fieldDecoration('Digite o complemento'),
+                    Center(
+                      child: SizedBox(
+                        width: 400,
+                        child: TextField(
+                          controller: complementoController,
+                          style: inputStyle,
+                          decoration: fieldDecoration('Digite o complemento'),
+                        ),
+                      ),
                     ),
+                    const SizedBox(height: 4), // base
                   ],
                 ),
               ),
 
-              SizedBox(height: screenHeight * 0.05),
+              const SizedBox(height: 32),
 
+              // Botão CADASTRAR
               Center(
                 child: SizedBox(
                   width: buttonWidth,
-                  height: 49,
+                  height: 48,
                   child: ElevatedButton(
                     onPressed: () {
                       setState(() {
-                        _nomeErro = nomeController.text.isEmpty ? 'Informe seu nome' : null;
-                        _emailErro = emailController.text.isEmpty
-                            ? 'Informe seu e-mail'
-                            : (!isEmailValid(emailController.text) ? 'E-mail inválido' : null);
-                        _cpfErro = cpfController.text.isEmpty
-                            ? 'Informe o CPF'
-                            : (!isCpfValido(cpfController.text) ? 'CPF inválido' : null);
-                        _senhaErro = senhaController.text.isEmpty
-                            ? 'Informe a senha'
-                            : (senhaController.text.length < 6 || senhaController.text.length > 20
-                                ? 'Senha deve ter entre 6 e 20 caracteres'
-                                : null);
+                        _nomeErro =
+                            nomeController.text.isEmpty
+                                ? 'Informe seu nome'
+                                : null;
+                        _emailErro =
+                            emailController.text.isEmpty
+                                ? 'Informe seu e-mail'
+                                : (!isEmailValid(emailController.text)
+                                    ? 'E-mail inválido'
+                                    : null);
+                        _cpfErro =
+                            cpfController.text.isEmpty
+                                ? 'Informe o CPF'
+                                : (!isCpfValido(cpfController.text)
+                                    ? 'CPF inválido'
+                                    : null);
+                        _senhaErro =
+                            senhaController.text.isEmpty
+                                ? 'Informe a senha'
+                                : (senhaController.text.length < 6 ||
+                                        senhaController.text.length > 20
+                                    ? 'Senha deve ter entre 6 e 20 caracteres'
+                                    : null);
                         _cepErro = validarCep(cepController.text);
-                        _estadoErro = estadoController.text.isEmpty ? 'Informe o Estado' : null;
-                        _cidadeErro = cidadeController.text.isEmpty ? 'Informe a Cidade' : null;
-                        _bairroErro = bairroController.text.isEmpty ? 'Informe o Bairro' : null;
-                        _logradouroErro = logradouroController.text.isEmpty ? 'Informe o Logradouro' : null;
-                        _numeroErro = numeroController.text.isEmpty ? 'Informe o Número' : null;
+                        _estadoErro =
+                            estadoController.text.isEmpty
+                                ? 'Informe o Estado'
+                                : null;
+                        _cidadeErro =
+                            cidadeController.text.isEmpty
+                                ? 'Informe a Cidade'
+                                : null;
+                        _bairroErro =
+                            bairroController.text.isEmpty
+                                ? 'Informe o Bairro'
+                                : null;
+                        _logradouroErro =
+                            logradouroController.text.isEmpty
+                                ? 'Informe o Logradouro'
+                                : null;
+                        _numeroErro =
+                            numeroController.text.isEmpty
+                                ? 'Informe o Número'
+                                : null;
                       });
 
                       if (_nomeErro == null &&
@@ -455,16 +556,16 @@ class _CadastroState extends State<Cadastro> {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(24),
                       ),
+                      padding: const EdgeInsets.symmetric(vertical: 0),
                     ),
-                    child: const Center(
-                      child: Text(
-                        'CADASTRAR',
-                        style: TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 20,
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                        ),
+                    child: const Text(
+                      'CADASTRAR',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 20,
+                        height: 1.2,
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
