@@ -18,12 +18,33 @@ class DonationService {
     );
 
     if (response.statusCode == 200) {
-      return jsonDecode(response.body) as Map<String, dynamic>;
+      // Decodificando os bytes corretamente
+      final data = jsonDecode(utf8.decode(response.bodyBytes));
+      return data as Map<String, dynamic>;
     } else {
-      throw Exception('Erro ao buscar doação: ${response.statusCode} - ${response.body}');
+      throw Exception(
+        'Erro ao buscar doação: ${response.statusCode} - ${response.body}',
+      );
     }
   }
-  
+
+  // Novo método: buscar doações de um usuário
+  static Future<List<Map<String, dynamic>>> getDoacoesPorUsuario(
+    int userId,
+  ) async {
+    final token = await AuthService.getToken();
+    final response = await http.get(
+      Uri.parse('$baseUrl/doacoes/usuario/$userId'),
+      headers: {'Authorization': 'Bearer $token'},
+    );
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(utf8.decode(response.bodyBytes));
+      return List<Map<String, dynamic>>.from(data['items']);
+    } else {
+      throw Exception('Erro ao buscar doações');
+    }
+  }
 
   // Criar nova doação
   static Future<http.Response> createDonation(

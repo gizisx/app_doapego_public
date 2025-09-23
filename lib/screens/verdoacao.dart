@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:app_doapego/utils/colors.dart';
 import 'package:app_doapego/widgets/custom_popup.dart';
 import 'package:app_doapego/services/donationservice.dart';
+import '../config.dart';
+import 'dart:convert';
 
 class DonationData {
   final int id;
@@ -39,16 +41,16 @@ class DonationData {
       ongNome: json['ongNome'],
       usuarioNome: json['usuarioNome'],
       usuarioEmail: json['usuarioEmail'],
-      imageUrls: (json['arquivosDoacao'] as List)
-          .map((file) => file['link'] as String)
-          .toList(),
+      imageUrls:
+          (json['arquivosDoacao'] as List)
+              .map((file) => file['link'] as String)
+              .toList(),
     );
   }
 }
 
 class VerDoacao extends StatefulWidget {
-  final int donationId; // precisa receber o id da doação
-
+  final int donationId; // obrigatório
   const VerDoacao({super.key, required this.donationId});
 
   @override
@@ -62,14 +64,13 @@ class _VerDoacaoPageState extends State<VerDoacao> {
   @override
   void initState() {
     super.initState();
-    _donationData = _loadDonation(); // mesmo nome da variável
+    _donationData = _loadDonation();
   }
 
   Future<DonationData> _loadDonation() async {
-    final data = await DonationService.getDonationById(widget.donationId);
-    return DonationData.fromJson(data);
+    final json = await DonationService.getDonationById(widget.donationId);
+    return DonationData.fromJson(json);
   }
-
 
   void _onItemTapped(int index) {
     if (index == _selectedIndex) return;
@@ -82,13 +83,11 @@ class _VerDoacaoPageState extends State<VerDoacao> {
       Navigator.pushNamed(context, '/meuperfil');
     }
   }
-}
 
-  void _mostrarMaisFotos(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final dialogPadding = screenWidth * 0.04;
-    final borderRadius = 20.0;
-    final spacing = 8.0;
+  void _mostrarMaisFotos(BuildContext context, List<String> images) {
+    final double dialogPadding = 16.0;
+    final double spacing = 8.0;
+    final double borderRadius = 12.0;
 
     showDialog(
       context: context,
@@ -108,7 +107,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    SizedBox(height: 2),
+                    const SizedBox(height: 2),
                     Text(
                       'Mais fotos',
                       style: TextStyle(
@@ -119,42 +118,55 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                       ),
                     ),
                     SizedBox(height: spacing + 4),
-                    GridView.count(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: spacing,
-                      mainAxisSpacing: spacing,
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      children:
-                          maisFotosLinks.map((link) {
-                            return ClipRRect(
-                              borderRadius: BorderRadius.circular(spacing),
-                              child: Image.network(
-                                link,
-                                fit: BoxFit.cover,
-                                errorBuilder: (context, error, stackTrace) {
-                                  return Container(
-                                    height: 100,
-                                    width: 100,
-                                    color: Colors.grey[200],
-                                    child: const Center(
-                                      child: Icon(
-                                        Icons.broken_image,
-                                        color: Colors.grey,
-                                        size: 48,
+
+                    // Se não tiver imagens, mostra mensagem
+                    if (images.isEmpty)
+                      Padding(
+                        padding: EdgeInsets.symmetric(vertical: spacing),
+                        child: Text(
+                          'Nenhuma foto disponível',
+                          style: TextStyle(color: AppColors.cinzaClaro),
+                        ),
+                      )
+                    else
+                      GridView.count(
+                        crossAxisCount: 2,
+                        crossAxisSpacing: spacing,
+                        mainAxisSpacing: spacing,
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        children:
+                            images.map((link) {
+                              return ClipRRect(
+                                borderRadius: BorderRadius.circular(spacing),
+                                child: Image.network(
+                                  link,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (context, error, stackTrace) {
+                                    return Container(
+                                      height: 100,
+                                      width: 100,
+                                      color: Colors.grey[200],
+                                      child: const Center(
+                                        child: Icon(
+                                          Icons.broken_image,
+                                          color: Colors.grey,
+                                          size: 48,
+                                        ),
                                       ),
-                                    ),
-                                  );
-                                },
-                              ),
-                            );
-                          }).toList(),
-                    ),
+                                    );
+                                  },
+                                ),
+                              );
+                            }).toList(),
+                      ),
 
                     SizedBox(height: spacing + 4),
                   ],
                 ),
               ),
+
+              // botão de fechar
               Positioned(
                 top: spacing + 4,
                 right: spacing + 4,
@@ -165,7 +177,6 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                     height: 32,
                     decoration: BoxDecoration(
                       color: AppColors.vermelhoClaro,
-                      shape: BoxShape.rectangle,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: const Icon(
@@ -185,7 +196,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
 
   bool _doacaoRemovida = false;
 
-  Future<void> _deleteDoacao(String doacaoId) async {
+  Future<void> _deleteDoacao(BuildContext context, String doacaoId) async {
     bool confirmed =
         await showDialog<bool>(
           context: context,
@@ -256,7 +267,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
       12.0,
       24.0,
     ); // Mais compacto
-    final verticalSpacingSmall = (screenHeight * 0.005).clamp(
+    final verticalSpacingSmall = (screenHeight * 0.002).clamp(
       4.0,
       8.0,
     ); // Bem compacto
@@ -360,7 +371,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                             ),
                             onPressed: () {
                               setState(() {
-                                _donationData = _fetchDonationData();
+                                _donationData = _loadDonation();
                               });
                             },
                             child: const Text(
@@ -418,7 +429,8 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                             onTap: () {
                                               _mostrarMaisFotos(
                                                 context,
-                                              ); // mostra todas as fotos
+                                                donation.imageUrls,
+                                              );
                                             },
                                             child: Container(
                                               margin: const EdgeInsets.only(
@@ -554,7 +566,9 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                       const BoxConstraints(),
                                                   onPressed:
                                                       () => _deleteDoacao(
-                                                        "dummy_id",
+                                                        context,
+                                                        donation.id
+                                                            .toString(), // usa o id real do backend
                                                       ),
                                                 ),
                                               ),
@@ -572,7 +586,10 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                               12,
                                           child: GestureDetector(
                                             onTap: () {
-                                              _mostrarMaisFotos(context);
+                                              _mostrarMaisFotos(
+                                                context,
+                                                donation.imageUrls,
+                                              );
                                             },
                                             child: Container(
                                               padding:
@@ -602,28 +619,32 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                     // ESPAÇAMENTO AJUSTADO AQUI
                                     SizedBox(height: verticalSpacingMedium + 2),
 
-                                    Text('Nome: ${donation.nome}',
-     style: TextStyle(
-       fontSize: 24,
-       fontWeight: FontWeight.bold,
-       fontFamily: 'Poppins',
-       color: AppColors.cinzaEscuro,
-     )),
-
-                                    // ESPAÇAMENTO AJUSTADO AQUI
-                                    SizedBox(height: verticalSpacingSmall),
-
-                                    Wrap(
-  alignment: WrapAlignment.center,
-  spacing: 8,
-  runSpacing: 8,
-  children: [
-    categoriaChip(donation.categoriaDoacao), // apenas uma String
-  ],
-),
+                                    Text(
+                                      '${donation.nome}',
+                                      style: TextStyle(
+                                        fontSize: 24,
+                                        fontWeight: FontWeight.bold,
+                                        fontFamily: 'Poppins',
+                                        color: AppColors.cinzaEscuro,
+                                      ),
+                                    ),
 
                                     // ESPAÇAMENTO AJUSTADO AQUI
                                     SizedBox(height: verticalSpacingMedium),
+
+                                    Wrap(
+                                      alignment: WrapAlignment.center,
+                                      spacing: 8,
+                                      runSpacing: 8,
+                                      children: [
+                                        categoriaChip(
+                                          donation.categoriaDoacao,
+                                        ), // apenas uma String
+                                      ],
+                                    ),
+
+                                    // ESPAÇAMENTO AJUSTADO AQUI
+                                    SizedBox(height: verticalSpacingMedium + 8),
 
                                     Row(
                                       crossAxisAlignment:
@@ -651,7 +672,9 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                         AppColors.verdeEscuro1,
                                                   ),
                                                 ),
-                                                TextSpan(text: donation.ongNome),
+                                                TextSpan(
+                                                  text: donation.ongNome,
+                                                ),
                                               ],
                                             ),
                                           ),
@@ -698,7 +721,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                     ),
 
                                     // ESPAÇAMENTO AJUSTADO AQUI (entre ONG e Status)
-                                    SizedBox(height: verticalSpacingSmall),
+                                    SizedBox(height: verticalSpacingSmall / 9),
 
                                     Row(
                                       crossAxisAlignment:

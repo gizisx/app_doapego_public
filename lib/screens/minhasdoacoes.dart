@@ -1,10 +1,14 @@
 import 'package:app_doapego/screens/home.dart';
+import 'package:app_doapego/screens/verdoacao.dart';
 import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:app_doapego/utils/colors.dart';
 import 'package:app_doapego/utils/custom_bottom_navbar.dart';
 import 'package:http/http.dart' as http;
+import '../config.dart';
+import 'package:app_doapego/services/donationservice.dart';
+import 'package:app_doapego/services/authservice.dart';
 
 class MinhasDoacoes extends StatefulWidget {
   const MinhasDoacoes({super.key});
@@ -14,13 +18,13 @@ class MinhasDoacoes extends StatefulWidget {
 }
 
 class _MinhasDoacoesState extends State<MinhasDoacoes> {
-  late Future<List<Map<String, String>>> _doacoesFuture;
+  late Future<List<DonationData>> _doacoesFuture;
   int _selectedIndex = 1;
 
   @override
   void initState() {
     super.initState();
-    _doacoesFuture = carregarDoacoes();
+    _doacoesFuture = _carregarDoacoes();
   }
 
   void _onItemTapped(int index) {
@@ -34,45 +38,35 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
     });
   }
 
-  Future<List<Map<String, String>>> carregarDoacoes() async {
-    await Future.delayed(const Duration(seconds: 1));
-    return [
-      {
-        'titulo': 'Pelúcia de cabra',
-        'ong': 'Criança Esperança',
-        'status': 'Aprovado',
-        'data': '22/03/2024',
-        'imagem': 'assets/fotos/brinquedo.jpg',
-      },
-      {
-        'titulo': 'Boneca de pano',
-        'ong': 'Brinquedos do Bem',
-        'status': 'Aguardando aprovação',
-        'data': '15/02/2024',
-        'imagem': 'assets/fotos/brinquedo.jpg',
-      },
-      {
-        'titulo': 'Carrinho de brinquedo',
-        'ong': 'Ação Solidária',
-        'status': 'Recusado',
-        'data': '10/01/2024',
-        'imagem': 'assets/fotos/brinquedo.jpg',
-      },
-      {
-        'titulo': 'Jogo de tabuleiro',
-        'ong': 'Diversão para Todos',
-        'status': 'Aguardando aprovação',
-        'data': '05/12/2023',
-        'imagem': 'assets/fotos/brinquedo.jpg',
-      },
-      {
-        'titulo': 'Ursinho de pelúcia',
-        'ong': 'Amigos da Criança',
-        'status': 'Aprovado',
-        'data': '20/11/2023',
-        'imagem': 'assets/fotos/brinquedo.jpg',
-      },
-    ];
+  Future<List<DonationData>> _carregarDoacoes() async {
+    try {
+      // 1. Pegar token
+      final token = await AuthService.getToken();
+
+      // 2. Pegar dados do usuário logado
+      final response = await http.get(
+        Uri.parse('$baseUrl/doacoes'), // endpoint correto
+        headers: {'Authorization': 'Bearer $token'},
+      );
+
+      if (response.statusCode != 200) {
+        throw Exception("Erro ao buscar doações");
+      }
+
+      // 3. Decodificar com UTF-8 para evitar caracteres estranhos
+      final data = jsonDecode(utf8.decode(response.bodyBytes));
+
+      // 4. Pegar a lista dentro de "items"
+      final List<dynamic> items = data["items"];
+
+      // 5. Transformar cada item em DonationData
+      return items
+          .map<DonationData>((json) => DonationData.fromJson(json))
+          .toList();
+    } catch (e) {
+      print("Erro ao carregar doações: $e");
+      throw Exception("Erro ao carregar doações");
+    }
   }
 
   @override
@@ -80,7 +74,7 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
     final screenWidth = MediaQuery.of(context).size.width;
     final isSmallScreen = screenWidth < 360;
     final isDesktop = screenWidth > 800;
-    
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: Column(
@@ -90,7 +84,7 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
             child: Container(
               padding: EdgeInsets.symmetric(
                 horizontal: 16,
-                vertical: isSmallScreen ? 16 : 24
+                vertical: isSmallScreen ? 16 : 24,
               ),
               child: Stack(
                 children: [
@@ -113,17 +107,21 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
           Expanded(
             child: Padding(
               padding: EdgeInsets.symmetric(
-                horizontal: isDesktop ? (screenWidth - 600) / 2 + 24 : 24.0
+                horizontal: isDesktop ? (screenWidth - 600) / 2 + 24 : 24.0,
               ),
               child: Container(
-                constraints: isDesktop ? const BoxConstraints(maxWidth: 600) : null,
-                child: FutureBuilder<List<Map<String, String>>>(
-                  future: _doacoesFuture,
+                constraints:
+                    isDesktop ? const BoxConstraints(maxWidth: 600) : null,
+                child: FutureBuilder<List<DonationData>>(
+                  future:
+                      _doacoesFuture, // aqui está o Future que carrega do backend
                   builder: (context, snapshot) {
                     if (snapshot.connectionState == ConnectionState.waiting) {
                       return const Center(child: CircularProgressIndicator());
                     }
+
                     if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                      print('Nenhuma doação retornada'); // DEBUG
                       return Center(
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -161,15 +159,19 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
 
                     final doacoes = snapshot.data!;
 
-                    return NotificationListener<OverscrollIndicatorNotification>(
-                      onNotification: (OverscrollIndicatorNotification overscroll) {
+                    return NotificationListener<
+                      OverscrollIndicatorNotification
+                    >(
+                      onNotification: (
+                        OverscrollIndicatorNotification overscroll,
+                      ) {
                         overscroll.disallowIndicator();
                         return true;
                       },
                       child: ListView.builder(
                         padding: EdgeInsets.only(
                           top: 16,
-                          bottom: isSmallScreen ? 100 : 120
+                          bottom: isSmallScreen ? 100 : 120,
                         ),
                         itemCount: doacoes.length,
                         itemBuilder: (context, index) {
@@ -177,22 +179,43 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
 
                           return GestureDetector(
                             onTap: () {
-                              Navigator.pushNamed(context, '/verdoacao');
-                              print("vc clicou na ${doacao['titulo']} uhullll parabens ");
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder:
+                                      (_) => VerDoacao(donationId: doacao.id),
+                                ),
+                              );
+
+                              print(
+                                "vc clicou na ${doacao.nome} uhullll parabens",
+                              );
                             },
                             child: Container(
-                              margin: EdgeInsets.symmetric(vertical: isSmallScreen ? 6 : 8),
+                              margin: EdgeInsets.symmetric(
+                                vertical: isSmallScreen ? 6 : 8,
+                              ),
                               padding: EdgeInsets.all(isSmallScreen ? 12 : 16),
                               decoration: BoxDecoration(
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(8),
                                 border: Border.all(
-                                  color: const Color.fromARGB(125, 224, 224, 224),
+                                  color: const Color.fromARGB(
+                                    125,
+                                    224,
+                                    224,
+                                    224,
+                                  ),
                                   width: 1,
                                 ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: const Color.fromARGB(255, 116, 116, 116).withOpacity(0.3),
+                                    color: const Color.fromARGB(
+                                      255,
+                                      116,
+                                      116,
+                                      116,
+                                    ).withOpacity(0.3),
                                     blurRadius: 6,
                                     offset: const Offset(0, 2),
                                   ),
@@ -203,24 +226,48 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
                                 children: [
                                   ClipRRect(
                                     borderRadius: BorderRadius.circular(8),
-                                    child: Image.asset(
-                                      doacao['imagem']!,
-                                      width: isSmallScreen ? screenWidth * 0.20 : screenWidth * 0.25,
-                                      height: isSmallScreen ? screenWidth * 0.20 : screenWidth * 0.25,
-                                      fit: BoxFit.cover,
-                                    ),
+                                    child:
+                                        doacao.imageUrls.isNotEmpty
+                                            ? Image.network(
+                                              doacao.imageUrls[0],
+                                              width:
+                                                  isSmallScreen
+                                                      ? screenWidth * 0.20
+                                                      : screenWidth * 0.25,
+                                              height:
+                                                  isSmallScreen
+                                                      ? screenWidth * 0.20
+                                                      : screenWidth * 0.25,
+                                              fit: BoxFit.cover,
+                                            )
+                                            : SizedBox(
+                                              width:
+                                                  isSmallScreen
+                                                      ? screenWidth * 0.20
+                                                      : screenWidth * 0.25,
+                                              height:
+                                                  isSmallScreen
+                                                      ? screenWidth * 0.20
+                                                      : screenWidth * 0.25,
+                                              child: Icon(
+                                                Icons.broken_image,
+                                                color: AppColors.cinzaClaro,
+                                                size: 40,
+                                              ),
+                                            ),
                                   ),
                                   SizedBox(width: isSmallScreen ? 12 : 16),
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Padding(
                                           padding: EdgeInsets.only(
                                             top: isSmallScreen ? 8.0 : 16.0,
                                           ),
                                           child: Text(
-                                            doacao['titulo']!,
+                                            doacao.nome,
                                             style: TextStyle(
                                               fontSize: isSmallScreen ? 14 : 16,
                                               fontWeight: FontWeight.bold,
@@ -238,12 +285,15 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
                                               color: AppColors.verdeEscuro1,
                                               size: isSmallScreen ? 16 : 20,
                                             ),
-                                            SizedBox(width: isSmallScreen ? 6 : 8),
+                                            SizedBox(
+                                              width: isSmallScreen ? 6 : 8,
+                                            ),
                                             Expanded(
                                               child: Text(
-                                                doacao['ong']!,
+                                                doacao.ongNome,
                                                 style: TextStyle(
-                                                  fontSize: isSmallScreen ? 10 : 12,
+                                                  fontSize:
+                                                      isSmallScreen ? 10 : 12,
                                                   fontFamily: 'Poppins',
                                                   color: AppColors.verdeEscuro1,
                                                 ),
@@ -260,12 +310,15 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
                                               color: AppColors.vermelhoEscuro1,
                                               size: isSmallScreen ? 16 : 20,
                                             ),
-                                            SizedBox(width: isSmallScreen ? 6 : 8),
+                                            SizedBox(
+                                              width: isSmallScreen ? 6 : 8,
+                                            ),
                                             Expanded(
                                               child: Text(
-                                                '${doacao['status']}',
+                                                doacao.status,
                                                 style: TextStyle(
-                                                  fontSize: isSmallScreen ? 10 : 12,
+                                                  fontSize:
+                                                      isSmallScreen ? 10 : 12,
                                                   fontFamily: 'Poppins',
                                                   color: AppColors.cinzaEscuro,
                                                 ),
@@ -278,7 +331,7 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
                                         Align(
                                           alignment: Alignment.bottomRight,
                                           child: Text(
-                                            '${doacao['data']}',
+                                            doacao.dataDoacao,
                                             style: TextStyle(
                                               fontSize: isSmallScreen ? 10 : 12,
                                               fontFamily: 'Poppins',
