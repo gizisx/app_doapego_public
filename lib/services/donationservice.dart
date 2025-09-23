@@ -6,29 +6,24 @@ import 'authservice.dart';
 
 class DonationService {
   // Buscar doação por ID
-  static Future<Map<String, dynamic>?> getDonationById(int id) async {
-    try {
-      final token = await AuthService.getToken();
+  static Future<Map<String, dynamic>> getDonationById(int id) async {
+    final token = await AuthService.getToken();
 
-      final response = await http.get(
-        Uri.parse('$baseUrl/doacoes/$id'),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-      );
+    final response = await http.get(
+      Uri.parse('$baseUrl/doacoes/$id'),
+      headers: {
+        'Content-Type': 'application/json',
+        if (token != null) 'Authorization': 'Bearer $token',
+      },
+    );
 
-      if (response.statusCode == 200) {
-        return jsonDecode(response.body);
-      } else {
-        throw Exception(
-          'Erro ao buscar doação. Código: ${response.statusCode}',
-        );
-      }
-    } catch (e) {
-      throw Exception('Erro na requisição: $e');
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body) as Map<String, dynamic>;
+    } else {
+      throw Exception('Erro ao buscar doação: ${response.statusCode} - ${response.body}');
     }
   }
+  
 
   // Criar nova doação
   static Future<http.Response> createDonation(

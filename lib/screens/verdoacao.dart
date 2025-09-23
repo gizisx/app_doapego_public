@@ -1,27 +1,55 @@
 import 'package:flutter/material.dart';
 import 'package:app_doapego/utils/colors.dart';
 import 'package:app_doapego/widgets/custom_popup.dart';
+import 'package:app_doapego/services/donationservice.dart';
 
 class DonationData {
-  final String title;
-  final String ong;
+  final int id;
+  final String nome;
+  final String dataDoacao;
   final String status;
-  final String donationDate;
+  final String categoriaDoacao;
+  final int ongId;
+  final String ongNome;
+  final String usuarioNome;
+  final String usuarioEmail;
   final List<String> imageUrls;
-  final List<String> categories;
 
   DonationData({
-    required this.title,
-    required this.ong,
+    required this.id,
+    required this.nome,
+    required this.dataDoacao,
     required this.status,
-    required this.donationDate,
+    required this.categoriaDoacao,
+    required this.ongId,
+    required this.ongNome,
+    required this.usuarioNome,
+    required this.usuarioEmail,
     required this.imageUrls,
-    required this.categories,
   });
+
+  factory DonationData.fromJson(Map<String, dynamic> json) {
+    return DonationData(
+      id: json['id'],
+      nome: json['nome'],
+      dataDoacao: json['dataDoacao'],
+      status: json['status'],
+      categoriaDoacao: json['categoriaDoacao'],
+      ongId: json['ongId'],
+      ongNome: json['ongNome'],
+      usuarioNome: json['usuarioNome'],
+      usuarioEmail: json['usuarioEmail'],
+      imageUrls: (json['arquivosDoacao'] as List)
+          .map((file) => file['link'] as String)
+          .toList(),
+    );
+  }
 }
 
 class VerDoacao extends StatefulWidget {
-  const VerDoacao({super.key});
+  final int donationId; // precisa receber o id da doação
+
+  const VerDoacao({super.key, required this.donationId});
 
   @override
   State<VerDoacao> createState() => _VerDoacaoPageState();
@@ -31,36 +59,17 @@ class _VerDoacaoPageState extends State<VerDoacao> {
   int _selectedIndex = 1;
   late Future<DonationData> _donationData;
 
-  final List<String> maisFotosLinks = [
-    'https://i.ebayimg.com/images/g/qvEAAOSwm15jtyYM/s-l1200.jpg',
-    'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQJ1hLeR-ShTucI2meV7cDKBlsY0XxruIBRudhBYjNiPaVbsCGpd0HaB6ZbtKvoLaujfB0&usqp=CAU',
-    'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRrv4O1FJ9r4GpmVbItcu_B1W3B7iIIc26UkWHYOg6_7I3WgcqYeNeeWGFyXrzHTVVo6rI&usqp=CAU',
-    'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQWs3bi_57niGi73w0TNk0D-uVv5CZHms9E_UQEkgUk6wUWVqvMOGpfiki7HkZ3zyUema4&usqp=CAU',
-  ];
-
   @override
   void initState() {
     super.initState();
-    _donationData = _fetchDonationData();
+    _donationData = _loadDonation(); // mesmo nome da variável
   }
 
-  Future<DonationData> _fetchDonationData() async {
-    await Future.delayed(const Duration(seconds: 2));
-
-    // --- DESCOMENTE UMA DAS LINHAS ABAIXO PARA SIMULAR DIFERENTES CENÁRIOS DE ERRO ---
-    // throw Exception('Erro de conexão: Verifique sua internet.');
-    // throw Exception('Doação não encontrada. Pode ter sido removida ou o link está incorreto.');
-    // throw Exception('Ocorreu um erro inesperado ao carregar a doação. Tente novamente mais tarde.');
-
-    return DonationData(
-      title: '"Pelúcia de cabra"',
-      ong: 'Criança esperança e prosperidade',
-      status: 'Aguardando aprovação',
-      donationDate: '22/03/2021',
-      imageUrls: maisFotosLinks,
-      categories: ['Boneca'],
-    );
+  Future<DonationData> _loadDonation() async {
+    final data = await DonationService.getDonationById(widget.donationId);
+    return DonationData.fromJson(data);
   }
+
 
   void _onItemTapped(int index) {
     if (index == _selectedIndex) return;
@@ -73,6 +82,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
       Navigator.pushNamed(context, '/meuperfil');
     }
   }
+}
 
   void _mostrarMaisFotos(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
@@ -592,28 +602,26 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                     // ESPAÇAMENTO AJUSTADO AQUI
                                     SizedBox(height: verticalSpacingMedium + 2),
 
-                                    Text(
-                                      donation.title,
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        fontSize: 24,
-                                        fontWeight: FontWeight.bold,
-                                        fontFamily: 'Poppins',
-                                        color: AppColors.cinzaEscuro,
-                                      ),
-                                    ),
+                                    Text('Nome: ${donation.nome}',
+     style: TextStyle(
+       fontSize: 24,
+       fontWeight: FontWeight.bold,
+       fontFamily: 'Poppins',
+       color: AppColors.cinzaEscuro,
+     )),
+
                                     // ESPAÇAMENTO AJUSTADO AQUI
                                     SizedBox(height: verticalSpacingSmall),
 
                                     Wrap(
-                                      alignment: WrapAlignment.center,
-                                      spacing: 8,
-                                      runSpacing: 8,
-                                      children:
-                                          donation.categories
-                                              .map((cat) => categoriaChip(cat))
-                                              .toList(),
-                                    ),
+  alignment: WrapAlignment.center,
+  spacing: 8,
+  runSpacing: 8,
+  children: [
+    categoriaChip(donation.categoriaDoacao), // apenas uma String
+  ],
+),
+
                                     // ESPAÇAMENTO AJUSTADO AQUI
                                     SizedBox(height: verticalSpacingMedium),
 
@@ -643,7 +651,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                         AppColors.verdeEscuro1,
                                                   ),
                                                 ),
-                                                TextSpan(text: donation.ong),
+                                                TextSpan(text: donation.ongNome),
                                               ],
                                             ),
                                           ),
@@ -731,7 +739,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                     SizedBox(height: verticalSpacingMedium),
 
                                     Text(
-                                      'Doação feita em: ${donation.donationDate}',
+                                      'Doação feita em: ${donation.dataDoacao}',
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
                                         fontSize: 14,
