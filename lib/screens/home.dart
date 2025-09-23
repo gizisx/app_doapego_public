@@ -4,13 +4,36 @@ import 'package:http/http.dart' as http;
 import 'package:app_doapego/utils/colors.dart';
 import 'package:app_doapego/screens/detalhesong.dart';
 import 'package:app_doapego/utils/custom_bottom_navbar.dart';
+import '../config.dart';
 
-class Ong {
+
+class OngComEndereco {
+  final int id;
   final String nome;
-  final String local;
-  final String imagem;
+  final String fotoPerfil;
+  final String estado;
+  final String cidade;
 
-  Ong({required this.nome, required this.local, required this.imagem});
+  OngComEndereco({
+    required this.id,
+    required this.nome,
+    required this.fotoPerfil,
+    required this.estado,
+    required this.cidade,
+  });
+
+  String get localFormatado => '$cidade - $estado';
+
+  factory OngComEndereco.fromJson(Map<String, dynamic> json) {
+    final ongJson = json['ong'];
+    return OngComEndereco(
+      id: ongJson['id'],
+      nome: ongJson['nome'],
+      fotoPerfil: ongJson['fotoPerfil'],
+      estado: json['estado'] ?? '', // do endereço
+      cidade: json['cidade'] ?? '', // do endereço
+    );
+  }
 }
 
 class Home extends StatefulWidget {
@@ -21,13 +44,13 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> {
-  late Future<List<Ong>> _ongsFuture;
+  late Future<List<OngComEndereco>> _ongsFuture;
   int _selectedIndex = 0;
   bool _isSearchHovered = false;
   
   // Variáveis para pesquisa
-  List<Ong> _todasOngs = [];
-  List<Ong> _ongsFiltradas = [];
+  List<OngComEndereco> _todasOngs = [];
+  List<OngComEndereco> _ongsFiltradas = [];
   final TextEditingController _searchController = TextEditingController();
 
   @override
@@ -47,46 +70,52 @@ class _HomeState extends State<Home> {
     });
   }
 
-  Future<List<Ong>> carregarOngs() async {
-    final url = Uri.parse('https://exemplo.com/api/ongs'); // trocar aqui depois
+  Future<List<OngComEndereco>> carregarOngs() async {
+   final urlOngs = (Uri.parse('$baseUrl/ongs'));
+  final urlEnderecos = (Uri.parse('$baseUrl/enderecos-ong'));
 
     try {
-      final response = await http.get(url);
+    final responseOngs = await http.get(urlOngs);
+    final responseEnderecos = await http.get(urlEnderecos);
 
-      if (response.statusCode == 200) {
-        final List<dynamic> data = json.decode(response.body);
-
-        final ongs = data.map((item) => Ong(
-          nome: item['nome'],
-          local: item['local'],
-          imagem: item['imagem'],
-        )).toList();
-        
-        // Salvar para pesquisa
-        _todasOngs = ongs;
-        _ongsFiltradas = ongs;
-        return ongs;
-      } else {
-        throw Exception('Erro ao carregar ONGs do servidor');
+       if (responseOngs.statusCode == 200 && responseEnderecos.statusCode == 200) {
+      final List<dynamic> dataOngs = json.decode(responseOngs.body);
+      final List<dynamic> dataEnderecos = json.decode(responseEnderecos.body);
+       
+       final Map<int, dynamic> enderecoPorOng = {};
+      for (var endereco in dataEnderecos) {
+        if (endereco['principal'] == true && endereco['ativo'] == true) {
+          enderecoPorOng[endereco['ong']['id']] = endereco;
+        }
       }
-    } catch (e) {
-      print('Erro na requisição: $e');
-      // Fallback com dados locais
-      final ongs = [
-        Ong(nome: 'Criança Esperança', local: 'São Paulo, SP', imagem: 'assets/fotos/brinquedo.jpg'),
-        Ong(nome: 'Brinquedos do Bem', local: 'Rio de Janeiro, RJ', imagem: 'assets/fotos/brinquedo.jpg'),
-        Ong(nome: 'Ação Solidária', local: 'Belo Horizonte, MG', imagem: 'assets/fotos/brinquedo.jpg'),
-        Ong(nome: 'Amigos da Criança', local: 'Salvador, BA', imagem: 'assets/fotos/brinquedo.jpg'),
-        Ong(nome: 'Diversão para Todos', local: 'Brasília, DF', imagem: 'assets/fotos/brinquedo.jpg'),
-        Ong(nome: 'Esperança Renovada', local: 'Fortaleza, CE', imagem: 'assets/fotos/brinquedo.jpg'),
-      ];
-      
-      // Salvar para pesquisa
+
+      // Criar lista final
+      final ongs = dataOngs.map((ongJson) {
+        final endereco = enderecoPorOng[ongJson['id']];
+        return OngComEndereco(
+          id: ongJson['id'],
+          nome: ongJson['nome'],
+          fotoPerfil: ongJson['fotoPerfil'] ?? '',
+          estado: endereco != null ? endereco['estado'] ?? '' : '',
+          cidade: endereco != null ? endereco['cidade'] ?? '' : '',
+        );
+      }).toList();
+
       _todasOngs = ongs;
       _ongsFiltradas = ongs;
+
       return ongs;
+    } else {
+      throw Exception('Erro ao carregar ONGs ou endereços do servidor');
     }
+  } catch (e) {
+    print('Erro na requisição: $e');
+    _todasOngs = [];
+    _ongsFiltradas = [];
+    throw Exception('Não foi possível carregar as ONGs. Verifique sua conexão.');
   }
+}
+    
   
   void _filtrarOngs(String query) {
     setState(() {
@@ -95,7 +124,7 @@ class _HomeState extends State<Home> {
       } else {
         _ongsFiltradas = _todasOngs.where((ong) =>
           ong.nome.toLowerCase().contains(query.toLowerCase()) ||
-          ong.local.toLowerCase().contains(query.toLowerCase())
+          ong.localFormatado.toLowerCase().contains(query.toLowerCase())
         ).toList();
       }
     });
@@ -207,7 +236,8 @@ class _HomeState extends State<Home> {
                             color: AppColors.cinzaClaro,
                             size: isSmallScreen ? 20 : 24,
                           ),
-                          suffixIcon: _searchController.text.isNotEmpty
+                          suffixIcon: (_searchController.text ?? '').isNotEmpty
+
                               ? IconButton(
                                   icon: Icon(
                                     Icons.clear,
@@ -256,7 +286,7 @@ class _HomeState extends State<Home> {
               sliver: SliverToBoxAdapter(
                 child: Container(
                   constraints: isDesktop ? const BoxConstraints(maxWidth: 600) : null,
-                  child: FutureBuilder<List<Ong>>(
+                  child: FutureBuilder<List<OngComEndereco>>(
                     future: _ongsFuture,
                     builder: (context, snapshot) {
                       if (snapshot.connectionState == ConnectionState.waiting) {
@@ -324,12 +354,22 @@ class _HomeState extends State<Home> {
                                 children: [
                                   ClipRRect(
                                     borderRadius: BorderRadius.circular(8),
-                                    child: Image.asset(
-                                      ong.imagem,
-                                      width: isSmallScreen ? 60 : 80,
-                                      height: isSmallScreen ? 60 : 80,
-                                      fit: BoxFit.cover,
-                                    ),
+                                    child: ong.fotoPerfil.isNotEmpty
+                                        ? Image.network(
+                                            ong.fotoPerfil,
+                                            width: isSmallScreen ? 60 : 80,
+                                            height: isSmallScreen ? 60 : 80,
+                                            fit: BoxFit.cover,
+                                          )
+                                        : Container(
+                                            width: isSmallScreen ? 60 : 80,
+                                            height: isSmallScreen ? 60 : 80,
+                                            color: Colors.grey.shade300,
+                                            child: Icon(
+                                              Icons.image,
+                                              color: Colors.grey.shade600,
+                                            ),
+                                          ),
                                   ),
                                   SizedBox(width: isSmallScreen ? 12 : 16),
                                   Expanded(
@@ -359,7 +399,7 @@ class _HomeState extends State<Home> {
                                             const SizedBox(width: 4),
                                             Expanded(
                                               child: Text(
-                                                ong.local,
+                                                ong.localFormatado,
                                                 style: TextStyle(
                                                   fontFamily: 'Poppins',
                                                   fontSize: isSmallScreen ? 10 : 12,
@@ -409,8 +449,8 @@ class _HomeState extends State<Home> {
                                                     MaterialPageRoute(
                                                       builder: (context) => DetalhesOng(
                                                         nomeOng: ong.nome,
-                                                        localOng: ong.local,
-                                                        imagemOng: ong.imagem,
+                                                        localOng: ong.localFormatado,
+                                                        imagemOng: ong.fotoPerfil,
                                                       ),
                                                     ),
                                                   ),
