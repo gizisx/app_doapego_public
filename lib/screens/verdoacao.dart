@@ -4,6 +4,7 @@ import 'package:app_doapego/widgets/custom_popup.dart';
 import 'package:app_doapego/services/donationservice.dart';
 import '../config.dart';
 import 'dart:convert';
+import 'package:http/http.dart' as http;
 
 class DonationData {
   final int id;
@@ -196,7 +197,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
 
   bool _doacaoRemovida = false;
 
-  Future<void> _deleteDoacao(BuildContext context, String doacaoId) async {
+  Future<void> _cancelarDoacao(BuildContext context, String doacaoId) async {
     bool confirmed =
         await showDialog<bool>(
           context: context,
@@ -204,7 +205,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
           builder:
               (_) => CustomPopup(
                 title: "Atenção!",
-                message: "Você tem certeza que deseja remover essa doação?",
+                message: "Você tem certeza que deseja cancelar essa doação?",
                 type: PopupType.warning,
                 onCancel: () => Navigator.of(context).pop(false),
                 onConfirm: () => Navigator.of(context).pop(true),
@@ -215,27 +216,35 @@ class _VerDoacaoPageState extends State<VerDoacao> {
     if (!confirmed) return;
 
     try {
-      // Lógica de remoção (temporária)
-      await Future.delayed(const Duration(milliseconds: 300));
-
-      await showDialog<void>(
-        context: context,
-        barrierDismissible: false,
-        builder:
-            (_) => CustomPopup(
-              title: "Sucesso!",
-              message: "Doação removida com sucesso.",
-              type: PopupType.success,
-              onConfirm: () {
-                Navigator.of(context).pop(); // fecha o popup
-                Navigator.pushNamedAndRemoveUntil(
-                  context,
-                  '/minhasdoacoes',
-                  (route) => false,
-                ); // vai pra tela MinhasDoacoes
-              },
-            ),
+      // PATCH para mudar status no backend
+      final response = await http.patch(
+        Uri.parse('$baseUrl/doacoes/$doacaoId'),
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode({"status": "CANCELADA"}),
       );
+
+      if (response.statusCode == 200) {
+        await showDialog<void>(
+          context: context,
+          barrierDismissible: false,
+          builder:
+              (_) => CustomPopup(
+                title: "Sucesso!",
+                message: "Doação cancelada com sucesso.",
+                type: PopupType.success,
+                onConfirm: () {
+                  Navigator.of(context).pop(); // fecha o popup
+                  Navigator.pushNamedAndRemoveUntil(
+                    context,
+                    '/minhasdoacoes',
+                    (route) => false,
+                  ); // vai pra tela MinhasDoacoes
+                },
+              ),
+        );
+      } else {
+        throw Exception("Erro ${response.statusCode}");
+      }
     } catch (error) {
       showDialog(
         context: context,
@@ -243,7 +252,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
         builder:
             (_) => CustomPopup(
               title: "Erro!",
-              message: "Erro ao remover a doação. Tente novamente.",
+              message: "Erro ao cancelar a doação. Tente novamente.",
               type: PopupType.error,
               onConfirm: () => Navigator.of(context).pop(),
             ),
@@ -564,12 +573,13 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                   padding: EdgeInsets.zero,
                                                   constraints:
                                                       const BoxConstraints(),
-                                                  onPressed:
-                                                      () => _deleteDoacao(
-                                                        context,
-                                                        donation.id
-                                                            .toString(), // usa o id real do backend
-                                                      ),
+                                                  onPressed: () {
+                                                    _cancelarDoacao(
+                                                      context,
+                                                      donation.id
+                                                          .toString(), // usa o id real do backend
+                                                    );
+                                                  },
                                                 ),
                                               ),
                                             ],
