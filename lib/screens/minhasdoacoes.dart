@@ -9,6 +9,7 @@ import 'package:http/http.dart' as http;
 import '../config.dart';
 import 'package:app_doapego/services/donationservice.dart';
 import 'package:app_doapego/services/authservice.dart';
+import 'package:intl/intl.dart';
 
 class MinhasDoacoes extends StatefulWidget {
   const MinhasDoacoes({super.key});
@@ -160,8 +161,7 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
                     final doacoes = snapshot.data!;
 
                     return NotificationListener<
-                      OverscrollIndicatorNotification
-                    >(
+                        OverscrollIndicatorNotification>(
                       onNotification: (
                         OverscrollIndicatorNotification overscroll,
                       ) {
@@ -177,13 +177,18 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
                         itemBuilder: (context, index) {
                           final doacao = doacoes[index];
 
+                          String dataFormatada =
+                              DateFormat('dd/MM/yyyy').format(
+                            DateTime.parse(doacao.dataDoacao),
+                          );
+
                           return GestureDetector(
                             onTap: () {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder:
-                                      (_) => VerDoacao(donationId: doacao.id),
+                                  builder: (_) =>
+                                      VerDoacao(donationId: doacao.id),
                                 ),
                               );
 
@@ -226,35 +231,30 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
                                 children: [
                                   ClipRRect(
                                     borderRadius: BorderRadius.circular(8),
-                                    child:
-                                        doacao.imageUrls.isNotEmpty
-                                            ? Image.network(
-                                              doacao.imageUrls[0],
-                                              width:
-                                                  isSmallScreen
-                                                      ? screenWidth * 0.20
-                                                      : screenWidth * 0.25,
-                                              height:
-                                                  isSmallScreen
-                                                      ? screenWidth * 0.20
-                                                      : screenWidth * 0.25,
-                                              fit: BoxFit.cover,
-                                            )
-                                            : SizedBox(
-                                              width:
-                                                  isSmallScreen
-                                                      ? screenWidth * 0.20
-                                                      : screenWidth * 0.25,
-                                              height:
-                                                  isSmallScreen
-                                                      ? screenWidth * 0.20
-                                                      : screenWidth * 0.25,
-                                              child: Icon(
-                                                Icons.broken_image,
-                                                color: AppColors.cinzaClaro,
-                                                size: 40,
-                                              ),
+                                    child: doacao.imageUrls.isNotEmpty
+                                        ? Image.network(
+                                            doacao.imageUrls[0],
+                                            width: isSmallScreen
+                                                ? screenWidth * 0.20
+                                                : screenWidth * 0.25,
+                                            height: isSmallScreen
+                                                ? screenWidth * 0.20
+                                                : screenWidth * 0.25,
+                                            fit: BoxFit.cover,
+                                          )
+                                        : SizedBox(
+                                            width: isSmallScreen
+                                                ? screenWidth * 0.20
+                                                : screenWidth * 0.25,
+                                            height: isSmallScreen
+                                                ? screenWidth * 0.20
+                                                : screenWidth * 0.25,
+                                            child: Icon(
+                                              Icons.broken_image,
+                                              color: AppColors.cinzaClaro,
+                                              size: 40,
                                             ),
+                                          ),
                                   ),
                                   SizedBox(width: isSmallScreen ? 12 : 16),
                                   Expanded(
@@ -331,7 +331,9 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
                                         Align(
                                           alignment: Alignment.bottomRight,
                                           child: Text(
-                                            doacao.dataDoacao,
+                                            DateFormat('dd/MM/yyyy').format(
+                                              DateTime.parse(doacao.dataDoacao),
+                                            ),
                                             style: TextStyle(
                                               fontSize: isSmallScreen ? 10 : 12,
                                               fontFamily: 'Poppins',

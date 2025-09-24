@@ -5,6 +5,7 @@ import 'package:app_doapego/services/donationservice.dart';
 import '../config.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:intl/intl.dart';
 
 class DonationData {
   final int id;
@@ -42,10 +43,9 @@ class DonationData {
       ongNome: json['ongNome'],
       usuarioNome: json['usuarioNome'],
       usuarioEmail: json['usuarioEmail'],
-      imageUrls:
-          (json['arquivosDoacao'] as List)
-              .map((file) => file['link'] as String)
-              .toList(),
+      imageUrls: (json['arquivosDoacao'] as List)
+          .map((file) => file['link'] as String)
+          .toList(),
     );
   }
 }
@@ -136,30 +136,29 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                         mainAxisSpacing: spacing,
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
-                        children:
-                            images.map((link) {
-                              return ClipRRect(
-                                borderRadius: BorderRadius.circular(spacing),
-                                child: Image.network(
-                                  link,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (context, error, stackTrace) {
-                                    return Container(
-                                      height: 100,
-                                      width: 100,
-                                      color: Colors.grey[200],
-                                      child: const Center(
-                                        child: Icon(
-                                          Icons.broken_image,
-                                          color: Colors.grey,
-                                          size: 48,
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                ),
-                              );
-                            }).toList(),
+                        children: images.map((link) {
+                          return ClipRRect(
+                            borderRadius: BorderRadius.circular(spacing),
+                            child: Image.network(
+                              link,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) {
+                                return Container(
+                                  height: 100,
+                                  width: 100,
+                                  color: Colors.grey[200],
+                                  child: const Center(
+                                    child: Icon(
+                                      Icons.broken_image,
+                                      color: Colors.grey,
+                                      size: 48,
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          );
+                        }).toList(),
                       ),
 
                     SizedBox(height: spacing + 4),
@@ -198,18 +197,16 @@ class _VerDoacaoPageState extends State<VerDoacao> {
   bool _doacaoRemovida = false;
 
   Future<void> _cancelarDoacao(BuildContext context, String doacaoId) async {
-    bool confirmed =
-        await showDialog<bool>(
+    bool confirmed = await showDialog<bool>(
           context: context,
           barrierDismissible: false,
-          builder:
-              (_) => CustomPopup(
-                title: "Atenção!",
-                message: "Você tem certeza que deseja cancelar essa doação?",
-                type: PopupType.warning,
-                onCancel: () => Navigator.of(context).pop(false),
-                onConfirm: () => Navigator.of(context).pop(true),
-              ),
+          builder: (_) => CustomPopup(
+            title: "Atenção!",
+            message: "Você tem certeza que deseja cancelar essa doação?",
+            type: PopupType.warning,
+            onCancel: () => Navigator.of(context).pop(false),
+            onConfirm: () => Navigator.of(context).pop(true),
+          ),
         ) ??
         false;
 
@@ -227,20 +224,19 @@ class _VerDoacaoPageState extends State<VerDoacao> {
         await showDialog<void>(
           context: context,
           barrierDismissible: false,
-          builder:
-              (_) => CustomPopup(
-                title: "Sucesso!",
-                message: "Doação cancelada com sucesso.",
-                type: PopupType.success,
-                onConfirm: () {
-                  Navigator.of(context).pop(); // fecha o popup
-                  Navigator.pushNamedAndRemoveUntil(
-                    context,
-                    '/minhasdoacoes',
-                    (route) => false,
-                  ); // vai pra tela MinhasDoacoes
-                },
-              ),
+          builder: (_) => CustomPopup(
+            title: "Sucesso!",
+            message: "Doação cancelada com sucesso.",
+            type: PopupType.success,
+            onConfirm: () {
+              Navigator.of(context).pop(); // fecha o popup
+              Navigator.pushNamedAndRemoveUntil(
+                context,
+                '/minhasdoacoes',
+                (route) => false,
+              ); // vai pra tela MinhasDoacoes
+            },
+          ),
         );
       } else {
         throw Exception("Erro ${response.statusCode}");
@@ -249,13 +245,12 @@ class _VerDoacaoPageState extends State<VerDoacao> {
       showDialog(
         context: context,
         barrierDismissible: false,
-        builder:
-            (_) => CustomPopup(
-              title: "Erro!",
-              message: "Erro ao cancelar a doação. Tente novamente.",
-              type: PopupType.error,
-              onConfirm: () => Navigator.of(context).pop(),
-            ),
+        builder: (_) => CustomPopup(
+          title: "Erro!",
+          message: "Erro ao cancelar a doação. Tente novamente.",
+          type: PopupType.error,
+          onConfirm: () => Navigator.of(context).pop(),
+        ),
       );
     }
   }
@@ -398,6 +393,9 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                     );
                   } else if (snapshot.hasData) {
                     final donation = snapshot.data!;
+                    DateTime data = DateTime.parse(donation.dataDoacao);
+                    String dataFormatada =
+                        DateFormat('dd/MM/yyyy').format(data);
                     return SingleChildScrollView(
                       padding: EdgeInsets.symmetric(
                         horizontal: horizontalPadding,
@@ -479,9 +477,8 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                       child: Center(
                                                         child: Icon(
                                                           Icons.broken_image,
-                                                          color:
-                                                              AppColors
-                                                                  .cinzaClaro,
+                                                          color: AppColors
+                                                              .cinzaClaro,
                                                           size: 40,
                                                         ),
                                                       ),
@@ -589,8 +586,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                         // Botão de "+fotos" no canto inferior esquerdo da imagem
                                         Positioned(
                                           top: screenWidth * 0.4 - 32,
-                                          left:
-                                              (screenWidth -
+                                          left: (screenWidth -
                                                       (screenWidth * 0.6)) /
                                                   2 +
                                               12,
@@ -604,9 +600,9 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                             child: Container(
                                               padding:
                                                   const EdgeInsets.symmetric(
-                                                    horizontal: 8,
-                                                    vertical: 4,
-                                                  ),
+                                                horizontal: 8,
+                                                vertical: 4,
+                                              ),
                                               decoration: BoxDecoration(
                                                 color: Colors.black54,
                                                 borderRadius:
@@ -722,7 +718,6 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                 '/detalhesong',
                                               );
                                             },
-
                                             padding: EdgeInsets.zero,
                                             constraints: const BoxConstraints(),
                                           ),
@@ -755,9 +750,8 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                 TextSpan(
                                                   text: 'Status: ',
                                                   style: TextStyle(
-                                                    color:
-                                                        AppColors
-                                                            .vermelhoEscuro1,
+                                                    color: AppColors
+                                                        .vermelhoEscuro1,
                                                   ),
                                                 ),
                                                 TextSpan(text: donation.status),
@@ -772,7 +766,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                     SizedBox(height: verticalSpacingMedium),
 
                                     Text(
-                                      'Doação feita em: ${donation.dataDoacao}',
+                                      'Doação feita em: $dataFormatada',
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
                                         fontSize: 14,
@@ -798,7 +792,6 @@ class _VerDoacaoPageState extends State<VerDoacao> {
           ],
         ),
       ),
-
       bottomNavigationBar: Container(
         height: 76,
         decoration: BoxDecoration(
