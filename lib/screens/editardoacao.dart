@@ -4,9 +4,14 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:io' show File;
 import 'package:image_picker/image_picker.dart';
 import 'package:app_doapego/widgets/custom_popup.dart';
+import 'package:http/http.dart' as http;
+import '../config.dart';
+import 'dart:convert';
 
 class EditarDoacao extends StatefulWidget {
-  const EditarDoacao({super.key});
+  final int doacaoId; // id da doação que vai ser editada
+
+  const EditarDoacao({Key? key, required this.doacaoId}) : super(key: key);
 
   @override
   State<EditarDoacao> createState() => _EditarDoacaoState();
@@ -15,58 +20,114 @@ class EditarDoacao extends StatefulWidget {
 class _EditarDoacaoState extends State<EditarDoacao> {
   int _selectedIndex = 1;
   final spacing = 8.0;
-  final TextEditingController nomeController = TextEditingController(
-    text: 'Pelúcia de cabra',
-  );
-  List<String> categorias = ['Boneca'];
-  List<String> todasCategorias = [
-    'Boneca',
-    '+10 anos',
-    '+2 anos',
-    'Pelúcia',
-    'Carro',
-    'Livro',
-    'Quebra-cabeça',
-  ];
+  String? imagemErro;
   String? nomeErro;
   String? categoriaErro;
-  String? imagemErro;
 
-  // _mainImage pode ser String (URL) ou XFile (selecionado localmente/web)
-  dynamic _mainImage;
-  // maisFotosLinks pode conter String (URL) ou XFile (selecionado localmente/web)
-  List<dynamic> maisFotosLinks = [];
+  final TextEditingController nomeController = TextEditingController();
 
+  String? categoriaSelecionada;
+  List<String> todasCategorias = [];
+  List<String> categorias = [];
+
+  String? _mainImage;
+  List<String> maisFotosLinks = [];
+
+  // 🔹 initState e os métodos DEVEM estar dentro da classe
   @override
   void initState() {
     super.initState();
-    _mainImage = 'https://i.ebayimg.com/images/g/qvEAAOSwm15jtyYM/s-l1200.jpg';
-    maisFotosLinks = [
-      'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQJ1hLeR-ShTucI2meV7cDKBlsY0XxruIBRudhBYyNiPaVbsCGpd0HaB6ZbtKvoLaujfB0&usqp=CAU',
-      'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRrv4O1FJ9r4GpmVbItcu_B1W3B7iIIc26UkWHYOg6_7I3WgcqYeNeeWGFyXrzHTVVo6rI&usqp=CAU',
-      'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQWs3bi_57niGi73w0TNk0D-uVv5CZHms9E_UQEkgUk6wUWVqvMOGpfiki7HkZ3zyUema4&usqp=CAU',
-    ];
+    _loadDoacao();
+    _loadCategorias();
+  }
+
+  Future<void> _loadDoacao() async {
+    final response = await http.get(
+      Uri.parse('$baseUrl/doacoes/${widget.doacaoId}'),
+      headers: {'Content-Type': 'application/json'},
+    );
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+
+      setState(() {
+        // Nome do brinquedo
+        nomeController.text = data['nome'];
+
+        // Categoria já selecionada
+        categoriaSelecionada = data['categoriaDoacao'];
+
+        // Aqui pegamos as imagens
+        final arquivos = data['arquivosDoacao'] as List;
+        _mainImage = arquivos.isNotEmpty ? arquivos[0]['link'] : null;
+        maisFotosLinks =
+            arquivos.length > 1
+                ? arquivos
+                    .skip(1)
+                    .map<String>((a) => a['link'] as String)
+                    .toList()
+                : [];
+      });
+    } else {
+      print('Erro ao carregar doação');
+    }
+  }
+
+  Future<void> _loadCategorias() async {
+    final response = await http.get(
+      Uri.parse('$baseUrl/categorias'),
+      headers: {'Content-Type': 'application/json'},
+    );
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body) as List;
+      setState(() {
+        todasCategorias = data.cast<String>();
+      });
+    }
+  }
+
+  Future<void> _salvarDoacao() async {
+    final body = {
+      "nome": nomeController.text.trim(),
+      "categoria": categoriaSelecionada,
+      "imagemPrincipal": _mainImage,
+      "outrasImagens": maisFotosLinks,
+    };
+
+    final response = await http.put(
+      Uri.parse('$baseUrl/doacoes/${widget.doacaoId}'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode(body),
+    );
+
+    if (response.statusCode == 200) {
+      print("Doação atualizada com sucesso!");
+    } else {
+      print("Erro ao atualizar: ${response.body}");
+    }
   }
 
   final ImagePicker _picker = ImagePicker();
 
   Future<void> _selecionarImagemPrincipal() async {
-    final XFile? pickedFile = await _picker.pickImage(
+    XFile? pickedFile = await ImagePicker().pickImage(
       source: ImageSource.gallery,
     );
+
     if (pickedFile != null) {
       setState(() {
-        _mainImage = pickedFile; // Armazena o XFile diretamente
+        _mainImage = pickedFile.path; // _mainImage é String? → funciona
       });
     }
   }
 
   Future<void> _adicionarMaisFotos(StateSetter dialogSetState) async {
     final List<XFile> pickedFiles = await _picker.pickMultiImage();
-    if (pickedFiles != null && pickedFiles.isNotEmpty) {
+    if (pickedFiles.isNotEmpty) {
       dialogSetState(() {
-        // Usa o setState do diálogo
-        maisFotosLinks.addAll(pickedFiles); // Adiciona os XFiles diretamente
+        // Adiciona os caminhos (path) das imagens na lista de String
+        maisFotosLinks.addAll(pickedFiles.map((file) => file.path));
       });
     }
   }
@@ -84,8 +145,8 @@ class _EditarDoacaoState extends State<EditarDoacao> {
     );
     if (pickedFile != null) {
       dialogSetState(() {
-        // Usa o setState do diálogo
-        maisFotosLinks[index] = pickedFile; // Atualiza com o novo XFile
+        // Atualiza o caminho da imagem na lista
+        maisFotosLinks[index] = pickedFile.path;
       });
     }
   }
@@ -167,7 +228,10 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                               child: GridView.builder(
                                 shrinkWrap: true,
                                 physics: const NeverScrollableScrollPhysics(),
-                                itemCount: totalFotos + 1,
+                                itemCount:
+                                    (_mainImage != null ? 1 : 0) +
+                                    maisFotosLinks.length +
+                                    1,
                                 gridDelegate:
                                     SliverGridDelegateWithFixedCrossAxisCount(
                                       crossAxisCount: 2,
@@ -177,7 +241,9 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                                     ),
                                 itemBuilder: (context, index) {
                                   // Botão adicionar fotos no final
-                                  if (index == totalFotos) {
+                                  if (index ==
+                                      ((_mainImage != null ? 1 : 0) +
+                                          maisFotosLinks.length)) {
                                     return GestureDetector(
                                       onTap:
                                           () => _adicionarMaisFotos(
@@ -269,7 +335,7 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                                               if (nova != null) {
                                                 dialogSetState(() {
                                                   setState(() {
-                                                    _mainImage = nova;
+                                                    _mainImage = nova.path;
                                                   });
                                                 });
                                               }
@@ -706,7 +772,7 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                                         child:
                                             _mainImage != null
                                                 ? _buildImage(
-                                                  _mainImage,
+                                                  _mainImage!, // <- passa a String da imagem principal
                                                   screenWidth * 0.5,
                                                 )
                                                 : Container(
@@ -883,7 +949,7 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                                           scrollDirection: Axis.horizontal,
                                           child: Row(
                                             children:
-                                                categorias
+                                                todasCategorias
                                                     .map(
                                                       (categoria) => Container(
                                                         margin: EdgeInsets.only(
@@ -969,32 +1035,20 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                                           size: screenWidth * 0.06,
                                         ),
                                         underline: const SizedBox.shrink(),
-                                        value:
-                                            null, // Definir como null para sempre mostrar o hint/primeiro item selecionável
+                                        value: categoriaSelecionada,
                                         items:
-                                            todasCategorias
-                                                .where(
-                                                  (cat) =>
-                                                      !categorias.contains(cat),
-                                                )
-                                                .map((categoria) {
-                                                  return DropdownMenuItem<
-                                                    String
-                                                  >(
-                                                    value: categoria,
-                                                    child: Text(
-                                                      categoria,
-                                                      style: TextStyle(
-                                                        fontFamily: 'Poppins',
-                                                        fontSize:
-                                                            screenWidth * 0.04,
-                                                      ),
-                                                    ),
-                                                  );
-                                                })
-                                                .toList(),
+                                            todasCategorias.map((cat) {
+                                              return DropdownMenuItem(
+                                                value: cat,
+                                                child: Text(cat),
+                                              );
+                                            }).toList(),
                                         onChanged: (value) {
                                           if (value != null) {
+                                            // Primeiro, atualiza a categoria selecionada
+                                            setState(() {
+                                              categoriaSelecionada = value;
+                                            });
                                             if (categorias.isNotEmpty) {
                                               showDialog(
                                                 context: context,

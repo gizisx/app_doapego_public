@@ -116,7 +116,7 @@ class DoapegoApp extends StatelessWidget {
           '/configuracoes': (context) => const ConfiguracoesPage(),
           '/termos': (context) => const Termos(),
           '/doar': (context) => const Doar(),
-          '/editardoacao': (context) => const EditarDoacao(),
+          '/editarDoacao': (context) => EditarDoacao(doacaoId: 2),
           '/verificar': (context) => VerificacaoEmailPage(),
           '/recuperarsenha': (context) => RecuperacaoSenhaPage(),
           '/novasenha': (context) => NovaSenhaPage(),
