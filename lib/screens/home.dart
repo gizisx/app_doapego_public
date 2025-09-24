@@ -72,19 +72,22 @@ class _HomeState extends State<Home> {
 
   Future<List<OngComEndereco>> carregarOngs() async {
    final urlOngs = (Uri.parse('$baseUrl/ongs'));
-  final urlEnderecos = (Uri.parse('$baseUrl/enderecos-ong'));
+   final urlEnderecos = (Uri.parse('$baseUrl/enderecos-ong'));
 
     try {
     final responseOngs = await http.get(urlOngs);
     final responseEnderecos = await http.get(urlEnderecos);
 
        if (responseOngs.statusCode == 200 && responseEnderecos.statusCode == 200) {
-      final List<dynamic> dataOngs = json.decode(responseOngs.body);
-      final List<dynamic> dataEnderecos = json.decode(responseEnderecos.body);
-       
-       final Map<int, dynamic> enderecoPorOng = {};
+      final dynamic decodedOngs = json.decode(utf8.decode(responseOngs.bodyBytes));
+      final dynamic decodedEnderecos = json.decode(utf8.decode(responseEnderecos.bodyBytes));
+      
+      final List<dynamic> dataOngs = decodedOngs['items'] ?? [];
+      final List<dynamic> dataEnderecos = decodedEnderecos['items'] ?? [];
+      
+      final Map<int, dynamic> enderecoPorOng = {};
       for (var endereco in dataEnderecos) {
-        if (endereco['principal'] == true && endereco['ativo'] == true) {
+        if (endereco != null && endereco['ong'] != null && endereco['ong']['id'] != null) {
           enderecoPorOng[endereco['ong']['id']] = endereco;
         }
       }
@@ -93,8 +96,8 @@ class _HomeState extends State<Home> {
       final ongs = dataOngs.map((ongJson) {
         final endereco = enderecoPorOng[ongJson['id']];
         return OngComEndereco(
-          id: ongJson['id'],
-          nome: ongJson['nome'],
+          id: ongJson['id'] ?? 0,
+          nome: ongJson['nome'] ?? '',
           fotoPerfil: ongJson['fotoPerfil'] ?? '',
           estado: endereco != null ? endereco['estado'] ?? '' : '',
           cidade: endereco != null ? endereco['cidade'] ?? '' : '',
@@ -106,10 +109,9 @@ class _HomeState extends State<Home> {
 
       return ongs;
     } else {
-      throw Exception('Erro ao carregar ONGs ou endereços do servidor');
+      throw Exception('Erro ao carregar dados do servidor');
     }
   } catch (e) {
-    print('Erro na requisição: $e');
     _todasOngs = [];
     _ongsFiltradas = [];
     throw Exception('Não foi possível carregar as ONGs. Verifique sua conexão.');
@@ -360,6 +362,20 @@ class _HomeState extends State<Home> {
                                             width: isSmallScreen ? 60 : 80,
                                             height: isSmallScreen ? 60 : 80,
                                             fit: BoxFit.cover,
+                                            headers: {
+                                              'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+                                            },
+                                            errorBuilder: (context, error, stackTrace) {
+                                              return Container(
+                                                width: isSmallScreen ? 60 : 80,
+                                                height: isSmallScreen ? 60 : 80,
+                                                color: Colors.grey.shade300,
+                                                child: Icon(
+                                                  Icons.image,
+                                                  color: Colors.grey.shade600,
+                                                ),
+                                              );
+                                            },
                                           )
                                         : Container(
                                             width: isSmallScreen ? 60 : 80,
