@@ -56,7 +56,7 @@ class TelefoneInputFormatter extends TextInputFormatter {
   ) {
     var digits = newValue.text.replaceAll(RegExp(r'\D'), '');
     if (digits.length > 11) digits = digits.substring(0, 11);
-    
+
     String formatted = '';
     if (digits.length >= 2) {
       formatted = '(' + digits.substring(0, 2) + ')';
@@ -72,7 +72,7 @@ class TelefoneInputFormatter extends TextInputFormatter {
     } else {
       formatted = digits;
     }
-    
+
     return TextEditingValue(
       text: formatted,
       selection: TextSelection.collapsed(offset: formatted.length),
@@ -89,18 +89,30 @@ class CpfInputFormatter extends TextInputFormatter {
   ) {
     var digits = newValue.text.replaceAll(RegExp(r'\D'), '');
     if (digits.length > 11) digits = digits.substring(0, 11);
-    
+
     String formatted = digits;
     if (digits.length > 3) {
       formatted = digits.substring(0, 3) + '.' + digits.substring(3);
     }
     if (digits.length > 6) {
-      formatted = digits.substring(0, 3) + '.' + digits.substring(3, 6) + '.' + digits.substring(6);
+      formatted =
+          digits.substring(0, 3) +
+          '.' +
+          digits.substring(3, 6) +
+          '.' +
+          digits.substring(6);
     }
     if (digits.length > 9) {
-      formatted = digits.substring(0, 3) + '.' + digits.substring(3, 6) + '.' + digits.substring(6, 9) + '-' + digits.substring(9);
+      formatted =
+          digits.substring(0, 3) +
+          '.' +
+          digits.substring(3, 6) +
+          '.' +
+          digits.substring(6, 9) +
+          '-' +
+          digits.substring(9);
     }
-    
+
     return TextEditingValue(
       text: formatted,
       selection: TextSelection.collapsed(offset: formatted.length),
@@ -276,8 +288,7 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
       _estadoErro = null;
     });
 
-    if (_nomeController.text.trim().isEmpty)
-      _nomeErro = "Campo obrigatório.";
+    if (_nomeController.text.trim().isEmpty) _nomeErro = "Campo obrigatório.";
     if (_emailController.text.trim().isEmpty)
       _emailErro = "Campo obrigatório.";
     else
@@ -310,15 +321,16 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
     await showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => CustomPopup(
-        title: "Sucesso!",
-        message: "Perfil atualizado com sucesso.",
-        type: PopupType.success,
-        onConfirm: () {
-          Navigator.of(context).pop(); // fecha o popup
-          Navigator.pop(context); // volta pra tela anterior
-        },
-      ),
+      builder:
+          (_) => CustomPopup(
+            title: "Sucesso!",
+            message: "Perfil atualizado com sucesso.",
+            type: PopupType.success,
+            onConfirm: () {
+              Navigator.of(context).pop(); // fecha o popup
+              Navigator.pop(context); // volta pra tela anterior
+            },
+          ),
     );
   }
 
@@ -387,7 +399,7 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
       style: const TextStyle(
         fontFamily: 'Poppins',
         fontSize: 16,
-        color: AppColors.cinzaEscuro,
+        color: AppColors.cinzaEscuro2,
       ),
     );
   }
@@ -414,7 +426,10 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
         ),
         filled: true,
         fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,
@@ -446,13 +461,13 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
     bool temErroEstado = _estadoErro != null;
     bool temErroCidade = _cidadeErro != null;
     String? erroCompartilhado;
-    
+
     if (temErroEstado && temErroCidade) {
       erroCompartilhado = "Campos obrigatórios.";
     } else if (temErroEstado || temErroCidade) {
       erroCompartilhado = "Campo obrigatório.";
     }
-    
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -554,164 +569,164 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
                 physics: const BouncingScrollPhysics(),
                 child: Column(
                   children: [
-                const SizedBox(height: 16),
-                Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 32),
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.4),
-                        offset: const Offset(-4, -4),
-                        blurRadius: 6,
-                      ),
-                      BoxShadow(
-                        color: AppColors.cinzaEscuro2.withOpacity(0.25),
-                        offset: const Offset(4, 4),
-                        blurRadius: 6,
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Stack(
-                        alignment: Alignment.bottomRight,
-                        children: [
-                          CircleAvatar(
-                            radius: 60,
-                            backgroundColor: Colors.grey.shade200,
-                            backgroundImage:
-                                _imagemPerfil != null
-                                    ? MemoryImage(_imagemPerfil!)
-                                    : const AssetImage(
-                                          "assets/images/avatar.png",
-                                        )
-                                        as ImageProvider,
+                    const SizedBox(height: 16),
+                    Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 32),
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.grey.withOpacity(0.4),
+                            offset: const Offset(-4, -4),
+                            blurRadius: 6,
                           ),
-                          GestureDetector(
-                            onTap: _selecionarImagemPerfil,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: AppColors.verdeEscuro1,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: Colors.white,
-                                  width: 2,
+                          BoxShadow(
+                            color: AppColors.cinzaEscuro2.withOpacity(0.25),
+                            offset: const Offset(4, 4),
+                            blurRadius: 6,
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Stack(
+                            alignment: Alignment.bottomRight,
+                            children: [
+                              CircleAvatar(
+                                radius: 60,
+                                backgroundColor: Colors.grey.shade200,
+                                backgroundImage:
+                                    _imagemPerfil != null
+                                        ? MemoryImage(_imagemPerfil!)
+                                        : const AssetImage(
+                                              "assets/images/avatar.png",
+                                            )
+                                            as ImageProvider,
+                              ),
+                              GestureDetector(
+                                onTap: _selecionarImagemPerfil,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: AppColors.verdeEscuro1,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: Colors.white,
+                                      width: 2,
+                                    ),
+                                  ),
+                                  padding: const EdgeInsets.all(6),
+                                  child: const Icon(
+                                    Icons.edit,
+                                    size: 20,
+                                    color: Colors.white,
+                                  ),
                                 ),
                               ),
-                              padding: const EdgeInsets.all(6),
-                              child: const Icon(
-                                Icons.edit,
-                                size: 20,
-                                color: Colors.white,
-                              ),
-                            ),
+                            ],
                           ),
+                          const SizedBox(height: 24),
+                          buildCampo(
+                            _nomeController,
+                            "Nome completo",
+                            erro: _nomeErro,
+                          ),
+                          const SizedBox(height: 18),
+                          buildCampo(
+                            _emailController,
+                            "E-mail",
+                            erro: _emailErro,
+                          ),
+                          const SizedBox(height: 18),
+                          buildCampo(
+                            _telefoneController,
+                            "Telefone",
+                            erro: _telefoneErro,
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [TelefoneInputFormatter()],
+                          ),
+                          const SizedBox(height: 18),
+                          buildCampo(
+                            _cpfController,
+                            "CPF",
+                            erro: _cpfErro,
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [CpfInputFormatter()],
+                          ),
+                          const SizedBox(height: 18),
+                          buildCampo(
+                            _cepController,
+                            "CEP",
+                            erro: _cepErro,
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [CepInputFormatter()],
+                          ),
+                          const SizedBox(height: 18),
+                          buildEstadoCidade(),
+                          const SizedBox(height: 18),
+                          buildCampo(
+                            _bairroController,
+                            "Bairro",
+                            erro: _bairroErro,
+                          ),
+                          const SizedBox(height: 18),
+                          buildCampo(
+                            _enderecoController,
+                            "Logradouro",
+                            erro: _logradouroErro,
+                          ),
+                          const SizedBox(height: 18),
+                          buildCampo(
+                            _numeroController,
+                            "Número",
+                            erro: _numeroErro,
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                          ),
+                          const SizedBox(height: 18),
+                          buildCampo(_complementoController, "Complemento"),
                         ],
                       ),
-                      const SizedBox(height: 24),
-                      buildCampo(
-                        _nomeController,
-                        "Nome completo",
-                        erro: _nomeErro,
-                      ),
-                      const SizedBox(height: 18),
-                      buildCampo(_emailController, "E-mail", erro: _emailErro),
-                      const SizedBox(height: 18),
-                      buildCampo(
-                        _telefoneController,
-                        "Telefone",
-                        erro: _telefoneErro,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          TelefoneInputFormatter(),
-                        ],
-                      ),
-                      const SizedBox(height: 18),
-                      buildCampo(
-                        _cpfController,
-                        "CPF",
-                        erro: _cpfErro,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          CpfInputFormatter(),
-                        ],
-                      ),
-                      const SizedBox(height: 18),
-                      buildCampo(
-                        _cepController,
-                        "CEP",
-                        erro: _cepErro,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [CepInputFormatter()],
-                      ),
-                      const SizedBox(height: 18),
-                      buildEstadoCidade(),
-                      const SizedBox(height: 18),
-                      buildCampo(
-                        _bairroController,
-                        "Bairro",
-                        erro: _bairroErro,
-                      ),
-                      const SizedBox(height: 18),
-                      buildCampo(
-                        _enderecoController,
-                        "Logradouro",
-                        erro: _logradouroErro,
-                      ),
-                      const SizedBox(height: 18),
-                      buildCampo(
-                        _numeroController,
-                        "Número",
-                        erro: _numeroErro,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                        ],
-                      ),
-                      const SizedBox(height: 18),
-                      buildCampo(_complementoController, "Complemento"),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 32),
-                SizedBox(
-                  width: larguraTela * 0.4,
-                  height: 48,
-                  child: ElevatedButton(
-                    onPressed: _isLoading ? null : _onSalvarPressed,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.vermelhoEscuro1,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(24),
-                      ),
-                      elevation: 0,
                     ),
-                    child:
-                        _isLoading
-                            ? const SizedBox(
-                              height: 24,
-                              width: 24,
-                              child: CircularProgressIndicator(
-                                color: Colors.white,
-                                strokeWidth: 3,
-                              ),
-                            )
-                            : const Text(
-                              'SALVAR',
-                              style: TextStyle(
-                                fontFamily: 'Poppins',
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                              ),
-                            ),
-                  ),
-                ),
-                const SizedBox(height: 32),
+                    const SizedBox(height: 32),
+                    SizedBox(
+                      width: larguraTela * 0.4,
+                      height: 48,
+                      child: ElevatedButton(
+                        onPressed: _isLoading ? null : _onSalvarPressed,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.vermelhoEscuro1,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(24),
+                          ),
+                          elevation: 0,
+                        ),
+                        child:
+                            _isLoading
+                                ? const SizedBox(
+                                  height: 24,
+                                  width: 24,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 3,
+                                  ),
+                                )
+                                : const Text(
+                                  'SALVAR',
+                                  style: TextStyle(
+                                    fontFamily: 'Poppins',
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                      ),
+                    ),
+                    const SizedBox(height: 32),
                   ],
                 ),
               ),
