@@ -487,6 +487,7 @@ class _HomeState extends State<Home> {
                                                     context,
                                                     MaterialPageRoute(
                                                       builder: (context) => DetalhesOng(
+                                                        ongId: ong.id,
                                                         nomeOng: ong.nome,
                                                         localOng: ong.localFormatado,
                                                         imagemOng: ong.fotoPerfil,

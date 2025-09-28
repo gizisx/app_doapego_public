@@ -1,6 +1,7 @@
 import 'dart:convert';
 import '../config.dart';
-
+import '../utils/enums.dart';
+import '../utils/unformat.dart';
 import 'package:http/http.dart' as http;
 import 'authservice.dart';
 
@@ -52,6 +53,15 @@ class DonationService {
   ) async {
     try {
       final token = await AuthService.getToken();
+      
+      // DESFORMATAR telefone antes de enviar
+      if (donation['telefoneContato'] != null) {
+        donation['telefoneContato'] = removePhoneFormat(donation['telefoneContato']);
+      }
+      
+      // Garantir que statusDoacao seja ANALISE (conforme especificação)
+      donation['statusDoacao'] = BackendEnums.statusDoacaoAnalise;
+      
       final response = await http.post(
         Uri.parse('$baseUrl/doacoes'),
         headers: {
@@ -61,18 +71,12 @@ class DonationService {
         body: jsonEncode(donation),
       );
 
-      // DEBUG
-      print("Status: ${response.statusCode}");
-      print("Body: ${response.body}");
-
       if (response.statusCode != 201 && response.statusCode != 200) {
         throw Exception('Erro ao criar doação. Código: ${response.statusCode}');
       }
 
-      // ⚠️ Retorna o response para poder acessar statusCode e body
       return response;
     } catch (e) {
-      print("Erro na requisição: $e");
       throw Exception('Erro na requisição: $e');
     }
   }

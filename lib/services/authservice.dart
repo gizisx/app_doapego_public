@@ -1,6 +1,6 @@
 import 'dart:convert';
 import '../config.dart';
-
+import '../utils/unformat.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
@@ -9,10 +9,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 class AuthService {
   static Future<String?> loginUser(String email, String senha) async {
     try {
+      // Email já vem limpo, senha também
       final response = await http.post(
         Uri.parse('$baseUrl/auth/user/login'),
         headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'email': email, 'senha': senha}),
+        body: jsonEncode({'email': email.trim(), 'senha': senha}),
       );
 
       debugPrint('Status Code: ${response.statusCode}');
@@ -59,5 +60,29 @@ class AuthService {
   static Future<int?> getUserId() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getInt('userId');
+  }
+
+  // Cadastrar usuário - DESFORMATAR dados antes de enviar
+  static Future<String?> registerUser(Map<String, dynamic> userData) async {
+    try {
+      // Desformatar telefone se existir
+      if (userData['telefone'] != null) {
+        userData['telefone'] = removePhoneFormat(userData['telefone']);
+      }
+
+      final response = await http.post(
+        Uri.parse('$baseUrl/usuarios'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(userData),
+      );
+
+      if (response.statusCode == 201 || response.statusCode == 200) {
+        return null; // Sucesso
+      } else {
+        return 'Erro ao cadastrar usuário: ${response.statusCode}';
+      }
+    } catch (e) {
+      return 'Erro na conexão: $e';
+    }
   }
 }

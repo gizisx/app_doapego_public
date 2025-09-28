@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:app_doapego/utils/colors.dart';
 import 'package:app_doapego/utils/custom_bottom_navbar.dart';
+import 'package:app_doapego/services/ongservice.dart';
+import 'package:app_doapego/utils/unformat.dart';
 
 class DetalhesOng extends StatefulWidget {
+  final int? ongId;
   final String? nomeOng;
   final String? localOng;
   final String? imagemOng;
 
-  const DetalhesOng({super.key, this.nomeOng, this.localOng, this.imagemOng});
+  const DetalhesOng({super.key, this.ongId, this.nomeOng, this.localOng, this.imagemOng});
 
   @override
   State<DetalhesOng> createState() => _DetalhesOngState();
@@ -15,16 +18,42 @@ class DetalhesOng extends StatefulWidget {
 
 class _DetalhesOngState extends State<DetalhesOng> {
   int _selectedIndex = 0;
+  Map<String, dynamic>? _ongData;
+  Map<String, dynamic>? _enderecoData;
+  bool _isLoading = true;
+  String? _error;
 
-  // Dados locais da ONG
-  final String _nomeOng = 'Criança Esperança e Prosperidade';
-  final String _emailOng = 'ONGcriancaep@gmail.com';
-  final String _telefoneOng = '+55 (11) 99765-7636';
-  final String _fundacaoOng = '15/04/2015';
-  final String _enderecoOng =
-      'Rua alegria, n°22, Pioneiros,\nBalneário Camboriú/SC-88331-085';
-  final String _descricaoOng =
-      'A Criança Esperança e Prosperidade é uma ONG dedicada a levar alegria e dignidade a crianças em situação de vulnerabilidade social por meio da arrecadação e distribuição de brinquedos.\nNossa missão é transformar realidades, proporcionando momentos de felicidade e inclusão para pequenos que enfrentam desafios diários.';
+  @override
+  void initState() {
+    super.initState();
+    _loadOngData();
+  }
+
+  Future<void> _loadOngData() async {
+    if (widget.ongId == null) {
+      setState(() {
+        _error = 'ID da ONG não fornecido';
+        _isLoading = false;
+      });
+      return;
+    }
+
+    try {
+      final ongData = await OngService.getOngById(widget.ongId!);
+      final enderecoData = await OngService.getEnderecoOng(widget.ongId!);
+      
+      setState(() {
+        _ongData = ongData;
+        _enderecoData = enderecoData;
+        _isLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        _error = 'Erro ao carregar dados da ONG';
+        _isLoading = false;
+      });
+    }
+  }
 
   void _onItemTapped(int index) {
     setState(() {
@@ -125,180 +154,111 @@ class _DetalhesOngState extends State<DetalhesOng> {
                   child: Column(
                     children: [
                       // Foto da ONG
-                      Container(
-                        height:
-                            isSmallScreen
-                                ? 150
-                                : isMediumScreen
-                                ? 180
-                                : 200,
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: Image.asset(
-                            'assets/fotos/faca.png',
-                            fit: BoxFit.cover,
-                            width: double.infinity,
+                      if (!_isLoading && _ongData != null)
+                        Container(
+                          height:
+                              isSmallScreen
+                                  ? 150
+                                  : isMediumScreen
+                                  ? 180
+                                  : 200,
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: _ongData!['fotoPerfil'] != null && _ongData!['fotoPerfil'].toString().isNotEmpty
+                                ? Image.network(
+                                    _ongData!['fotoPerfil'],
+                                    fit: BoxFit.cover,
+                                    width: double.infinity,
+                                    loadingBuilder: (context, child, loadingProgress) {
+                                      if (loadingProgress == null) return child;
+                                      return Container(
+                                        color: Colors.grey.shade200,
+                                        child: Center(
+                                          child: CircularProgressIndicator(
+                                            value: loadingProgress.expectedTotalBytes != null
+                                                ? loadingProgress.cumulativeBytesLoaded / loadingProgress.expectedTotalBytes!
+                                                : null,
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                    errorBuilder: (context, error, stackTrace) {
+                                      return Container(
+                                        color: Colors.grey.shade300,
+                                        child: Center(
+                                          child: Icon(
+                                            Icons.broken_image,
+                                            color: Colors.grey.shade600,
+                                            size: 48,
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  )
+                                : Container(
+                                    color: Colors.grey.shade300,
+                                    child: Center(
+                                      child: Icon(
+                                        Icons.image,
+                                        color: Colors.grey.shade600,
+                                        size: 48,
+                                      ),
+                                    ),
+                                  ),
                           ),
                         ),
-                      ),
                       SizedBox(height: isSmallScreen ? 16 : 24),
-                      Text(
-                        _nomeOng,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: isSmallScreen ? 16 : 18,
-                          fontWeight: FontWeight.bold,
-                          fontFamily: 'Poppins',
-                          color: AppColors.cinzaEscuro,
-                        ),
-                      ),
-                      SizedBox(height: isSmallScreen ? 16 : 24),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          'Email:',
-                          style: TextStyle(
-                            fontSize: isSmallScreen ? 14 : 16,
-                            fontWeight: FontWeight.w600,
-                            fontFamily: 'Poppins',
-                            color: AppColors.cinzaEscuro,
+                      if (_isLoading)
+                        const Center(child: CircularProgressIndicator())
+                      else if (_error != null)
+                        Center(
+                          child: Text(
+                            _error!,
+                            style: TextStyle(
+                              color: Colors.red,
+                              fontSize: isSmallScreen ? 14 : 16,
+                            ),
                           ),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          _emailOng,
-                          style: TextStyle(
-                            fontSize: isSmallScreen ? 14 : 16,
-                            fontFamily: 'Poppins',
-                            color: AppColors.cinzaEscuro3,
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: isSmallScreen ? 12 : 16),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          'Telefone:',
-                          style: TextStyle(
-                            fontSize: isSmallScreen ? 14 : 16,
-                            fontWeight: FontWeight.w600,
-                            fontFamily: 'Poppins',
-                            color: AppColors.cinzaEscuro,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          _telefoneOng,
-                          style: TextStyle(
-                            fontSize: isSmallScreen ? 14 : 16,
-                            fontFamily: 'Poppins',
-                            color: AppColors.cinzaEscuro3,
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: isSmallScreen ? 12 : 16),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          'Fundação:',
-                          style: TextStyle(
-                            fontSize: isSmallScreen ? 14 : 16,
-                            fontWeight: FontWeight.w600,
-                            fontFamily: 'Poppins',
-                            color: AppColors.cinzaEscuro,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          _fundacaoOng,
-                          style: TextStyle(
-                            fontSize: isSmallScreen ? 14 : 16,
-                            fontFamily: 'Poppins',
-                            color: AppColors.cinzaEscuro3,
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: isSmallScreen ? 12 : 16),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          'Endereço:',
-                          style: TextStyle(
-                            fontSize: isSmallScreen ? 14 : 16,
-                            fontWeight: FontWeight.w600,
-                            fontFamily: 'Poppins',
-                            color: AppColors.cinzaEscuro,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          _enderecoOng,
-                          style: TextStyle(
-                            fontSize: isSmallScreen ? 14 : 16,
-                            fontFamily: 'Poppins',
-                            color: AppColors.cinzaEscuro3,
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: isSmallScreen ? 16 : 24),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          _descricaoOng,
-                          style: TextStyle(
-                            fontSize: isSmallScreen ? 14 : 16,
-                            fontFamily: 'Poppins',
-                            color: AppColors.cinzaEscuro,
-                            height: 1.5,
-                          ),
-                        ),
-                      ),
+                        )
+                      else if (_ongData != null) ..._buildOngDetails(isSmallScreen),
                     ],
                   ),
                 ),
                 SizedBox(height: isSmallScreen ? 16 : 24),
-                Center(
-                  child: SizedBox(
-                    width:
-                        isSmallScreen ? screenWidth * 0.50 : screenWidth * 0.40,
-                    height: isSmallScreen ? 48 : 52,
-                    child: ElevatedButton(
-                      onPressed: () => Navigator.pushNamed(context, '/doar'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.vermelhoEscuro1,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(40),
+                if (!_isLoading && _error == null)
+                  Center(
+                    child: SizedBox(
+                      width: isSmallScreen ? screenWidth * 0.50 : screenWidth * 0.40,
+                      height: isSmallScreen ? 48 : 52,
+                      child: ElevatedButton(
+                        onPressed: () => Navigator.pushNamed(
+                          context,
+                          '/doar',
+                          arguments: {'ongId': widget.ongId},
                         ),
-                        padding: EdgeInsets.zero,
-                        elevation: 2,
-                      ),
-                      child: Center(
-                        child: Text(
-                          'DOAR',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontFamily: 'Poppins',
-                            fontSize: isSmallScreen ? 20 : 24,
-                            color: Colors.white,
-                            height: 1.2,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.vermelhoEscuro1,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(40),
+                          ),
+                          padding: EdgeInsets.zero,
+                          elevation: 2,
+                        ),
+                        child: Center(
+                          child: Text(
+                            'DOAR',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontFamily: 'Poppins',
+                              fontSize: isSmallScreen ? 20 : 24,
+                              color: Colors.white,
+                              height: 1.2,
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
                 SizedBox(height: isSmallScreen ? 24 : 40),
               ]),
             ),
@@ -310,5 +270,171 @@ class _DetalhesOngState extends State<DetalhesOng> {
         onItemTapped: _onItemTapped,
       ),
     );
+  }
+
+  List<Widget> _buildOngDetails(bool isSmallScreen) {
+    return [
+      Text(
+        _ongData!['nome'] ?? 'Nome não disponível',
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontSize: isSmallScreen ? 16 : 18,
+          fontWeight: FontWeight.bold,
+          fontFamily: 'Poppins',
+          color: AppColors.cinzaEscuro,
+        ),
+      ),
+      SizedBox(height: isSmallScreen ? 16 : 24),
+      ..._buildField('Email:', _getValue(_ongData!['email']), isSmallScreen),
+      ..._buildField('Telefone:', _getPhoneValue(_ongData!['telefone']), isSmallScreen),
+      ..._buildField('WhatsApp:', _getPhoneValue(_ongData!['whatsapp']), isSmallScreen),
+      ..._buildField('Fundação:', _getDateValue(_ongData!['fundacao']), isSmallScreen),
+      ..._buildEndereco(isSmallScreen),
+      if (_ongData!['descricao'] != null && _ongData!['descricao'].toString().trim().isNotEmpty) ..._buildDescription(_ongData!['descricao'], isSmallScreen),
+      ..._buildField('Status:', _getValue(_ongData!['statusOng']), isSmallScreen),
+    ];
+  }
+
+  String _getValue(dynamic value) {
+    if (value == null || value.toString().trim().isEmpty) {
+      return 'Não informado';
+    }
+    return value.toString();
+  }
+
+  String _getPhoneValue(dynamic value) {
+    if (value == null || value.toString().trim().isEmpty) {
+      return 'Não informado';
+    }
+    return formatPhoneDisplay(value.toString());
+  }
+
+  String _getDateValue(dynamic value) {
+    if (value == null) {
+      return 'Não informado';
+    }
+    return _formatDate(value.toString());
+  }
+
+  List<Widget> _buildField(String label, String value, bool isSmallScreen) {
+    return [
+      SizedBox(height: isSmallScreen ? 12 : 16),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: isSmallScreen ? 14 : 16,
+            fontWeight: FontWeight.w600,
+            fontFamily: 'Poppins',
+            color: AppColors.cinzaEscuro,
+          ),
+        ),
+      ),
+      const SizedBox(height: 4),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: Text(
+          value,
+          style: TextStyle(
+            fontSize: isSmallScreen ? 14 : 16,
+            fontFamily: 'Poppins',
+            color: AppColors.cinzaEscuro3,
+          ),
+        ),
+      ),
+    ];
+  }
+
+  List<Widget> _buildDescription(String description, bool isSmallScreen) {
+    return [
+      SizedBox(height: isSmallScreen ? 16 : 24),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: Text(
+          description,
+          style: TextStyle(
+            fontSize: isSmallScreen ? 14 : 16,
+            fontFamily: 'Poppins',
+            color: AppColors.cinzaEscuro,
+            height: 1.5,
+          ),
+        ),
+      ),
+    ];
+  }
+
+  List<Widget> _buildEndereco(bool isSmallScreen) {
+    String endereco = 'Não informado';
+    
+    if (_enderecoData != null) {
+      String enderecoTemp = '';
+      
+      if (_enderecoData!['logradouro'] != null && _enderecoData!['logradouro'].toString().isNotEmpty) {
+        enderecoTemp += _enderecoData!['logradouro'];
+        if (_enderecoData!['numero'] != null && _enderecoData!['numero'].toString().isNotEmpty) {
+          enderecoTemp += ', ${_enderecoData!['numero']}';
+        }
+      }
+      
+      if (_enderecoData!['bairro'] != null && _enderecoData!['bairro'].toString().isNotEmpty) {
+        if (enderecoTemp.isNotEmpty) enderecoTemp += '\n';
+        enderecoTemp += _enderecoData!['bairro'];
+      }
+      
+      if (_enderecoData!['cidade'] != null && _enderecoData!['cidade'].toString().isNotEmpty) {
+        if (_enderecoData!['bairro'] != null && _enderecoData!['bairro'].toString().isNotEmpty) {
+          enderecoTemp += ' - ';
+        } else if (enderecoTemp.isNotEmpty) {
+          enderecoTemp += '\n';
+        }
+        enderecoTemp += _enderecoData!['cidade'];
+        
+        if (_enderecoData!['estado'] != null && _enderecoData!['estado'].toString().isNotEmpty) {
+          enderecoTemp += '/${_enderecoData!['estado']}';
+        }
+      }
+      
+      if (enderecoTemp.isNotEmpty) {
+        endereco = enderecoTemp;
+      }
+    }
+    
+    return [
+      SizedBox(height: isSmallScreen ? 12 : 16),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: Text(
+          'Endereço:',
+          style: TextStyle(
+            fontSize: isSmallScreen ? 14 : 16,
+            fontWeight: FontWeight.w600,
+            fontFamily: 'Poppins',
+            color: AppColors.cinzaEscuro,
+          ),
+        ),
+      ),
+      const SizedBox(height: 4),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: Text(
+          endereco,
+          style: TextStyle(
+            fontSize: isSmallScreen ? 14 : 16,
+            fontFamily: 'Poppins',
+            color: AppColors.cinzaEscuro3,
+          ),
+        ),
+      ),
+    ];
+  }
+
+  String _formatDate(String dateString) {
+    try {
+      final date = DateTime.parse(dateString);
+      return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
+    } catch (e) {
+      return dateString;
+    }
   }
 }
