@@ -13,7 +13,7 @@ class OngComEndereco {
   final String fotoPerfil;
   final String estado;
   final String cidade;
-  final List<String> imageUrls;
+  final String statusOng;
 
   OngComEndereco({
     required this.id,
@@ -21,21 +21,22 @@ class OngComEndereco {
     required this.fotoPerfil,
     required this.estado,
     required this.cidade,
-    required this.imageUrls,
+    required this.statusOng,
+
   });
 
   String get localFormatado => '$cidade - $estado';
 
   factory OngComEndereco.fromJson(Map<String, dynamic> json) {
     final ongJson = json['ong'];
-    final fotoPerfil = ongJson['fotoPerfil'] ?? '';
     return OngComEndereco(
       id: ongJson['id'],
       nome: ongJson['nome'],
-      fotoPerfil: fotoPerfil,
+      fotoPerfil: ongJson['fotoPerfil'],
       estado: json['estado'] ?? '', // do endereço
-      cidade: json['cidade'] ?? '', // do endereço
-      imageUrls: fotoPerfil.isNotEmpty ? [fotoPerfil] : [],
+      cidade: json['cidade'] ?? '', // do 
+      statusOng: ongJson['statusOng'] ?? '',
+
     );
   }
 }
@@ -98,17 +99,17 @@ class _HomeState extends State<Home> {
 
       // Criar lista final
       final ongs = dataOngs.map((ongJson) {
-        final endereco = enderecoPorOng[ongJson['id']];
-        final fotoPerfil = ongJson['fotoPerfil'] ?? '';
-        return OngComEndereco(
-          id: ongJson['id'] ?? 0,
-          nome: ongJson['nome'] ?? '',
-          fotoPerfil: fotoPerfil,
-          estado: endereco != null ? endereco['estado'] ?? '' : '',
-          cidade: endereco != null ? endereco['cidade'] ?? '' : '',
-          imageUrls: fotoPerfil.isNotEmpty ? [fotoPerfil] : [],
-        );
-      }).toList();
+  final endereco = enderecoPorOng[ongJson['id']];
+  return OngComEndereco(
+    id: ongJson['id'] ?? 0,
+    nome: ongJson['nome'] ?? '',
+    fotoPerfil: ongJson['fotoPerfil'] ?? '',
+    estado: endereco != null ? endereco['estado'] ?? '' : '',
+    cidade: endereco != null ? endereco['cidade'] ?? '' : '',
+    statusOng: ongJson['statusOng'] ?? '',
+  );
+}).where((ong) => ong.statusOng == "ATIVO").toList(); 
+
 
       _todasOngs = ongs;
       _ongsFiltradas = ongs;
@@ -350,9 +351,8 @@ class _HomeState extends State<Home> {
                         
                         return Column(
                           children: ongs.map((ong) {
-                            print('ONG: ${ong.nome}, fotoPerfil: "${ong.fotoPerfil}"');
                             return Container(
-                               margin: EdgeInsets.only(bottom: isSmallScreen ? 16 : 24),
+                              margin: EdgeInsets.only(bottom: isSmallScreen ? 16 : 24),
                               padding: EdgeInsets.all(isSmallScreen ? 12 : 16),
                               decoration: BoxDecoration(
                                 color: Colors.white,
@@ -369,32 +369,16 @@ class _HomeState extends State<Home> {
                                             width: isSmallScreen ? 60 : 80,
                                             height: isSmallScreen ? 60 : 80,
                                             fit: BoxFit.cover,
-                                            
-                                            
-                                            loadingBuilder: (context, child, loadingProgress) {
-                                              if (loadingProgress == null) return child;
-                                              return Container(
-                                                width: isSmallScreen ? 60 : 80,
-                                                height: isSmallScreen ? 60 : 80,
-                                                color: Colors.grey.shade200,
-                                                child: Center(
-                                                  child: CircularProgressIndicator(
-                                                    value: loadingProgress.expectedTotalBytes != null
-                                                        ? loadingProgress.cumulativeBytesLoaded / loadingProgress.expectedTotalBytes!
-                                                        : null,
-                                                  ),
-                                                ),
-                                              );
+                                            headers: {
+                                              'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
                                             },
                                             errorBuilder: (context, error, stackTrace) {
-                                              print('Erro ao carregar imagem: $error');
-                                              print('URL: ${ong.fotoPerfil}');
                                               return Container(
                                                 width: isSmallScreen ? 60 : 80,
                                                 height: isSmallScreen ? 60 : 80,
                                                 color: Colors.grey.shade300,
                                                 child: Icon(
-                                                  Icons.broken_image,
+                                                  Icons.image,
                                                   color: Colors.grey.shade600,
                                                 ),
                                               );
