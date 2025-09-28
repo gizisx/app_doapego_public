@@ -26,9 +26,9 @@ class _EditarDoacaoState extends State<EditarDoacao> {
 
   final TextEditingController nomeController = TextEditingController();
 
-  String? categoriaSelecionada;
-  List<String> todasCategorias = [];
-  List<String> categorias = [];
+  Map<String, dynamic>? categoriaSelecionada; // categoria escolhida (map)
+  List<Map<String, dynamic>> todasCategorias = []; // lista de todas
+  List<String> categorias = []; // só nomes para mostrar nos chips
 
   String? _mainImage;
   List<String> maisFotosLinks = [];
@@ -37,8 +37,15 @@ class _EditarDoacaoState extends State<EditarDoacao> {
   @override
   void initState() {
     super.initState();
-    _loadDoacao();
-    _loadCategorias();
+    _loadCategorias().then((_) {
+      _loadDoacao();
+      _loadTudo();
+    });
+  }
+
+  Future<void> _loadTudo() async {
+    await _loadCategorias(); // 🔹 garante que categorias já foram carregadas
+    await _loadDoacao(); // 🔹 só depois pega a doação e seta a selecionada
   }
 
   Future<void> _loadDoacao() async {
@@ -51,13 +58,23 @@ class _EditarDoacaoState extends State<EditarDoacao> {
       final data = jsonDecode(response.body);
 
       setState(() {
-        // Nome do brinquedo
         nomeController.text = data['nome'];
 
-        // Categoria já selecionada
-        categoriaSelecionada = data['categoriaDoacao'];
+        // 🔹 Categoria vinda da doação (string)
+        final categoriaNome = data['categoriaDoacao'];
 
-        // Aqui pegamos as imagens
+        // 🔹 Procura essa categoria na lista carregada
+        final encontrada = todasCategorias.firstWhere(
+          (cat) => cat['nome'] == categoriaNome,
+          orElse: () => {},
+        );
+
+        if (encontrada.isNotEmpty) {
+          categoriaSelecionada = encontrada; // agora é Map
+          categorias = [encontrada['nome']];
+        }
+
+        // Imagens
         final arquivos = data['arquivosDoacao'] as List;
         _mainImage = arquivos.isNotEmpty ? arquivos[0]['link'] : null;
         maisFotosLinks =
@@ -74,23 +91,36 @@ class _EditarDoacaoState extends State<EditarDoacao> {
   }
 
   Future<void> _loadCategorias() async {
-    final response = await http.get(
-      Uri.parse('$baseUrl/categorias'),
-      headers: {'Content-Type': 'application/json'},
-    );
+    try {
+      final response = await http.get(
+        Uri.parse('$baseUrl/categorias-doacao'),
+        headers: {'Content-Type': 'application/json'},
+      );
 
-    if (response.statusCode == 200) {
-      final data = jsonDecode(response.body) as List;
-      setState(() {
-        todasCategorias = data.cast<String>();
-      });
+      if (response.statusCode == 200) {
+        final responseData = jsonDecode(response.body) as Map<String, dynamic>;
+
+        final dataList =
+            (responseData['items'] as List?) ??
+            []; // pega a lista dentro de "items"
+
+        setState(() {
+          todasCategorias =
+              dataList.map((cat) => cat as Map<String, dynamic>).toList();
+        });
+      } else {
+        print('Erro ao carregar categorias: ${response.statusCode}');
+      }
+    } catch (e) {
+      print('Erro ao carregar categorias: $e');
     }
   }
 
   Future<void> _salvarDoacao() async {
     final body = {
       "nome": nomeController.text.trim(),
-      "categoria": categoriaSelecionada,
+      "categoriaDoacao":
+          categoriaSelecionada!['nome'], // envia só o nome da categoria
       "imagemPrincipal": _mainImage,
       "outrasImagens": maisFotosLinks,
     };
@@ -944,146 +974,169 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                                   ),
                                   child: Row(
                                     children: [
+                                      // Chips rolando horizontalmente
                                       Expanded(
                                         child: SingleChildScrollView(
                                           scrollDirection: Axis.horizontal,
                                           child: Row(
                                             children:
-                                                todasCategorias
-                                                    .map(
-                                                      (categoria) => Container(
-                                                        margin: EdgeInsets.only(
-                                                          right:
+                                                categorias.map((categoria) {
+                                                  return Container(
+                                                    margin: EdgeInsets.only(
+                                                      right: screenWidth * 0.02,
+                                                    ),
+                                                    padding:
+                                                        EdgeInsets.symmetric(
+                                                          horizontal:
                                                               screenWidth *
-                                                              0.02,
+                                                              0.03,
+                                                          vertical:
+                                                              screenWidth *
+                                                              0.015,
                                                         ),
-                                                        padding:
-                                                            EdgeInsets.symmetric(
-                                                              horizontal:
-                                                                  screenWidth *
-                                                                  0.03,
-                                                              vertical:
-                                                                  screenWidth *
-                                                                  0.015,
-                                                            ),
-                                                        decoration: BoxDecoration(
-                                                          color: Colors.white,
-                                                          borderRadius:
-                                                              BorderRadius.circular(
-                                                                10,
-                                                              ),
-                                                          border: Border.all(
+                                                    decoration: BoxDecoration(
+                                                      color: Colors.white,
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            10,
+                                                          ),
+                                                      border: Border.all(
+                                                        color:
+                                                            AppColors
+                                                                .laranjaClaro,
+                                                      ),
+                                                    ),
+                                                    child: Row(
+                                                      mainAxisSize:
+                                                          MainAxisSize.min,
+                                                      children: [
+                                                        Text(
+                                                          categoria,
+                                                          style: TextStyle(
+                                                            fontFamily:
+                                                                'Poppins',
+                                                            color:
+                                                                AppColors
+                                                                    .laranjaClaro,
+                                                            fontSize:
+                                                                screenWidth *
+                                                                0.035,
+                                                          ),
+                                                        ),
+                                                        SizedBox(
+                                                          width:
+                                                              screenWidth *
+                                                              0.01,
+                                                        ),
+                                                        GestureDetector(
+                                                          onTap: () {
+                                                            setState(() {
+                                                              categorias.remove(
+                                                                categoria,
+                                                              );
+                                                              categoriaSelecionada =
+                                                                  null;
+                                                            });
+                                                          },
+                                                          child: Icon(
+                                                            Icons.close,
+                                                            size:
+                                                                screenWidth *
+                                                                0.04,
                                                             color:
                                                                 AppColors
                                                                     .laranjaClaro,
                                                           ),
                                                         ),
-                                                        child: Row(
-                                                          mainAxisSize:
-                                                              MainAxisSize.min,
-                                                          children: [
-                                                            Text(
-                                                              categoria,
-                                                              style: TextStyle(
-                                                                fontFamily:
-                                                                    'Poppins',
-                                                                color:
-                                                                    AppColors
-                                                                        .laranjaClaro,
-                                                                fontSize:
-                                                                    screenWidth *
-                                                                    0.035,
-                                                              ),
-                                                            ),
-                                                            SizedBox(
-                                                              width:
-                                                                  screenWidth *
-                                                                  0.01,
-                                                            ),
-                                                            GestureDetector(
-                                                              onTap: () {
-                                                                setState(() {
-                                                                  categorias
-                                                                      .remove(
-                                                                        categoria,
-                                                                      );
-                                                                });
-                                                              },
-                                                              child: Icon(
-                                                                Icons.close,
-                                                                size:
-                                                                    screenWidth *
-                                                                    0.04,
-                                                                color:
-                                                                    AppColors
-                                                                        .laranjaClaro,
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        ),
-                                                      ),
-                                                    )
-                                                    .toList(),
+                                                      ],
+                                                    ),
+                                                  );
+                                                }).toList(),
                                           ),
                                         ),
                                       ),
-                                      DropdownButton<String>(
-                                        dropdownColor: Colors.white,
-                                        icon: Icon(
-                                          Icons.arrow_drop_down,
-                                          color: AppColors.cinzaClaro,
-                                          size: screenWidth * 0.06,
-                                        ),
-                                        underline: const SizedBox.shrink(),
-                                        value: categoriaSelecionada,
-                                        items:
-                                            todasCategorias.map((cat) {
-                                              return DropdownMenuItem(
-                                                value: cat,
-                                                child: Text(cat),
-                                              );
-                                            }).toList(),
-                                        onChanged: (value) {
-                                          if (value != null) {
-                                            // Primeiro, atualiza a categoria selecionada
-                                            setState(() {
-                                              categoriaSelecionada = value;
-                                            });
-                                            if (categorias.isNotEmpty) {
-                                              showDialog(
-                                                context: context,
-                                                barrierDismissible: false,
-                                                builder:
-                                                    (_) => CustomPopup(
-                                                      title: "OPS!",
-                                                      message:
-                                                          "Só pode escolher uma categoria",
-                                                      type: PopupType.error,
-                                                      onConfirm:
-                                                          () =>
-                                                              Navigator.of(
-                                                                context,
-                                                              ).pop(), // fecha o popup
-                                                      onCancel:
-                                                          () =>
-                                                              Navigator.of(
-                                                                context,
-                                                              ).pop(), // opcional, fecha também
-                                                    ),
-                                              );
-                                            } else {
-                                              setState(() {
-                                                categorias.add(value);
-                                              });
+
+                                      // Dropdown fixo à direita
+                                      DropdownButtonHideUnderline(
+                                        child: DropdownButton<
+                                          Map<String, dynamic>
+                                        >(
+                                          value: null,
+                                          icon: Icon(
+                                            Icons.arrow_drop_down,
+                                            color: AppColors.cinzaClaro,
+                                            size: screenWidth * 0.06,
+                                          ),
+                                          dropdownColor: Colors.white,
+                                          onChanged: (value) {
+                                            if (value != null) {
+                                              if (categorias.isEmpty) {
+                                                setState(() {
+                                                  categorias.add(value['nome']);
+                                                  categoriaSelecionada = value;
+                                                });
+                                              } else {
+                                                showDialog(
+                                                  context: context,
+                                                  barrierDismissible: false,
+                                                  builder:
+                                                      (_) => CustomPopup(
+                                                        title: "OPS!",
+                                                        message:
+                                                            "Só pode escolher uma categoria",
+                                                        type: PopupType.error,
+                                                        onConfirm:
+                                                            () =>
+                                                                Navigator.of(
+                                                                  context,
+                                                                ).pop(),
+                                                        onCancel:
+                                                            () =>
+                                                                Navigator.of(
+                                                                  context,
+                                                                ).pop(),
+                                                      ),
+                                                );
+                                              }
                                             }
-                                          }
-                                        },
+                                          },
+                                          items:
+                                              todasCategorias
+                                                  .where(
+                                                    (cat) =>
+                                                        !categorias.contains(
+                                                          cat['nome'],
+                                                        ),
+                                                  )
+                                                  .map((cat) {
+                                                    return DropdownMenuItem<
+                                                      Map<String, dynamic>
+                                                    >(
+                                                      value: cat,
+                                                      child: Text(
+                                                        cat['nome'] ??
+                                                            'Sem nome',
+                                                        style: TextStyle(
+                                                          fontFamily: 'Poppins',
+                                                          fontSize:
+                                                              screenWidth *
+                                                              0.035,
+                                                          color:
+                                                              AppColors
+                                                                  .cinzaEscuro,
+                                                        ),
+                                                      ),
+                                                    );
+                                                  })
+                                                  .toList(),
+                                        ),
                                       ),
                                     ],
                                   ),
                                 ),
                               ],
                             ),
+
                             if (categoriaErro != null)
                               Padding(
                                 padding: EdgeInsets.only(top: 4),
@@ -1107,7 +1160,7 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                         width: buttonWidth,
                         height: 48,
                         child: ElevatedButton(
-                          onPressed: () {
+                          onPressed: () async {
                             setState(() {
                               nomeErro = null;
                               categoriaErro = null;
@@ -1134,12 +1187,14 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                               if (_mainImage == null) {
                                 imagemErro = 'Adicione uma imagem principal.';
                               }
+                            });
 
-                              if (nomeErro == null &&
-                                  categoriaErro == null &&
-                                  imagemErro == null) {
-                                // Aqui você pode chamar a função de salvar, ex:
-                                // salvarDoacao();
+                            // Se tudo estiver correto, chama a função de salvar
+                            if (nomeErro == null &&
+                                categoriaErro == null &&
+                                imagemErro == null) {
+                              try {
+                                await _salvarDoacao(); // chama o backend
                                 showDialog(
                                   context: context,
                                   barrierDismissible: false,
@@ -1155,26 +1210,37 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                                           ).pop(); // fecha o popup
                                           Navigator.pushNamedAndRemoveUntil(
                                             context,
-                                            '/verdoacao', // aqui você coloca a rota da tela VerDoacao
+                                            '/minhasdoacoes', // tela destino
                                             (route) => false,
                                           );
                                         },
                                       ),
                                 );
+                              } catch (e) {
+                                // caso dê erro no backend
+                                showDialog(
+                                  context: context,
+                                  builder:
+                                      (_) => CustomPopup(
+                                        title: "Erro!",
+                                        message:
+                                            "Não foi possível salvar a doação.",
+                                        type: PopupType.error,
+                                        onConfirm:
+                                            () => Navigator.of(context).pop(),
+                                      ),
+                                );
                               }
-                            });
+                            }
                           },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.vermelhoEscuro1,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(24),
                             ),
-                            padding:
-                                EdgeInsets
-                                    .zero, // remove padding extra que desalinhar o texto
+                            padding: EdgeInsets.zero,
                           ),
                           child: Center(
-                            // garante que o texto fique no meio
                             child: Text(
                               'ALTERAR',
                               style: TextStyle(
