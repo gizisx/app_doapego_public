@@ -24,6 +24,16 @@ class _EditarDoacaoState extends State<EditarDoacao> {
   String? nomeErro;
   String? categoriaErro;
 
+  int? _mainImageId;
+  List<int> maisFotosIds = [];
+
+  String? dataDoacaoOriginal;
+  String? statusOriginal;
+  int? ongIdOriginal;
+  String? ongNomeOriginal;
+  String? usuarioNomeOriginal;
+  String? usuarioEmailOriginal;
+
   final TextEditingController nomeController = TextEditingController();
 
   Map<String, dynamic>? categoriaSelecionada; // categoria escolhida (map)
@@ -37,15 +47,12 @@ class _EditarDoacaoState extends State<EditarDoacao> {
   @override
   void initState() {
     super.initState();
-    _loadCategorias().then((_) {
-      _loadDoacao();
-      _loadTudo();
-    });
+    _init();
   }
 
-  Future<void> _loadTudo() async {
-    await _loadCategorias(); // 🔹 garante que categorias já foram carregadas
-    await _loadDoacao(); // 🔹 só depois pega a doação e seta a selecionada
+  Future<void> _init() async {
+    await _loadCategorias();
+    await _loadDoacao();
   }
 
   Future<void> _loadDoacao() async {
@@ -58,31 +65,41 @@ class _EditarDoacaoState extends State<EditarDoacao> {
       final data = jsonDecode(response.body);
 
       setState(() {
+        // Nome e categoria
         nomeController.text = data['nome'];
-
-        // 🔹 Categoria vinda da doação (string)
         final categoriaNome = data['categoriaDoacao'];
-
-        // 🔹 Procura essa categoria na lista carregada
         final encontrada = todasCategorias.firstWhere(
           (cat) => cat['nome'] == categoriaNome,
           orElse: () => {},
         );
-
         if (encontrada.isNotEmpty) {
-          categoriaSelecionada = encontrada; // agora é Map
+          categoriaSelecionada = encontrada;
           categorias = [encontrada['nome']];
         }
 
+        // Guardar valores originais
+        dataDoacaoOriginal = data['dataDoacao'];
+        statusOriginal = data['status'];
+        ongIdOriginal = data['ongId'];
+        ongNomeOriginal = data['ongNome'];
+        usuarioNomeOriginal = data['usuarioNome'];
+        usuarioEmailOriginal = data['usuarioEmail'];
+
         // Imagens
-        final arquivos = data['arquivosDoacao'] as List;
-        _mainImage = arquivos.isNotEmpty ? arquivos[0]['link'] : null;
+        final arquivos = data['arquivosDoacao'] as List<dynamic>? ?? [];
+        _mainImage = arquivos.isNotEmpty ? arquivos[0]['link'] as String : null;
+        _mainImageId = arquivos.isNotEmpty ? arquivos[0]['id'] as int : null;
+
         maisFotosLinks =
             arquivos.length > 1
                 ? arquivos
                     .skip(1)
                     .map<String>((a) => a['link'] as String)
                     .toList()
+                : [];
+        maisFotosIds =
+            arquivos.length > 1
+                ? arquivos.skip(1).map<int>((a) => a['id'] as int).toList()
                 : [];
       });
     } else {
@@ -117,24 +134,82 @@ class _EditarDoacaoState extends State<EditarDoacao> {
   }
 
   Future<void> _salvarDoacao() async {
+    // 🔹 Limpa erros antes de validar
+    setState(() {
+      nomeErro = null;
+      categoriaErro = null;
+      imagemErro = null;
+    });
+
+    // 🔹 Validações
+    if (nomeController.text.trim().isEmpty) {
+      setState(() {
+        nomeErro = "O nome não pode estar vazio";
+      });
+      return;
+    }
+
+    if (categoriaSelecionada == null) {
+      setState(() {
+        categoriaErro = "Selecione uma categoria";
+      });
+      return;
+    }
+
+    if (_mainImage == null || _mainImage!.isEmpty) {
+      setState(() {
+        imagemErro = "Adicione uma imagem principal";
+      });
+      return;
+    }
+
+    // 🔹 Monta o payload com todos os campos do backend
     final body = {
+      "id": widget.doacaoId,
       "nome": nomeController.text.trim(),
-      "categoriaDoacao":
-          categoriaSelecionada!['nome'], // envia só o nome da categoria
-      "imagemPrincipal": _mainImage,
-      "outrasImagens": maisFotosLinks,
+      "dataDoacao": dataDoacaoOriginal ?? "", // valor original da doação
+      "status": statusOriginal ?? "PENDENTE", // valor original ou default
+      "categoriaDoacao": categoriaSelecionada!['nome'],
+      "ongId": ongIdOriginal ?? 0,
+      "ongNome": ongNomeOriginal ?? "",
+      "usuarioNome": usuarioNomeOriginal ?? "",
+      "usuarioEmail": usuarioEmailOriginal ?? "",
+      "arquivosDoacao": [
+        // Imagem principal
+        if (_mainImage != null)
+          {"id": _mainImageId ?? 0, "link": _mainImage!, "tipo": "FOTO"},
+        // Outras imagens
+        for (int i = 0; i < maisFotosLinks.length; i++)
+          {
+            "id": i < maisFotosIds.length ? maisFotosIds[i] : 0,
+            "link": maisFotosLinks[i],
+            "tipo": "FOTO",
+          },
+      ],
     };
 
-    final response = await http.put(
-      Uri.parse('$baseUrl/doacoes/${widget.doacaoId}'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode(body),
-    );
+    // 🔹 Mostra o body no console antes de enviar
+    print("Body do PUT: ${jsonEncode(body)}");
 
-    if (response.statusCode == 200) {
-      print("Doação atualizada com sucesso!");
-    } else {
-      print("Erro ao atualizar: ${response.body}");
+    try {
+      final response = await http.put(
+        Uri.parse('$baseUrl/doacoes/${widget.doacaoId}'),
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode(body),
+      );
+
+      // 🔹 Mostra status e resposta do backend
+      print("Status code: ${response.statusCode}");
+      print("Resposta do backend: ${response.body}");
+
+      if (response.statusCode == 200) {
+        print("✅ Doação atualizada com sucesso!");
+        // Aqui você pode mostrar um alerta ou navegar de volta
+      } else {
+        print("❌ Falha ao atualizar. Verifique os campos obrigatórios.");
+      }
+    } catch (e) {
+      print("❌ Erro ao enviar PUT: $e");
     }
   }
 
