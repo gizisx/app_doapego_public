@@ -62,7 +62,7 @@ class _EditarDoacaoState extends State<EditarDoacao> {
     );
 
     if (response.statusCode == 200) {
-      final data = jsonDecode(response.body);
+      final data = jsonDecode(utf8.decode(response.bodyBytes));
 
       setState(() {
         // Nome e categoria
@@ -175,17 +175,23 @@ class _EditarDoacaoState extends State<EditarDoacao> {
       "usuarioNome": usuarioNomeOriginal ?? "",
       "usuarioEmail": usuarioEmailOriginal ?? "",
       "arquivosDoacao": [
-        // Imagem principal
-        if (_mainImage != null)
-          {"id": _mainImageId ?? 0, "link": _mainImage!, "tipo": "FOTO"},
-        // Outras imagens
-        for (int i = 0; i < maisFotosLinks.length; i++)
-          {
-            "id": i < maisFotosIds.length ? maisFotosIds[i] : 0,
-            "link": maisFotosLinks[i],
-            "tipo": "FOTO",
-          },
-      ],
+  // imagem principal existente
+  if (_mainImage != null)
+    {
+      "id": _mainImageId ?? 0,     // se 0, backend cria novo
+      "link": _mainImage!,
+      "tipo": "FOTO",
+    },
+
+  // outras imagens
+  for (int i = 0; i < maisFotosLinks.length; i++)
+    {
+      "id": i < maisFotosIds.length ? maisFotosIds[i] : 0,
+      "link": maisFotosLinks[i],
+      "tipo": "FOTO",
+    }
+]
+
     };
 
     // 🔹 Mostra o body no console antes de enviar
