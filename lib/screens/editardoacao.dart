@@ -7,6 +7,7 @@ import 'package:app_doapego/widgets/custom_popup.dart';
 import 'package:http/http.dart' as http;
 import '../config.dart';
 import 'dart:convert';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class EditarDoacao extends StatefulWidget {
   final int doacaoId; // id da doação que vai ser editada
@@ -27,6 +28,8 @@ class _EditarDoacaoState extends State<EditarDoacao> {
   int? _mainImageId;
   List<int> maisFotosIds = [];
 
+  DateTime? dataSelecionada;
+  String? statusSelecionado;
   String? dataDoacaoOriginal;
   String? statusOriginal;
   int? ongIdOriginal;
@@ -48,62 +51,59 @@ class _EditarDoacaoState extends State<EditarDoacao> {
   void initState() {
     super.initState();
     _init();
+
+    if (dataDoacaoOriginal != null && dataDoacaoOriginal!.isNotEmpty) {
+      dataSelecionada = DateTime.tryParse(dataDoacaoOriginal!);
+    }
+
+    statusSelecionado = statusOriginal;
   }
 
   Future<void> _init() async {
     await _loadCategorias();
-    await _loadDoacao();
+    await loadDoacao();
   }
 
-  Future<void> _loadDoacao() async {
+  Future<void> loadDoacao() async {
     final response = await http.get(
       Uri.parse('$baseUrl/doacoes/${widget.doacaoId}'),
-      headers: {'Content-Type': 'application/json'},
     );
 
     if (response.statusCode == 200) {
-      final data = jsonDecode(utf8.decode(response.bodyBytes));
+      final Map<String, dynamic> doacao = jsonDecode(response.body);
 
       setState(() {
-        // Nome e categoria
-        nomeController.text = data['nome'];
-        final categoriaNome = data['categoriaDoacao'];
-        final encontrada = todasCategorias.firstWhere(
-          (cat) => cat['nome'] == categoriaNome,
+        nomeController.text = doacao["nome"];
+        dataDoacaoOriginal = doacao["dataDoacao"];
+        statusOriginal = doacao["status"];
+        ongIdOriginal = doacao["ongId"];
+        ongNomeOriginal = doacao["ongNome"];
+        usuarioNomeOriginal = doacao["usuarioNome"];
+        usuarioEmailOriginal = doacao["usuarioEmail"];
+        final nomeCategoria = doacao["categoriaDoacao"];
+        categoriaSelecionada = todasCategorias.firstWhere(
+          (cat) => cat["nome"] == nomeCategoria,
           orElse: () => {},
         );
-        if (encontrada.isNotEmpty) {
-          categoriaSelecionada = encontrada;
-          categorias = [encontrada['nome']];
+        categorias = [nomeCategoria]; // isso garante que o filtro funcione
+
+        if (dataDoacaoOriginal != null && dataDoacaoOriginal!.isNotEmpty) {
+          dataSelecionada = DateTime.tryParse(dataDoacaoOriginal!);
         }
 
-        // Guardar valores originais
-        dataDoacaoOriginal = data['dataDoacao'];
-        statusOriginal = data['status'];
-        ongIdOriginal = data['ongId'];
-        ongNomeOriginal = data['ongNome'];
-        usuarioNomeOriginal = data['usuarioNome'];
-        usuarioEmailOriginal = data['usuarioEmail'];
+        statusSelecionado = statusOriginal;
 
-        // Imagens
-        final arquivos = data['arquivosDoacao'] as List<dynamic>? ?? [];
-        _mainImage = arquivos.isNotEmpty ? arquivos[0]['link'] as String : null;
-        _mainImageId = arquivos.isNotEmpty ? arquivos[0]['id'] as int : null;
-
-        maisFotosLinks =
-            arquivos.length > 1
-                ? arquivos
-                    .skip(1)
-                    .map<String>((a) => a['link'] as String)
-                    .toList()
-                : [];
-        maisFotosIds =
-            arquivos.length > 1
-                ? arquivos.skip(1).map<int>((a) => a['id'] as int).toList()
-                : [];
+        final arquivos = doacao["arquivosDoacao"] as List;
+        if (arquivos.isNotEmpty) {
+          _mainImageId = arquivos[0]["id"];
+          _mainImage = arquivos[0]["link"];
+          maisFotosIds = arquivos.skip(1).map((a) => a["id"] as int).toList();
+          maisFotosLinks =
+              arquivos.skip(1).map((a) => a["link"] as String).toList();
+        }
       });
     } else {
-      print('Erro ao carregar doação');
+      print("Erro ao carregar doação: ${response.statusCode}");
     }
   }
 
@@ -163,39 +163,55 @@ class _EditarDoacaoState extends State<EditarDoacao> {
       return;
     }
 
+    if (dataSelecionada == null || statusSelecionado == null) {
+      print("Erro: data ou status não selecionado.");
+      // Mostra alerta ou impede envio
+      return;
+    }
+
+    if (dataSelecionada == null || statusSelecionado == null) {
+      setState(() {
+        imagemErro = null;
+        nomeErro = null;
+        categoriaErro = null;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            "Preencha a data e o status da doação antes de salvar.",
+          ),
+        ),
+      );
+      return;
+    }
+
     // 🔹 Monta o payload com todos os campos do backend
     final body = {
       "id": widget.doacaoId,
-      "nome": nomeController.text.trim(),
-      "dataDoacao": dataDoacaoOriginal ?? "", // valor original da doação
-      "status": statusOriginal ?? "PENDENTE", // valor original ou default
-      "categoriaDoacao": categoriaSelecionada!['nome'],
-      "ongId": ongIdOriginal ?? 0,
-      "ongNome": ongNomeOriginal ?? "",
-      "usuarioNome": usuarioNomeOriginal ?? "",
-      "usuarioEmail": usuarioEmailOriginal ?? "",
+      "nome": nomeController.text,
+      "dataDoacao": dataSelecionada!.toIso8601String().split('T')[0],
+      "status": statusSelecionado!,
+      "categoriaDoacao": categoriaSelecionada?["nome"],
+      "ongId": ongIdOriginal,
       "arquivosDoacao": [
-  // imagem principal existente
-  if (_mainImage != null)
-    {
-      "id": _mainImageId ?? 0,     // se 0, backend cria novo
-      "link": _mainImage!,
-      "tipo": "FOTO",
-    },
-
-  // outras imagens
-  for (int i = 0; i < maisFotosLinks.length; i++)
-    {
-      "id": i < maisFotosIds.length ? maisFotosIds[i] : 0,
-      "link": maisFotosLinks[i],
-      "tipo": "FOTO",
-    }
-]
-
+        if (_mainImageId != null)
+          {"id": _mainImageId, "link": _mainImage, "tipo": "FOTO"},
+        ...maisFotosIds.asMap().entries.map((entry) {
+          final index = entry.key;
+          final id = entry.value;
+          final link = maisFotosLinks[index];
+          return {"id": id, "link": link, "tipo": "FOTO"};
+        }).toList(),
+      ],
     };
 
     // 🔹 Mostra o body no console antes de enviar
     print("Body do PUT: ${jsonEncode(body)}");
+    if (dataSelecionada == null || statusSelecionado == null) {
+      print("Campos obrigatórios não preenchidos");
+      return;
+    }
 
     try {
       final response = await http.put(
@@ -219,27 +235,57 @@ class _EditarDoacaoState extends State<EditarDoacao> {
     }
   }
 
+  Future<String?> _uploadImagem(XFile file) async {
+    try {
+      final supabase = Supabase.instance.client;
+
+      // Nome único para não sobrescrever arquivos no bucket
+      final fileName = '${DateTime.now().millisecondsSinceEpoch}_${file.name}';
+
+      // Lê os bytes do XFile
+      final bytes = await file.readAsBytes();
+
+      // Faz upload (aqui usamos bytes em vez de File)
+      await supabase.storage.from('tcc-images').uploadBinary(fileName, bytes);
+
+      // Retorna a URL pública
+      final publicUrl = supabase.storage
+          .from('tcc-images')
+          .getPublicUrl(fileName);
+
+      return publicUrl;
+    } catch (e) {
+      print("Erro ao enviar imagem: $e");
+      return null;
+    }
+  }
+
   final ImagePicker _picker = ImagePicker();
 
   Future<void> _selecionarImagemPrincipal() async {
-    XFile? pickedFile = await ImagePicker().pickImage(
-      source: ImageSource.gallery,
-    );
+    XFile? pickedFile = await _picker.pickImage(source: ImageSource.gallery);
 
     if (pickedFile != null) {
-      setState(() {
-        _mainImage = pickedFile.path; // _mainImage é String? → funciona
-      });
+      final uploadedUrl = await _uploadImagem(pickedFile);
+      if (uploadedUrl != null) {
+        setState(() {
+          _mainImage = uploadedUrl; // Agora é um link válido!
+        });
+      }
     }
   }
 
   Future<void> _adicionarMaisFotos(StateSetter dialogSetState) async {
     final List<XFile> pickedFiles = await _picker.pickMultiImage();
     if (pickedFiles.isNotEmpty) {
-      dialogSetState(() {
-        // Adiciona os caminhos (path) das imagens na lista de String
-        maisFotosLinks.addAll(pickedFiles.map((file) => file.path));
-      });
+      for (var file in pickedFiles) {
+        final uploadedUrl = await _uploadImagem(file);
+        if (uploadedUrl != null) {
+          dialogSetState(() {
+            maisFotosLinks.add(uploadedUrl); // salva a URL pública
+          });
+        }
+      }
     }
   }
 
@@ -255,10 +301,12 @@ class _EditarDoacaoState extends State<EditarDoacao> {
       source: ImageSource.gallery,
     );
     if (pickedFile != null) {
-      dialogSetState(() {
-        // Atualiza o caminho da imagem na lista
-        maisFotosLinks[index] = pickedFile.path;
-      });
+      final uploadedUrl = await _uploadImagem(pickedFile);
+      if (uploadedUrl != null) {
+        dialogSetState(() {
+          maisFotosLinks[index] = uploadedUrl;
+        });
+      }
     }
   }
 
