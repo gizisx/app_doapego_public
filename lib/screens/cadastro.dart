@@ -1,7 +1,12 @@
 // lib/screens/register_screen.dart
 import 'package:app_doapego/utils/colors.dart';
+import 'package:app_doapego/services/authservice.dart'; // Service para cadastro de usuário
+import 'package:app_doapego/utils/unformat.dart'; // Funções para desformatar CPF e CEP
+import 'package:app_doapego/config.dart'; // baseUrl do backend
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http; // Para acordar o backend
+
 
 class Cadastro extends StatefulWidget {
   const Cadastro({super.key});
@@ -150,6 +155,7 @@ class _CadastroState extends State<Cadastro> {
   String? _bairroErro;
   String? _logradouroErro;
   String? _numeroErro;
+  bool _carregando = false; // Controla o estado de loading do botão
 
   bool isEmailValid(String email) {
     return RegExp(r"^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$").hasMatch(email);
@@ -198,6 +204,111 @@ class _CadastroState extends State<Cadastro> {
       fillColor: Colors.white,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
     );
+  }
+
+
+
+  // Acorda o backend hibernando
+  Future<void> _acordarBackend() async {
+    try {
+      print('Acordando backend...');
+      await http.get(Uri.parse('$baseUrl/usuarios'));
+      print('Backend acordado!');
+    } catch (e) {
+      print('Erro ao acordar backend: $e');
+    }
+  }
+
+  Future<void> _cadastrarUsuario() async {
+    print('Botão clicado - iniciando cadastro'); // Debug
+    
+    // Acorda o backend primeiro
+    await _acordarBackend();
+    
+    // Aguarda 3 segundos para o backend acordar
+    await Future.delayed(const Duration(seconds: 3));
+
+    setState(() {
+      _nomeErro = nomeController.text.isEmpty ? 'Informe seu nome' : null;
+      _emailErro = emailController.text.isEmpty
+          ? 'Informe seu e-mail'
+          : (!isEmailValid(emailController.text) ? 'E-mail inválido' : null);
+      _cpfErro = cpfController.text.isEmpty
+          ? 'Informe o CPF'
+          : (!isCpfValido(cpfController.text) ? 'CPF inválido' : null);
+      _senhaErro = senhaController.text.isEmpty
+          ? 'Informe a senha'
+          : (senhaController.text.length < 6 || senhaController.text.length > 20
+              ? 'Senha deve ter entre 6 e 20 caracteres'
+              : null);
+      _cepErro = validarCep(cepController.text);
+      _estadoErro = estadoController.text.isEmpty ? 'Informe o Estado' : null;
+      _cidadeErro = cidadeController.text.isEmpty ? 'Informe a Cidade' : null;
+      _bairroErro = bairroController.text.isEmpty ? 'Informe o Bairro' : null;
+      _logradouroErro = logradouroController.text.isEmpty ? 'Informe o Logradouro' : null;
+      _numeroErro = numeroController.text.isEmpty ? 'Informe o Número' : null;
+    });
+
+    if (_nomeErro != null ||
+        _emailErro != null ||
+        _cpfErro != null ||
+        _senhaErro != null ||
+        _cepErro != null ||
+        _estadoErro != null ||
+        _cidadeErro != null ||
+        _bairroErro != null ||
+        _logradouroErro != null ||
+        _numeroErro != null) {
+      return;
+    }
+
+    setState(() => _carregando = true);
+
+    try {
+      final userData = {
+        'nome': nomeController.text.trim(), // Nome limpo (sem espaços extras)
+        'email': emailController.text.trim(), // Email limpo
+        'senha': senhaController.text, // Senha como digitada
+        'cpf': removeCpfFormat(cpfController.text), // CPF DESFORMATADO (sem pontos e traço)
+        'ativo': true, // Usuário ativo por padrão
+        'cep': removeCepFormat(cepController.text), // CEP DESFORMATADO (sem traço)
+        'estado': estadoController.text.trim(), // Estado limpo
+        'cidade': cidadeController.text.trim(), // Cidade limpa
+        'bairro': bairroController.text.trim(), // Bairro limpo
+        'logradouro': logradouroController.text.trim(), // Logradouro limpo
+        'numero': numeroController.text.trim(), // Número limpo
+        'complemento': complementoController.text.trim().isEmpty
+            ? null // Se vazio, envia null
+            : complementoController.text.trim(), // Senão envia o texto limpo
+      };
+
+      final erro = await AuthService.registerUser(userData); // Chama o service para cadastrar
+
+      if (erro == null) { // Se não houve erro (cadastro deu certo)
+        if (mounted) { // Verifica se o widget ainda está na tela
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Cadastro realizado com sucesso!'),
+              backgroundColor: Colors.green, // Snackbar verde para sucesso
+            ),
+          );
+          Navigator.pushReplacementNamed(context, '/login'); // Vai para tela de login
+        }
+      } else { // Se houve erro
+        if (mounted) { // Verifica se o widget ainda está na tela
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(erro), // Mostra a mensagem de erro
+              backgroundColor: Colors.red, // Snackbar vermelho para erro
+            ),
+          );
+        }
+      }
+    } finally { // Sempre executa, mesmo se der erro
+      if (mounted) { // Verifica se o widget ainda está na tela
+        setState(() => _carregando = false); // Para o loading
+      }
+    }
   }
 
   @override
@@ -274,7 +385,7 @@ class _CadastroState extends State<Cadastro> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SizedBox(height: 4), // topo
+                    const SizedBox(height: 4),
                     Text('Nome completo', style: labelStyle),
                     const SizedBox(height: 8),
                     Center(
@@ -337,12 +448,12 @@ class _CadastroState extends State<Cadastro> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 4), // base
+                    const SizedBox(height: 4),
                   ],
                 ),
               ),
 
-              const SizedBox(height: 24), // entre caixas
+              const SizedBox(height: 24),
               // SEGUNDA CAIXA
               Container(
                 padding: const EdgeInsets.all(16),
@@ -365,7 +476,7 @@ class _CadastroState extends State<Cadastro> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SizedBox(height: 4), // topo
+                    const SizedBox(height: 4),
                     Text('CEP', style: labelStyle),
                     const SizedBox(height: 8),
                     Center(
@@ -477,7 +588,7 @@ class _CadastroState extends State<Cadastro> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 4), // base
+                    const SizedBox(height: 4),
                   ],
                 ),
               ),
@@ -490,67 +601,7 @@ class _CadastroState extends State<Cadastro> {
                   width: buttonWidth,
                   height: 48,
                   child: ElevatedButton(
-                    onPressed: () {
-                      setState(() {
-                        _nomeErro =
-                            nomeController.text.isEmpty
-                                ? 'Informe seu nome'
-                                : null;
-                        _emailErro =
-                            emailController.text.isEmpty
-                                ? 'Informe seu e-mail'
-                                : (!isEmailValid(emailController.text)
-                                    ? 'E-mail inválido'
-                                    : null);
-                        _cpfErro =
-                            cpfController.text.isEmpty
-                                ? 'Informe o CPF'
-                                : (!isCpfValido(cpfController.text)
-                                    ? 'CPF inválido'
-                                    : null);
-                        _senhaErro =
-                            senhaController.text.isEmpty
-                                ? 'Informe a senha'
-                                : (senhaController.text.length < 6 ||
-                                        senhaController.text.length > 20
-                                    ? 'Senha deve ter entre 6 e 20 caracteres'
-                                    : null);
-                        _cepErro = validarCep(cepController.text);
-                        _estadoErro =
-                            estadoController.text.isEmpty
-                                ? 'Informe o Estado'
-                                : null;
-                        _cidadeErro =
-                            cidadeController.text.isEmpty
-                                ? 'Informe a Cidade'
-                                : null;
-                        _bairroErro =
-                            bairroController.text.isEmpty
-                                ? 'Informe o Bairro'
-                                : null;
-                        _logradouroErro =
-                            logradouroController.text.isEmpty
-                                ? 'Informe o Logradouro'
-                                : null;
-                        _numeroErro =
-                            numeroController.text.isEmpty
-                                ? 'Informe o Número'
-                                : null;
-                      });
-
-                      if (_nomeErro == null &&
-                          _emailErro == null &&
-                          _cpfErro == null &&
-                          _senhaErro == null &&
-                          _cepErro == null &&
-                          _estadoErro == null &&
-                          _cidadeErro == null &&
-                          _bairroErro == null &&
-                          _logradouroErro == null &&
-                          _numeroErro == null) {
-                        Navigator.pushNamed(context, '/home');
-                      }
-                    },
+                    onPressed: _carregando ? null : _cadastrarUsuario, // Desabilita botão durante loading
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.vermelhoEscuro1,
                       shape: RoundedRectangleBorder(
@@ -558,16 +609,25 @@ class _CadastroState extends State<Cadastro> {
                       ),
                       padding: const EdgeInsets.symmetric(vertical: 0),
                     ),
-                    child: const Text(
-                      'CADASTRAR',
-                      style: TextStyle(
-                        fontFamily: 'Poppins',
-                        fontSize: 20,
-                        height: 1.2,
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+                    child: _carregando
+                        ? const SizedBox( // Se carregando, mostra loading
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              color: Colors.white, // Loading branco
+                              strokeWidth: 2,
+                            ),
+                          )
+                        : const Text( // Senão mostra o texto do botão
+                            'CADASTRAR',
+                            style: TextStyle(
+                              fontFamily: 'Poppins',
+                              fontSize: 20,
+                              height: 1.2,
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                   ),
                 ),
               ),

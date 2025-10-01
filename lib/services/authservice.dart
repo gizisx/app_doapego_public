@@ -77,24 +77,34 @@ class AuthService {
   // Cadastrar usuário - DESFORMATAR dados antes de enviar
   static Future<String?> registerUser(Map<String, dynamic> userData) async {
     try {
-      // Desformatar telefone se existir
-      if (userData['telefone'] != null) {
-        userData['telefone'] = removePhoneFormat(userData['telefone']);
-      }
-
+      print('=== CADASTRO DEBUG ===');
+      print('URL: $baseUrl/usuarios');
+      print('Dados enviados: ${jsonEncode(userData)}');
+      
       final response = await http.post(
-        Uri.parse('$baseUrl/usuarios'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode(userData),
+        Uri.parse('$baseUrl/usuarios'), // Usa $baseUrl do config.dart conforme orientação da chefe
+        headers: {'Content-Type': 'application/json'}, // Header obrigatório para JSON
+        body: jsonEncode(userData), // Converte Map para JSON
       );
 
+      print('Status Code: ${response.statusCode}');
+      print('Response Body: ${response.body}');
+      print('=== FIM DEBUG ===');
+
       if (response.statusCode == 201 || response.statusCode == 200) {
-        return null; // Sucesso
+        return null; // Sucesso - retorna null quando dá certo
+      } else if (response.statusCode == 400) {
+        return 'Dados inválidos. Verifique as informações.'; // Erro de validação
+      } else if (response.statusCode == 409) {
+        return 'E-mail ou CPF já cadastrado.'; // Conflito - dados duplicados
+      } else if (response.statusCode == 500) {
+        return 'Erro interno do servidor. O backend pode estar hibernando. Tente novamente em alguns segundos.'; // Erro 500 - backend hibernando
       } else {
-        return 'Erro ao cadastrar usuário: ${response.statusCode}';
+        return 'Erro ao cadastrar usuário: ${response.statusCode}'; // Outros erros
       }
     } catch (e) {
-      return 'Erro na conexão: $e';
+      debugPrint('Erro na requisição: $e'); // Log de erro de conexão
+      return 'Erro na conexão: $e'; // Erro de rede/conexão
     }
   }
 }
