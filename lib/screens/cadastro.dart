@@ -1,11 +1,12 @@
 // lib/screens/register_screen.dart
 import 'package:app_doapego/utils/colors.dart';
-import 'package:app_doapego/services/authservice.dart'; // Service para cadastro de usuário
-import 'package:app_doapego/utils/unformat.dart'; // Funções para desformatar CPF e CEP
-import 'package:app_doapego/config.dart'; // baseUrl do backend
+import 'package:app_doapego/services/authservice.dart';
+import 'package:app_doapego/services/validation_service.dart';
+import 'package:app_doapego/utils/unformat.dart';
+import 'package:app_doapego/config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:http/http.dart' as http; // Para acordar o backend
+import 'package:http/http.dart' as http;
 
 
 class Cadastro extends StatefulWidget {
@@ -161,16 +162,30 @@ class _CadastroState extends State<Cadastro> {
     return RegExp(r"^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$").hasMatch(email);
   }
 
-  bool isCpfValido(String cpf) {
-    final digits = cpf.replaceAll(RegExp(r'\D'), '');
-    return digits.length == 11;
+  Future<void> _validarCpf() async {
+    if (cpfController.text.isEmpty) return;
+    
+    final valido = await ValidationService.validarCpf(cpfController.text);
+    setState(() {
+      _cpfErro = valido ? null : 'CPF inválido';
+    });
   }
 
-  String? validarCep(String cep) {
-    final digits = cep.replaceAll(RegExp(r'\D'), '');
-    if (digits.isEmpty) return 'Informe o CEP';
-    if (digits.length != 8) return 'CEP inválido';
-    return null;
+  Future<void> _buscarCep() async {
+    if (cepController.text.length < 9) return;
+    
+    final endereco = await ValidationService.buscarCep(cepController.text);
+    if (endereco != null) {
+      setState(() {
+        estadoController.text = endereco['estado']!;
+        cidadeController.text = endereco['cidade']!;
+        bairroController.text = endereco['bairro']!;
+        logradouroController.text = endereco['logradouro']!;
+        _cepErro = null;
+      });
+    } else {
+      setState(() => _cepErro = 'CEP não encontrado');
+    }
   }
 
   InputDecoration fieldDecoration(String hint, {String? erro}) {
@@ -233,15 +248,13 @@ class _CadastroState extends State<Cadastro> {
       _emailErro = emailController.text.isEmpty
           ? 'Informe seu e-mail'
           : (!isEmailValid(emailController.text) ? 'E-mail inválido' : null);
-      _cpfErro = cpfController.text.isEmpty
-          ? 'Informe o CPF'
-          : (!isCpfValido(cpfController.text) ? 'CPF inválido' : null);
+      _cpfErro = cpfController.text.isEmpty ? 'Informe o CPF' : _cpfErro;
       _senhaErro = senhaController.text.isEmpty
           ? 'Informe a senha'
           : (senhaController.text.length < 6 || senhaController.text.length > 20
               ? 'Senha deve ter entre 6 e 20 caracteres'
               : null);
-      _cepErro = validarCep(cepController.text);
+      _cepErro = cepController.text.isEmpty ? 'Informe o CEP' : _cepErro;
       _estadoErro = estadoController.text.isEmpty ? 'Informe o Estado' : null;
       _cidadeErro = cidadeController.text.isEmpty ? 'Informe a Cidade' : null;
       _bairroErro = bairroController.text.isEmpty ? 'Informe o Bairro' : null;
@@ -412,6 +425,9 @@ class _CadastroState extends State<Cadastro> {
                           style: inputStyle,
                           keyboardType: TextInputType.number,
                           inputFormatters: [CpfInputFormatter()],
+                          onChanged: (value) {
+                            if (value.length == 14) _validarCpf();
+                          },
                           decoration: fieldDecoration(
                             '___.___.___-__',
                             erro: _cpfErro,
@@ -487,6 +503,9 @@ class _CadastroState extends State<Cadastro> {
                           style: inputStyle,
                           keyboardType: TextInputType.number,
                           inputFormatters: [CepInputFormatter()],
+                          onChanged: (value) {
+                            if (value.length == 9) _buscarCep();
+                          },
                           decoration: fieldDecoration(
                             '00000-000',
                             erro: _cepErro,
