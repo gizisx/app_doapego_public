@@ -53,15 +53,24 @@ class DonationService {
   ) async {
     try {
       final token = await AuthService.getToken();
-      
+
       // DESFORMATAR telefone antes de enviar
       if (donation['telefoneContato'] != null) {
-        donation['telefoneContato'] = removePhoneFormat(donation['telefoneContato']);
+        donation['telefoneContato'] = removePhoneFormat(
+          donation['telefoneContato'],
+        );
       }
-      
-      // Garantir que statusDoacao seja ANALISE (conforme especificação)
-      donation['statusDoacao'] = BackendEnums.statusDoacaoAnalise;
-      
+
+      // Garantir que status seja ANALISE (conforme especificação do backend)
+      donation['status'] = "ANALISE";
+
+      // Ajustar data para enviar só a parte da data (yyyy-MM-dd)
+      if (donation['dataDoacao'] != null) {
+        final data = DateTime.parse(donation['dataDoacao'].toString());
+        donation['dataDoacao'] =
+            "${data.year.toString().padLeft(4, '0')}-${data.month.toString().padLeft(2, '0')}-${data.day.toString().padLeft(2, '0')}";
+      }
+
       final response = await http.post(
         Uri.parse('$baseUrl/doacoes'),
         headers: {

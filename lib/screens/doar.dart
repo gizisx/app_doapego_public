@@ -19,6 +19,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:app_doapego/widgets/upload_foto.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
 import 'package:mime/mime.dart';
+import 'package:intl/intl.dart';
 
 class Doar extends StatefulWidget {
   const Doar({super.key});
@@ -323,11 +324,7 @@ class _CriarDoacaoPageState extends State<Doar> {
       debugPrint('📸 URL pública da imagem: $resultUrl');
 
       final arquivosDoacao = [
-        {
-          "id": null, // ou algum valor se já existir
-          "link": resultUrl,
-          "tipo": "FOTO",
-        },
+        {"link": resultUrl, "tipo": "FOTO"},
       ];
 
       // Pega só o nome da categoria
@@ -336,6 +333,8 @@ class _CriarDoacaoPageState extends State<Doar> {
                   categoriasSelecionadas.first != null)
               ? categoriasSelecionadas.first['nome'].toString()
               : "Sem categoria";
+
+      final dataFormatada = DateFormat('yyyy-MM-dd').format(DateTime.now());
 
       final donationData = {
         "nome": nomeController.text.trim(),
@@ -945,13 +944,13 @@ class _CriarDoacaoPageState extends State<Doar> {
                                 SizedBox(width: screenWidth * 0.02),
                                 DropdownButtonHideUnderline(
                                   child: DropdownButton<Map<String, dynamic>>(
-                                    value: null,
+                                    value:
+                                        null, // sempre null → não tenta achar item selecionado
                                     icon: Icon(
                                       Icons.arrow_drop_down,
                                       color: AppColors.cinzaClaro,
                                       size: screenWidth * 0.06,
                                     ),
-                                    underline: const SizedBox.shrink(),
                                     onChanged: (categoria) {
                                       if (categoriasSelecionadas.isEmpty) {
                                         setState(() {
@@ -973,40 +972,26 @@ class _CriarDoacaoPageState extends State<Doar> {
                                                     () =>
                                                         Navigator.of(
                                                           context,
-                                                        ).pop(), // fecha o popup
-                                                onCancel:
-                                                    () =>
-                                                        Navigator.of(
-                                                          context,
-                                                        ).pop(), // opcional, fecha também
+                                                        ).pop(),
                                               ),
                                         );
                                       }
                                     },
                                     items:
-                                        categorias
-                                            .where(
-                                              (cat) =>
-                                                  !categoriasSelecionadas
-                                                      .contains(cat),
-                                            )
-                                            .map((categoria) {
-                                              return DropdownMenuItem<
-                                                Map<String, dynamic>
-                                              >(
-                                                value: categoria,
-                                                child: Text(
-                                                  categoria['nome'] ??
-                                                      'Sem nome',
-                                                  style: TextStyle(
-                                                    fontFamily: 'Poppins',
-                                                    fontSize:
-                                                        screenWidth * 0.04,
-                                                  ),
-                                                ),
-                                              );
-                                            })
-                                            .toList(),
+                                        categorias.map((categoria) {
+                                          return DropdownMenuItem<
+                                            Map<String, dynamic>
+                                          >(
+                                            value: categoria,
+                                            child: Text(
+                                              categoria['nome'] ?? 'Sem nome',
+                                              style: TextStyle(
+                                                fontFamily: 'Poppins',
+                                                fontSize: screenWidth * 0.04,
+                                              ),
+                                            ),
+                                          );
+                                        }).toList(),
                                   ),
                                 ),
                               ],
