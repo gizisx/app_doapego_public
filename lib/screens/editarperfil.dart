@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 import 'package:flutter/foundation.dart' show Uint8List, kIsWeb;
 
+
 class EditarPerfilPage extends StatefulWidget {
   final String nome;
   final String email;

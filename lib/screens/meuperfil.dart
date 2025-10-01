@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
+import 'dart:typed_data';
 import 'package:app_doapego/utils/colors.dart';
 import 'package:app_doapego/screens/editarperfil.dart';
 import 'package:app_doapego/utils/custom_bottom_navbar.dart';
+import 'package:app_doapego/services/authservice.dart';
 import '../config.dart';
 
 class Usuario {
@@ -12,6 +14,7 @@ class Usuario {
   final String email;
   final String telefone;
   final String fotoPerfil;
+  final String cpf;
   final String cep;
   final String estado;
   final String cidade;
@@ -26,6 +29,7 @@ class Usuario {
     required this.email,
     required this.telefone,
     required this.fotoPerfil,
+    required this.cpf,
     required this.cep,
     required this.estado,
     required this.cidade,
@@ -49,11 +53,12 @@ class Usuario {
       numero: json['numero'] ?? '',
       logradouro: json['logradouro'] ?? '',
       complemento: json['complemento'] ?? '',
+      cpf: json['cpf'] ?? '', 
     );
   }
 
   String get enderecoCompleto {
-    return "$logradouro, $numero ${complemento.isNotEmpty ? complemento : ''}, "
+    return "$logradouro, $numero, ${complemento.isNotEmpty ? complemento : ''}, "
         "$bairro, $cidade/$estado - $cep";
   }
 }
@@ -78,21 +83,51 @@ class _MeuPerfilState extends State<MeuPerfil> {
 
   Future<void> _carregarDadosUsuario() async {
     try {
+      final isLoggedIn = await AuthService.isLoggedIn();
+      
+      if (!isLoggedIn) {
+        print('DEBUG: Usuário não está logado, redirecionando para login');
+        if (mounted) {
+          Navigator.pushReplacementNamed(context, '/login');
+        }
+        return;
+      }
+      
+      final userId = await AuthService.getUserId();
+      final token = await AuthService.getToken();
+      
+      print('DEBUG: userId = $userId');
+      print('DEBUG: token = $token');
+
+      final url = '$baseUrl/usuarios/$userId';
+      print('DEBUG: URL = $url');
+      
       final response = await http.get(
-        Uri.parse('${baseUrl}/usuario/perfil'),
-        headers: {'Content-Type': 'application/json'},
+        Uri.parse(url),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
       );
 
+      print('DEBUG: Status Code = ${response.statusCode}');
+      print('DEBUG: Response Body = ${response.body}');
+
       if (response.statusCode == 200) {
-        final data = json.decode(response.body);
+        final decodedBody = utf8.decode(response.bodyBytes);
+        final data = json.decode(decodedBody);
+        print('DEBUG: Dados decodificados = $data');
         setState(() {
           _usuario = Usuario.fromJson(data);
           _isLoading = false;
         });
+        print('DEBUG: Usuario carregado: ${_usuario?.nome}');
       } else {
+        print('DEBUG: Erro na requisição: ${response.statusCode}');
         setState(() => _isLoading = false);
       }
     } catch (e) {
+      print('DEBUG: Exceção capturada: $e');
       setState(() => _isLoading = false);
     }
   }
@@ -118,7 +153,7 @@ class _MeuPerfilState extends State<MeuPerfil> {
           nome: _usuario!.nome,
           email: _usuario!.email,
           telefone: _usuario!.telefone,
-          cpf: "",
+          cpf: _usuario!.cpf,
           endereco: _usuario!.enderecoCompleto,
         ),
       ),
@@ -131,6 +166,7 @@ class _MeuPerfilState extends State<MeuPerfil> {
           nome: resultado['nome'] ?? _usuario!.nome,
           email: resultado['email'] ?? _usuario!.email,
           telefone: resultado['telefone'] ?? _usuario!.telefone,
+          cpf: resultado['cpf'] ?? _usuario!.cpf,
           fotoPerfil: _usuario!.fotoPerfil,
           cep: _usuario!.cep,
           estado: _usuario!.estado,

@@ -62,6 +62,18 @@ class AuthService {
     return prefs.getInt('userId');
   }
 
+  static Future<bool> isLoggedIn() async {
+    final token = await getToken();
+    final userId = await getUserId();
+    return token != null && userId != null;
+  }
+
+  static Future<void> logout() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('jwt_token');
+    await prefs.remove('userId');
+  }
+
   // Cadastrar usuário - DESFORMATAR dados antes de enviar
   static Future<String?> registerUser(Map<String, dynamic> userData) async {
     try {
