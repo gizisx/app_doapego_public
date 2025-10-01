@@ -159,6 +159,10 @@ class _MeuPerfilState extends State<MeuPerfil> {
       ),
     );
 
+    if (resultado == true) {
+    _carregarDadosUsuario(); // recarrega
+  }
+
     if (resultado != null && resultado is Map<String, String>) {
       setState(() {
         _usuario = Usuario(

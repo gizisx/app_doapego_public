@@ -329,7 +329,7 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
             type: PopupType.success,
             onConfirm: () {
               Navigator.of(context).pop(); // fecha o popup
-              Navigator.pop(context); // volta pra tela anterior
+              Navigator.pop(context, true); // volta pra tela anterior
             },
           ),
     );
