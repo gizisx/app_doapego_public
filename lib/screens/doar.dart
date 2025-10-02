@@ -52,6 +52,8 @@ class _CriarDoacaoPageState extends State<Doar> {
 
   int? categoriaSelecionada;
   int? ongSelecionada;
+int? enderecoOngSelecionado;
+
 
   bool carregandoCategorias = true;
   bool carregandoOngs = true;
@@ -229,201 +231,106 @@ class _CriarDoacaoPageState extends State<Doar> {
   }
 
   Future<void> _validarEEnviar() async {
-    setState(() => _isLoading = true);
+  setState(() => _isLoading = true);
 
-    // Validar campos
-    _showCategoriaError = categoriasSelecionadas.isEmpty;
-    _showOngError = ongSelecionada == null;
-    _showNomeError = nomeController.text.trim().isEmpty;
-    imagemErro =
-        _imagemBytes != null ? null : 'Por favor, selecione uma imagem.';
+  // Validar campos obrigatórios
+_showCategoriaError = categoriaSelecionada == null;
+  _showOngError = ongSelecionada == null;
+  _showNomeError = nomeController.text.trim().isEmpty;
+  imagemErro = _imagemBytes != null ? null : 'Por favor, selecione uma imagem.';
 
-    if (_showCategoriaError ||
-        _showOngError ||
-        _showNomeError ||
-        imagemErro != null) {
-      setState(() => _isLoading = false);
-      return;
-    }
-
-    final isFormValid = _formKey.currentState?.validate() ?? false;
-    if (!isFormValid) {
-      setState(() => _isLoading = false);
-      return;
-    }
-
-    final token = await AuthService.getToken();
-    if (token == null) {
-      setState(() => _isLoading = false);
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder:
-            (_) => CustomPopup(
-              title: "Erro!",
-              message:
-                  "Não foi possível identificar o usuário logado. Faça login novamente.",
-              type: PopupType.error,
-              onConfirm: () => Navigator.of(context).pop(),
-            ),
-      ); // popup erro usuário não logado
-      return;
-    }
-
-    final decoded = JwtDecoder.decode(token);
-    final idDoUsuarioLogado = decoded['id'];
-    // tenta pegar nome/email via API, porque token pode não ter
-    String? nomeDoUsuarioLogado;
-    String? usuarioLogadoEmail;
-    try {
-      final respUser = await http.get(
-        Uri.parse('$baseUrl/usuarios/$idDoUsuarioLogado'),
-        headers: {
-          'Authorization': 'Bearer $token',
-          'Content-Type': 'application/json',
-        },
-      );
-      if (respUser.statusCode == 200) {
-        final userMap = jsonDecode(respUser.body);
-        nomeDoUsuarioLogado = userMap['nome'];
-        usuarioLogadoEmail = userMap['email'];
-      } else {
-        nomeDoUsuarioLogado = '';
-        usuarioLogadoEmail = '';
-      }
-    } catch (_) {
-      nomeDoUsuarioLogado = '';
-      usuarioLogadoEmail = '';
-    }
-
-    final nomeDaOng =
-        ongs.firstWhere(
-          (ong) => ong['id'] == ongSelecionada,
-          orElse: () => {'nome': 'ONG desconhecida'},
-        )['nome'];
-
-    try {
-      final timestamp = DateTime.now().millisecondsSinceEpoch;
-      String extension = 'jpg';
-      final mimeType = lookupMimeType('', headerBytes: _imagemBytes!);
-      if (mimeType != null) {
-        extension = mimeType.split('/').last;
-        if (extension == 'jpeg') extension = 'jpg';
-      }
-
-      final fileName = 'tcc-images/$idDoUsuarioLogado/$timestamp.$extension';
-      debugPrint('📸 Nome do arquivo: $fileName');
-
-      await Supabase.instance.client.storage
-          .from('tcc-images')
-          .uploadBinary(fileName, _imagemBytes!);
-
-      final resultUrl = Supabase.instance.client.storage
-          .from('tcc-images')
-          .getPublicUrl(fileName);
-      debugPrint('📸 URL pública da imagem: $resultUrl');
-
-      final arquivosDoacao = [
-        {"link": resultUrl, "tipo": "FOTO"},
-      ];
-
-      // Pega só o nome da categoria
-      final categoria =
-          (categoriasSelecionadas.isNotEmpty &&
-                  categoriasSelecionadas.first != null)
-              ? categoriasSelecionadas.first['nome'].toString()
-              : "Sem categoria";
-
-      final dataFormatada = DateFormat('yyyy-MM-dd').format(DateTime.now());
-
-      final donationData = {
-        "nome": nomeController.text.trim(),
-        "dataDoacao": DateTime.now().toIso8601String(),
-        "status": "ANALISE",
-        "categoriaDoacao": categoria, // agora é string
-        "ongId": ongSelecionada,
-        "ongNome": nomeDaOngSelecionada ?? "",
-        "usuarioNome": nomeDoUsuarioLogado,
-        "usuarioEmail": usuarioLogadoEmail,
-        "arquivosDoacao": arquivosDoacao,
-      };
-
-      final jsonToSend = jsonEncode(donationData);
-      print("📤 JSON que vai pro backend: $jsonToSend");
-      print("📤 JSON enviado pro backend: $jsonToSend");
-
-      print("📦 Categoria enviada: ${categoriasSelecionadas}");
-      print(
-        "📦 Categoria escolhida: ${categoriasSelecionadas.isNotEmpty ? categoriasSelecionadas.first : "Sem categoria"}",
-      );
-      print("📦 DonationData: $donationData");
-
-      // Antes de enviar para a API
-      debugPrint('📦 Dados da doação que será enviada:');
-      debugPrint('Nome do brinquedo: ${nomeController.text.trim()}');
-      debugPrint('Status: ANALISE');
-      debugPrint('Categoria enviada: $categoria');
-      debugPrint(
-        'ONG ID: ${ongSelecionada}, Nome da ONG: $nomeDaOngSelecionada',
-      );
-      debugPrint(
-        'Usuario ID: $idDoUsuarioLogado, Nome: $nomeDoUsuarioLogado, Email: $usuarioLogadoEmail',
-      );
-      debugPrint('URL da imagem: $resultUrl');
-
-      final response = await DonationService.createDonation(donationData);
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        final created = jsonDecode(response.body);
-        final doacaoId = created['id'];
-        debugPrint('🆔 ID da doação criada: $doacaoId');
-        showDialog(
-          context: context,
-          barrierDismissible: false,
-          builder:
-              (_) => CustomPopup(
-                title: "Sucesso!",
-                message:
-                    "Solicitação de doação feita com sucesso! Aguarde a aprovação da ONG.",
-                type: PopupType.success,
-                onConfirm: () {
-                  Navigator.of(context).pop();
-                  Navigator.pushReplacementNamed(context, '/minhasdoacoes');
-                },
-              ),
-        ); // popup sucesso
-      } else {
-        debugPrint(
-          'Erro ao criar doação: ${response.statusCode} ${response.body}',
-        );
-        showDialog(
-          context: context,
-          barrierDismissible: false,
-          builder:
-              (_) => CustomPopup(
-                title: "Erro!",
-                message: "Não foi possível salvar a doação. Tente novamente.",
-                type: PopupType.error,
-                onConfirm: () => Navigator.of(context).pop(),
-              ),
-        ); // popup erro
-      }
-    } catch (e) {
-      debugPrint('Erro no processo de doação: $e');
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder:
-            (_) => CustomPopup(
-              title: "Erro!",
-              message: "Não foi possível salvar a doação. Tente novamente.",
-              type: PopupType.error,
-              onConfirm: () => Navigator.of(context).pop(),
-            ),
-      );
-    } finally {
-      setState(() => _isLoading = false);
-    }
+  if (_showCategoriaError || _showOngError || _showNomeError || imagemErro != null) {
+    setState(() => _isLoading = false);
+    return;
   }
+
+  final isFormValid = _formKey.currentState?.validate() ?? false;
+  if (!isFormValid) {
+    setState(() => _isLoading = false);
+    return;
+  }
+
+  final token = await AuthService.getToken();
+  final usuarioId = await AuthService.getUserId(); // pega o id do usuário logado
+  final enderecoOngId = 1; // <-- aqui você pode colocar fixo ou puxar da ONG selecionada
+
+  if (token == null || usuarioId == null) {
+    setState(() => _isLoading = false);
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => CustomPopup(
+        title: "Erro!",
+        message: "Não foi possível identificar o usuário logado. Faça login novamente.",
+        type: PopupType.error,
+        onConfirm: () => Navigator.of(context).pop(),
+      ),
+    );
+    return;
+  }
+
+  // Montar payload
+  final Map<String, dynamic> donationData = {
+  "nome": nomeController.text.trim(),
+  "usuarioId": usuarioId,
+  "ongId": ongSelecionada,
+  "enderecoOngId": enderecoOngSelecionado,
+  "categoriaDoacaoId": categoriaSelecionada,
+  "fotos": [
+    {
+      "id": 0,
+      "link": base64Encode(_imagemBytes!),
+      "principal": true,
+    },
+    ...maisFotosLinks.map((foto) => {
+      "id": 0,
+      "link": base64Encode(File(foto.path).readAsBytesSync()),
+      "principal": false,
+    }),
+  ],
+};
+
+
+  try {
+  // 🔍 Logs de depuração antes de enviar
+  print("📤 JSON que vai pro backend: $donationData");
+  print("📦 Categoria escolhida: $categoriaSelecionada");
+  print("📦 ONG escolhida: $ongSelecionada");
+  print("📦 Endereço ONG ID: $enderecoOngSelecionado");
+  print("📦 Usuario ID: $usuarioId");
+
+  debugPrint('📦 Dados da doação que será enviada:');
+  debugPrint('Nome do brinquedo: ${nomeController.text.trim()}');
+  debugPrint('Categoria ID: $categoriaSelecionada');
+  debugPrint('ONG ID: $ongSelecionada');
+  debugPrint('EnderecoOngId: $enderecoOngSelecionado');
+  debugPrint('Usuario ID: $usuarioId');
+  debugPrint('Fotos: ${donationData["fotos"]}');
+
+  // 🚀 Enviar
+  final response = await createDonation(donationData);
+
+  if (response.statusCode == 201) {
+    Navigator.pushNamed(context, '/sucesso');
+  } else {
+    print("Erro: ${response.body}");
+    showDialog(
+      context: context,
+      builder: (_) => CustomPopup(
+        title: "Erro",
+        message: "Não foi possível enviar a doação. Tente novamente.",
+        type: PopupType.error,
+        onConfirm: () => Navigator.pop(context),
+      ),
+    );
+  }
+} catch (e) {
+  print("Erro ao enviar doação: $e");
+} finally {
+  setState(() => _isLoading = false);
+}
+}
+
 
   Future<String?> uploadImagem(Uint8List imagemBytes, String usuarioId) async {
     try {
@@ -943,57 +850,46 @@ class _CriarDoacaoPageState extends State<Doar> {
                                 ),
                                 SizedBox(width: screenWidth * 0.02),
                                 DropdownButtonHideUnderline(
-                                  child: DropdownButton<Map<String, dynamic>>(
-                                    value:
-                                        null, // sempre null → não tenta achar item selecionado
-                                    icon: Icon(
-                                      Icons.arrow_drop_down,
-                                      color: AppColors.cinzaClaro,
-                                      size: screenWidth * 0.06,
-                                    ),
-                                    onChanged: (categoria) {
-                                      if (categoriasSelecionadas.isEmpty) {
-                                        setState(() {
-                                          categoriasSelecionadas.add(
-                                            categoria!,
-                                          );
-                                        });
-                                      } else {
-                                        showDialog(
-                                          context: context,
-                                          barrierDismissible: false,
-                                          builder:
-                                              (_) => CustomPopup(
-                                                title: "OPS!",
-                                                message:
-                                                    "Só pode escolher uma categoria",
-                                                type: PopupType.error,
-                                                onConfirm:
-                                                    () =>
-                                                        Navigator.of(
-                                                          context,
-                                                        ).pop(),
-                                              ),
-                                        );
-                                      }
-                                    },
-                                    items:
-                                        categorias.map((categoria) {
-                                          return DropdownMenuItem<
-                                            Map<String, dynamic>
-                                          >(
-                                            value: categoria,
-                                            child: Text(
-                                              categoria['nome'] ?? 'Sem nome',
-                                              style: TextStyle(
-                                                fontFamily: 'Poppins',
-                                                fontSize: screenWidth * 0.04,
-                                              ),
-                                            ),
-                                          );
-                                        }).toList(),
-                                  ),
-                                ),
+      child: DropdownButton<Map<String, dynamic>>(
+        value: null, // SEMPRE null → não tenta achar item selecionado
+        icon: Icon(
+          Icons.arrow_drop_down,
+          color: AppColors.cinzaClaro,
+          size: screenWidth * 0.06,
+        ),
+        onChanged: (categoria) {
+          if (categoriasSelecionadas.isEmpty) {
+            setState(() {
+              categoriasSelecionadas.add(categoria!);
+              _showCategoriaError = false; // limpa o erro quando seleciona
+            });
+          } else {
+            showDialog(
+              context: context,
+              barrierDismissible: false,
+              builder: (_) => CustomPopup(
+                title: "OPS!",
+                message: "Só pode escolher uma categoria",
+                type: PopupType.error,
+                onConfirm: () => Navigator.of(context).pop(),
+              ),
+            );
+          }
+        },
+        items: categorias.map((categoria) {
+          return DropdownMenuItem<Map<String, dynamic>>(
+            value: categoria,
+            child: Text(
+              categoria['nome'] ?? 'Sem nome',
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: screenWidth * 0.04,
+              ),
+            ),
+          );
+        }).toList(),
+      ),
+    ),
                               ],
                             ),
                           ),
@@ -1017,91 +913,96 @@ class _CriarDoacaoPageState extends State<Doar> {
                       const SizedBox(height: 16),
 
                       // Seleção da ONG
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Qual ONG deseja doar?',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              fontFamily: 'Poppins',
-                              color: AppColors.cinzaEscuro,
-                            ),
-                          ),
-                          SizedBox(height: verticalSpacing * 0.5),
-                          carregandoOngs
-                              ? Center(child: CircularProgressIndicator())
-                              : Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: horizontalPadding * 0.75,
-                                  vertical: verticalSpacing * 0.5,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  border: Border.all(
-                                    color: AppColors.cinzaClaro,
-                                  ),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: DropdownButtonHideUnderline(
-                                  child: DropdownButton<int>(
-                                    value: ongSelecionada,
-                                    icon: Icon(
-                                      Icons.arrow_drop_down,
-                                      color: AppColors.cinzaClaro,
-                                      size: screenWidth * 0.06,
-                                    ),
-                                    isExpanded: true,
-                                    onChanged: (value) {
-                                      setState(() {
-                                        ongSelecionada = value;
-                                        nomeDaOngSelecionada =
-                                            ongs.firstWhere(
-                                              (ong) => ong['id'] == value,
-                                              orElse:
-                                                  () => {
-                                                    "nome": "Desconhecida",
-                                                  },
-                                            )['nome'];
-                                        _showOngError = false;
-                                      });
-                                    },
-                                    items:
-                                        ongs.map((ong) {
-                                          return DropdownMenuItem<int>(
-                                            value: ong['id'],
-                                            child: Text(
-                                              ong['nome'] ?? 'Sem nome',
-                                              style: const TextStyle(
-                                                fontSize: 16,
-                                                fontFamily: 'Poppins',
-                                                color: AppColors.cinzaEscuro2,
-                                              ),
-                                            ),
-                                          );
-                                        }).toList(),
-                                  ),
-                                ),
-                              ),
-                          if (_showOngError)
-                            Padding(
-                              padding: EdgeInsets.only(
-                                top: verticalSpacing * 0.5,
-                                left: horizontalPadding,
-                              ),
-                              child: Text(
-                                'Por favor, selecione uma ONG.',
-                                style: TextStyle(
-                                  color: Colors.red,
-                                  fontSize: screenWidth * 0.035,
-                                ),
-                              ),
-                            ),
-                        ],
+                      // Seleção da ONG
+Column(
+  crossAxisAlignment: CrossAxisAlignment.start,
+  children: [
+    Text(
+      'Qual ONG deseja doar?',
+      style: TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.w600,
+        fontFamily: 'Poppins',
+        color: AppColors.cinzaEscuro,
+      ),
+    ),
+    SizedBox(height: verticalSpacing * 0.5),
+    carregandoOngs
+        ? Center(child: CircularProgressIndicator())
+        : Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: horizontalPadding * 0.75,
+              vertical: verticalSpacing * 0.5,
+            ),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              border: Border.all(
+                color: AppColors.cinzaClaro,
+              ),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<int>(
+                value: ongSelecionada,
+                icon: Icon(
+                  Icons.arrow_drop_down,
+                  color: AppColors.cinzaClaro,
+                  size: screenWidth * 0.06,
+                ),
+                isExpanded: true,
+                onChanged: (value) {
+                  setState(() {
+                    ongSelecionada = value;
+
+                    // pegar a ONG selecionada no map
+                    final ongSelecionadaMap = ongs.firstWhere(
+                      (ong) => ong['id'] == value,
+                      orElse: () => {
+                        "id": 0,
+                        "nome": "Desconhecida",
+                        "enderecoOngId": null,
+                      },
+                    );
+
+                    nomeDaOngSelecionada = ongSelecionadaMap['nome'];
+                    enderecoOngSelecionado = ongSelecionadaMap['enderecoOngId'];
+
+                    _showOngError = false;
+                  });
+                },
+                items: ongs.map((ong) {
+                  return DropdownMenuItem<int>(
+                    value: ong['id'],
+                    child: Text(
+                      ong['nome'] ?? 'Sem nome',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontFamily: 'Poppins',
+                        color: AppColors.cinzaEscuro2,
                       ),
-                    ],
-                  ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+          ),
+    if (_showOngError)
+      Padding(
+        padding: EdgeInsets.only(
+          top: verticalSpacing * 0.5,
+          left: horizontalPadding,
+        ),
+        child: Text(
+          'Por favor, selecione uma ONG.',
+          style: TextStyle(
+            color: Colors.red,
+            fontSize: screenWidth * 0.035,
+          ),
+        ),
+      ),
+  ],
+),
+                    ])
                 ),
               ),
               const SizedBox(height: 32),
