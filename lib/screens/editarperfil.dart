@@ -154,10 +154,19 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
   @override
   void initState() {
     super.initState();
+    print("=== DEBUG EDITAR PERFIL ===");
+    print("Nome: '${widget.nome}'");
+    print("Email: '${widget.email}'");
+    print("Telefone: '${widget.telefone}'");
+    print("CPF: '${widget.cpf}'");
+    print("Endereco: '${widget.endereco}'");
+    
     _nomeController.text = widget.nome;
     _emailController.text = widget.email;
     _telefoneController.text = widget.telefone;
     _cpfController.text = widget.cpf;
+    
+    print("CPF no controller: '${_cpfController.text}'");
 
     _preencherEndereco(widget.endereco);
 

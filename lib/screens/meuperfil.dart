@@ -9,7 +9,7 @@ import 'package:app_doapego/services/authservice.dart';
 import '../config.dart';
 
 class Usuario {
-  final int id;
+  final int id; 
   final String nome;
   final String email;
   final String telefone;
@@ -46,6 +46,7 @@ class Usuario {
       email: json['email'] ?? '',
       telefone: json['telefone'] ?? '',
       fotoPerfil: json['fotoPerfil'] ?? '',
+      cpf: json['cpf'] ?? '',
       cep: json['cep'] ?? '',
       estado: json['estado'] ?? '',
       cidade: json['cidade'] ?? '',
@@ -53,7 +54,6 @@ class Usuario {
       numero: json['numero'] ?? '',
       logradouro: json['logradouro'] ?? '',
       complemento: json['complemento'] ?? '',
-      cpf: json['cpf'] ?? '', 
     );
   }
 
@@ -74,6 +74,21 @@ class _MeuPerfilState extends State<MeuPerfil> {
   int _selectedIndex = 2;
   Usuario? _usuario;
   bool _isLoading = true;
+
+  String formatarCpf(String cpf) {
+    if (cpf.length != 11) return cpf;
+    return '${cpf.substring(0, 3)}.${cpf.substring(3, 6)}.${cpf.substring(6, 9)}-${cpf.substring(9)}';
+  }
+
+  String formatarTelefone(String telefone) {
+    String digits = telefone.replaceAll(RegExp(r'\D'), '');
+    if (digits.length == 11) {
+      return '(${digits.substring(0, 2)}) ${digits.substring(2, 7)}-${digits.substring(7)}';
+    } else if (digits.length == 10) {
+      return '(${digits.substring(0, 2)}) ${digits.substring(2, 6)}-${digits.substring(6)}';
+    }
+    return telefone;
+  }
 
   @override
   void initState() {
@@ -313,7 +328,7 @@ class _MeuPerfilState extends State<MeuPerfil> {
                                     ),
                                   ),
                                 ),
-                                const SizedBox(height: 4),
+                                 const SizedBox(height: 4),
                                 Align(
                                   alignment: Alignment.centerLeft,
                                   child: Text(
@@ -325,6 +340,32 @@ class _MeuPerfilState extends State<MeuPerfil> {
                                     ),
                                   ),
                                 ),
+                                const SizedBox(height: 16),
+                                const Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    'CPF:',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                      fontFamily: 'Poppins',
+                                      color: AppColors.cinzaEscuro,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    _usuario?.cpf != null ? formatarCpf(_usuario!.cpf) : '',
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontFamily: 'Poppins',
+                                      color: AppColors.cinzaEscuro3,
+                                    ),
+                                  ),
+                                ),
+                               
                                 const SizedBox(height: 16),
                                 const Align(
                                   alignment: Alignment.centerLeft,
@@ -342,7 +383,7 @@ class _MeuPerfilState extends State<MeuPerfil> {
                                 Align(
                                   alignment: Alignment.centerLeft,
                                   child: Text(
-                                    _usuario?.telefone ?? '',
+                                    _usuario?.telefone != null ? formatarTelefone(_usuario!.telefone) : '',
                                     style: const TextStyle(
                                       fontSize: 16,
                                       fontFamily: 'Poppins',
@@ -350,6 +391,7 @@ class _MeuPerfilState extends State<MeuPerfil> {
                                     ),
                                   ),
                                 ),
+                                
                                 const SizedBox(height: 16),
                                 const Align(
                                   alignment: Alignment.centerLeft,
