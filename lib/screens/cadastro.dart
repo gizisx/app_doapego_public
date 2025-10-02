@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 
-
 class Cadastro extends StatefulWidget {
   const Cadastro({super.key});
 
@@ -164,7 +163,7 @@ class _CadastroState extends State<Cadastro> {
 
   Future<void> _validarCpf() async {
     if (cpfController.text.isEmpty) return;
-    
+
     final valido = await ValidationService.validarCpf(cpfController.text);
     setState(() {
       _cpfErro = valido ? null : 'CPF inválido';
@@ -173,7 +172,7 @@ class _CadastroState extends State<Cadastro> {
 
   Future<void> _buscarCep() async {
     if (cepController.text.length < 9) return;
-    
+
     final endereco = await ValidationService.buscarCep(cepController.text);
     if (endereco != null) {
       setState(() {
@@ -221,8 +220,6 @@ class _CadastroState extends State<Cadastro> {
     );
   }
 
-
-
   // Acorda o backend hibernando
   Future<void> _acordarBackend() async {
     try {
@@ -236,29 +233,35 @@ class _CadastroState extends State<Cadastro> {
 
   Future<void> _cadastrarUsuario() async {
     print('Botão clicado - iniciando cadastro'); // Debug
-    
+
     // Acorda o backend primeiro
     await _acordarBackend();
-    
+
     // Aguarda 3 segundos para o backend acordar
     await Future.delayed(const Duration(seconds: 3));
 
     setState(() {
       _nomeErro = nomeController.text.isEmpty ? 'Informe seu nome' : null;
-      _emailErro = emailController.text.isEmpty
-          ? 'Informe seu e-mail'
-          : (!isEmailValid(emailController.text) ? 'E-mail inválido' : null);
+      _emailErro =
+          emailController.text.isEmpty
+              ? 'Informe seu e-mail'
+              : (!isEmailValid(emailController.text)
+                  ? 'E-mail inválido'
+                  : null);
       _cpfErro = cpfController.text.isEmpty ? 'Informe o CPF' : _cpfErro;
-      _senhaErro = senhaController.text.isEmpty
-          ? 'Informe a senha'
-          : (senhaController.text.length < 6 || senhaController.text.length > 20
-              ? 'Senha deve ter entre 6 e 20 caracteres'
-              : null);
+      _senhaErro =
+          senhaController.text.isEmpty
+              ? 'Informe a senha'
+              : (senhaController.text.length < 6 ||
+                      senhaController.text.length > 20
+                  ? 'Senha deve ter entre 6 e 20 caracteres'
+                  : null);
       _cepErro = cepController.text.isEmpty ? 'Informe o CEP' : _cepErro;
       _estadoErro = estadoController.text.isEmpty ? 'Informe o Estado' : null;
       _cidadeErro = cidadeController.text.isEmpty ? 'Informe a Cidade' : null;
       _bairroErro = bairroController.text.isEmpty ? 'Informe o Bairro' : null;
-      _logradouroErro = logradouroController.text.isEmpty ? 'Informe o Logradouro' : null;
+      _logradouroErro =
+          logradouroController.text.isEmpty ? 'Informe o Logradouro' : null;
       _numeroErro = numeroController.text.isEmpty ? 'Informe o Número' : null;
     });
 
@@ -281,34 +284,49 @@ class _CadastroState extends State<Cadastro> {
       final userData = {
         'nome': nomeController.text.trim(), // Nome limpo (sem espaços extras)
         'email': emailController.text.trim(), // Email limpo
-        'senha': senhaController.text, // Senha como digitada
-        'cpf': removeCpfFormat(cpfController.text), // CPF DESFORMATADO (sem pontos e traço)
+        'rawPassword': senhaController.text, // Senha como digitada
+        'cpf': removeCpfFormat(
+          cpfController.text,
+        ), // CPF DESFORMATADO (sem pontos e traço)
         'ativo': true, // Usuário ativo por padrão
-        'cep': removeCepFormat(cepController.text), // CEP DESFORMATADO (sem traço)
+        'cep': removeCepFormat(
+          cepController.text,
+        ), // CEP DESFORMATADO (sem traço)
         'estado': estadoController.text.trim(), // Estado limpo
         'cidade': cidadeController.text.trim(), // Cidade limpa
         'bairro': bairroController.text.trim(), // Bairro limpo
         'logradouro': logradouroController.text.trim(), // Logradouro limpo
         'numero': numeroController.text.trim(), // Número limpo
-        'complemento': complementoController.text.trim().isEmpty
-            ? null // Se vazio, envia null
-            : complementoController.text.trim(), // Senão envia o texto limpo
+        'complemento':
+            complementoController.text.trim().isEmpty
+                ? null // Se vazio, envia null
+                : complementoController.text
+                    .trim(), // Senão envia o texto limpo
       };
 
-      final erro = await AuthService.registerUser(userData); // Chama o service para cadastrar
+      final erro = await AuthService.registerUser(
+        userData,
+      ); // Chama o service para cadastrar
 
-      if (erro == null) { // Se não houve erro (cadastro deu certo)
-        if (mounted) { // Verifica se o widget ainda está na tela
+      if (erro == null) {
+        // Se não houve erro (cadastro deu certo)
+        if (mounted) {
+          // Verifica se o widget ainda está na tela
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Cadastro realizado com sucesso!'),
               backgroundColor: Colors.green, // Snackbar verde para sucesso
             ),
           );
-          Navigator.pushReplacementNamed(context, '/login'); // Vai para tela de login
+          Navigator.pushReplacementNamed(
+            context,
+            '/login',
+          ); // Vai para tela de login
         }
-      } else { // Se houve erro
-        if (mounted) { // Verifica se o widget ainda está na tela
+      } else {
+        // Se houve erro
+        if (mounted) {
+          // Verifica se o widget ainda está na tela
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(erro), // Mostra a mensagem de erro
@@ -317,8 +335,10 @@ class _CadastroState extends State<Cadastro> {
           );
         }
       }
-    } finally { // Sempre executa, mesmo se der erro
-      if (mounted) { // Verifica se o widget ainda está na tela
+    } finally {
+      // Sempre executa, mesmo se der erro
+      if (mounted) {
+        // Verifica se o widget ainda está na tela
         setState(() => _carregando = false); // Para o loading
       }
     }
@@ -620,7 +640,10 @@ class _CadastroState extends State<Cadastro> {
                   width: buttonWidth,
                   height: 48,
                   child: ElevatedButton(
-                    onPressed: _carregando ? null : _cadastrarUsuario, // Desabilita botão durante loading
+                    onPressed:
+                        _carregando
+                            ? null
+                            : _cadastrarUsuario, // Desabilita botão durante loading
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.vermelhoEscuro1,
                       shape: RoundedRectangleBorder(
@@ -628,25 +651,28 @@ class _CadastroState extends State<Cadastro> {
                       ),
                       padding: const EdgeInsets.symmetric(vertical: 0),
                     ),
-                    child: _carregando
-                        ? const SizedBox( // Se carregando, mostra loading
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              color: Colors.white, // Loading branco
-                              strokeWidth: 2,
+                    child:
+                        _carregando
+                            ? const SizedBox(
+                              // Se carregando, mostra loading
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                color: Colors.white, // Loading branco
+                                strokeWidth: 2,
+                              ),
+                            )
+                            : const Text(
+                              // Senão mostra o texto do botão
+                              'CADASTRAR',
+                              style: TextStyle(
+                                fontFamily: 'Poppins',
+                                fontSize: 20,
+                                height: 1.2,
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
-                          )
-                        : const Text( // Senão mostra o texto do botão
-                            'CADASTRAR',
-                            style: TextStyle(
-                              fontFamily: 'Poppins',
-                              fontSize: 20,
-                              height: 1.2,
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
                   ),
                 ),
               ),
