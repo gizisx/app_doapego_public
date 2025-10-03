@@ -203,203 +203,216 @@ class _CriarDoacaoPageState extends State<Doar> {
     }
   }
 
-  static Future<http.StreamedResponse> createDonation({
-    required String nome,
-    required int usuarioId,
-    required int ongId,
-    required int enderecoOngId,
-    required int categoriaDoacaoId,
-    required XFile imagemPrincipal,
-    required List<XFile> imagensExtras,
-  }) async {
-    final prefs = await SharedPreferences.getInstance();
-    final token = await prefs.getString('jwt_token');
+  Future<http.Response> createDonation({
+  required String nome,
+  required int usuarioId,
+  required int ongId,
+  required int enderecoOngId,
+  required int categoriaDoacaoId,
+  required List<Map<String, dynamic>> arquivosDoacao, // <- links das fotos
+}) async {
+  final prefs = await SharedPreferences.getInstance();
+  final token = prefs.getString('jwt_token');
 
-    var uri = Uri.parse('$baseUrl/doacoes');
-    var request = http.MultipartRequest('POST', uri);
+  final uri = Uri.parse('$baseUrl/doacoes');
 
-    // Campos normais
-    request.fields['nome'] = nome;
-    request.fields['usuarioId'] = usuarioId.toString();
-    request.fields['ongId'] = ongId.toString();
-    request.fields['enderecoOngId'] = enderecoOngId.toString();
-    request.fields['categoriaDoacaoId'] = categoriaDoacaoId.toString();
+  // Monta o corpo do POST
+  final body = jsonEncode({
+    "nome": nome,
+    "usuarioId": usuarioId,
+    "ongId": ongId,
+    "enderecoOngId": enderecoOngId,
+    "categoriaDoacaoId": categoriaDoacaoId,
+    "arquivosDoacao": arquivosDoacao, // 👈 já vem no formato [{id, link, tipo}]
+  });
 
-    // Foto principal
-    request.files.add(
-      await http.MultipartFile.fromPath(
-        'fotos', // 👈 nome do campo aceito pelo backend
-        imagemPrincipal.path,
-      ),
-    );
+  // Faz o POST como JSON (não multipart)
+  final response = await http.post(
+    uri,
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer $token',
+    },
+    body: body,
+  );
 
-    // Fotos extras
-    for (var foto in imagensExtras) {
-      request.files.add(await http.MultipartFile.fromPath('fotos', foto.path));
-    }
-
-    // Headers com token
-    request.headers['Authorization'] = 'Bearer $token';
-
-    return await request.send(); // retorna o response streamado
-  }
+  return response;
+}
+  final supabase = Supabase.instance.client;
 
   Future<void> _validarEEnviar() async {
-    setState(() => _isLoading = true);
+  setState(() => _isLoading = true);
 
-    // Validar campos obrigatórios
-    _showCategoriaError = categoriaSelecionada == null;
-    _showOngError = ongSelecionada == null;
-    _showNomeError = nomeController.text.trim().isEmpty;
-    imagemErro =
-        imagemPrincipal != null ? null : 'Por favor, selecione uma imagem.';
+  // Validar campos obrigatórios
+  _showCategoriaError = categoriaSelecionada == null;
+  _showOngError = ongSelecionada == null;
+  _showNomeError = nomeController.text.trim().isEmpty;
+  imagemErro =
+      imagemPrincipal != null ? null : 'Por favor, selecione uma imagem.';
 
-    if (_showCategoriaError ||
-        _showOngError ||
-        _showNomeError ||
-        imagemErro != null) {
-      setState(() => _isLoading = false);
-      return;
-    }
-    if (imagemPrincipal == null) {
-      setState(() => _isLoading = false);
-      imagemErro = "Selecione uma imagem principal";
-      return;
-    }
+  if (_showCategoriaError || _showOngError || _showNomeError || imagemErro != null) {
+    setState(() => _isLoading = false);
+    return;
+  }
 
-    final isFormValid = _formKey.currentState?.validate() ?? false;
-    if (!isFormValid) {
-      setState(() => _isLoading = false);
-      return;
-    }
+  final isFormValid = _formKey.currentState?.validate() ?? false;
+  if (!isFormValid) {
+    setState(() => _isLoading = false);
+    return;
+  }
 
-    final token = await AuthService.getToken();
-    final usuarioId = await AuthService.getUserId();
-    if (usuarioId == null) {
+  final token = await AuthService.getToken();
+  final usuarioId = await AuthService.getUserId();
+  if (usuarioId == null) {
+    setState(() => _isLoading = false);
+    showDialog(
+      context: context,
+      builder: (_) => CustomPopup(
+        title: "Erro",
+        message: "Não foi possível identificar o usuário logado.",
+        type: PopupType.error,
+        onConfirm: () => Navigator.of(context).pop(),
+      ),
+    );
+    return;
+  }
+
+  // Buscar endereço da ONG selecionada
+  try {
+  final enderecoResponse = await http.get(
+    Uri.parse('$baseUrl/enderecos-ong?ongId=$ongSelecionada'),
+    headers: {'Authorization': 'Bearer $token'},
+  );
+
+  if (enderecoResponse.statusCode == 200) {
+    final Map<String, dynamic> enderecoData = jsonDecode(enderecoResponse.body);
+
+    // Pega a lista de endereços
+    final List<dynamic> enderecoList = enderecoData['items'];
+
+    if (enderecoList.isNotEmpty) {
+      // Pega o ID do primeiro endereço (assumindo que seja o principal)
+      enderecoOngSelecionado = enderecoList[0]['id'];
+      debugPrint('Endereço ONG retornado: ${enderecoList[0]}');
+    } else {
       setState(() => _isLoading = false);
       showDialog(
         context: context,
-        builder:
-            (_) => CustomPopup(
-              title: "Erro",
-              message: "Não foi possível identificar o usuário logado.",
-              type: PopupType.error,
-              onConfirm: () => Navigator.of(context).pop(),
-            ),
+        builder: (_) => CustomPopup(
+          title: "Erro",
+          message: "Nenhum endereço encontrado para a ONG selecionada.",
+          type: PopupType.error,
+          onConfirm: () => Navigator.pop(context),
+        ),
       );
-      return; // interrompe a execução
+      return;
     }
-
-    // Montar payload
-    final response = await createDonation(
-      nome: nomeController.text.trim(),
-      usuarioId: usuarioId,
-      ongId: ongSelecionada!,
-      enderecoOngId: enderecoOngSelecionado!,
-      categoriaDoacaoId: categoriaSelecionada!['id'],
-      imagemPrincipal: XFile(imagemPrincipal!.path),
-      imagensExtras: maisFotosLinks,
+  } else {
+    setState(() => _isLoading = false);
+    showDialog(
+      context: context,
+      builder: (_) => CustomPopup(
+        title: "Erro",
+        message: "Erro ao buscar o endereço da ONG.",
+        type: PopupType.error,
+        onConfirm: () => Navigator.pop(context),
+      ),
     );
-
-    try {
-      // 🔍 Logs de depuração antes de enviar
-      print(
-        "📤 JSON que vai pro backend: $createDonation(nome: nome, usuarioId: usuarioId, ongId: ongId, enderecoOngId: enderecoOngId, categoriaDoacaoId: categoriaDoacaoId, imagemPrincipal: imagemPrincipal, imagensExtras: imagensExtras)",
-      );
-      print("📦 Categoria escolhida: $categoriaSelecionada");
-      print("📦 ONG escolhida: $ongSelecionada");
-      print("📦 Endereço ONG ID: $enderecoOngSelecionado");
-      print("📦 Usuario ID: $usuarioId");
-
-      debugPrint('📦 Dados da doação que será enviada:');
-      debugPrint('Nome do brinquedo: ${nomeController.text.trim()}');
-      debugPrint('Categoria ID: $categoriaSelecionada');
-      debugPrint('ONG ID: $ongSelecionada');
-      debugPrint('EnderecoOngId: $enderecoOngSelecionado');
-      debugPrint('Usuario ID: $usuarioId');
-
-      final responseBody = await response.stream.bytesToString();
-
-      print("📥 Resposta bruta: $responseBody");
-
-      if (response.statusCode == 201) {
-        Navigator.pushNamed(context, '/sucesso');
-      } else {
-        print("Erro: ${response.statusCode}");
-        print(await response.stream.bytesToString());
-      }
-
-      if (response.statusCode == 201) {
-        Navigator.pushNamed(context, '/sucesso');
-      } else {
-        final responseBody = await response.stream.bytesToString();
-        print("Erro: ${response.statusCode} - $responseBody");
-        showDialog(
-          context: context,
-          builder:
-              (_) => CustomPopup(
-                title: "Erro",
-                message: "Não foi possível enviar a doação. Tente novamente.",
-                type: PopupType.error,
-                onConfirm: () => Navigator.pop(context),
-              ),
-        );
-      }
-    } catch (e) {
-      print("Erro ao enviar doação: $e");
-    } finally {
-      setState(() => _isLoading = false);
-    }
+    return;
   }
+} catch (e) {
+  setState(() => _isLoading = false);
+  showDialog(
+    context: context,
+    builder: (_) => CustomPopup(
+      title: "Erro",
+      message: "Falha ao buscar o endereço da ONG. Verifique sua conexão.",
+      type: PopupType.error,
+      onConfirm: () => Navigator.pop(context),
+    ),
+  );
+  return;
+}
 
-  Future<void> criarDoacao() async {
-    final url = Uri.parse("$baseUrl/doacoes"); // usa seu baseUrl
+// Verifica se conseguimos pegar o endereço
+if (enderecoOngSelecionado == null) {
+  setState(() => _isLoading = false);
+  showDialog(
+    context: context,
+    builder: (_) => CustomPopup(
+      title: "Erro",
+      message: "Não foi possível obter o endereço da ONG.",
+      type: PopupType.error,
+      onConfirm: () => Navigator.pop(context),
+    ),
+  );
+  return;
+}
 
-    var request = http.MultipartRequest('POST', url);
 
-    // Campos normais
-    request.fields['nome'] = nomeController.text.trim();
-    request.fields['usuarioId'] = usuarioId.toString();
-    request.fields['ongId'] = ongSelecionada.toString();
-    request.fields['enderecoOngId'] = enderecoOngSelecionado.toString();
-    request.fields['categoriaDoacaoId'] =
-        categoriaSelecionada?['id'].toString() ?? "";
-
-    // Foto principal
+  try {
+    // 1️⃣ Upload da imagem principal
+    String imagemPrincipalLink = '';
     if (imagemPrincipal != null) {
-      final bytes = await imagemPrincipal!.readAsBytes();
-      request.files.add(
-        http.MultipartFile.fromBytes(
-          'arquivosDoacao', // nome do campo → confirma com backend
-          bytes,
-          filename: "principal.jpg",
-          contentType: MediaType('image', 'jpeg'),
-        ),
-      );
+      final fileBytes = await imagemPrincipal!.readAsBytes();
+      final fileName = 'doacoes/${DateTime.now().millisecondsSinceEpoch}_${imagemPrincipal!.name}';
+      
+      final response = await supabase.storage.from('tcc-images').uploadBinary(fileName, fileBytes);
+      // Gera link público
+      imagemPrincipalLink = supabase.storage.from('tcc-images').getPublicUrl(fileName).data!;
     }
 
-    // Fotos adicionais
+    // 2️⃣ Upload das imagens extras
+    List<Map<String, String>> arquivosDoacao = [];
+    if (imagemPrincipalLink.isNotEmpty) {
+      arquivosDoacao.add({
+        'link': imagemPrincipalLink,
+        'tipo': 'FOTO',
+      });
+    }
+
     for (var foto in maisFotosLinks) {
-      final bytes = await File(foto.path).readAsBytes();
-      request.files.add(
-        http.MultipartFile.fromBytes(
-          'arquivosDoacao',
-          bytes,
-          filename: "extra.jpg",
-          contentType: MediaType('image', 'jpeg'),
-        ),
-      );
+      // Supondo que maisFotosLinks seja List<XFile>
+      final bytes = await foto.readAsBytes();
+      final fileName = 'doacoes/${DateTime.now().millisecondsSinceEpoch}_${foto.name}';
+      await supabase.storage.from('tcc-images').uploadBinary(fileName, bytes);
+      final link = supabase.storage.from('tcc-images').getPublicUrl(fileName).data!;
+
+      arquivosDoacao.add({
+        'link': link,
+        'tipo': 'FOTO',
+      });
     }
 
-    // Enviar
-    final response = await request.send();
+    // 3️⃣ Monta o payload para enviar pro backend
+    final response = await createDonation(
+  nome: nomeController.text.trim(),
+  usuarioId: usuarioId,
+  ongId: ongSelecionada!,
+  enderecoOngId: enderecoOngSelecionado!,
+  categoriaDoacaoId: categoriaSelecionada!['id'],
+  arquivosDoacao: arquivosDoacao, // array com link + tipo
+);
 
-    if (response.statusCode == 200 || response.statusCode == 201) {
-      print("Doação criada com sucesso!");
-    } else {
-      print("Erro ao criar doação: ${response.statusCode}");
-    }
+    // Aqui entra o código que você já tem pra tratar resposta do backend
+  } catch (e) {
+    print('Erro ao enviar doação: $e');
+    setState(() => _isLoading = false);
+    showDialog(
+      context: context,
+      builder: (_) => CustomPopup(
+        title: "Erro",
+        message: "Falha ao enviar as imagens. Verifique sua conexão.",
+        type: PopupType.error,
+        onConfirm: () => Navigator.pop(context),
+      ),
+    );
+  } finally {
+    setState(() => _isLoading = false);
   }
+}
+}
+
 
   @override
   Widget build(BuildContext context) {
