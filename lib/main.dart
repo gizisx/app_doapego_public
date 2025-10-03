@@ -103,8 +103,8 @@ class DoapegoApp extends StatelessWidget {
                   email: args?['email'] ?? '',
                   telefone: args?['telefone'] ?? '',
                   cpf: args?['cpf'] ?? '',
+                  ativo: args?['ativo'] == 'true',
                   cep: args?['cep'] ?? '',
-                
                    estado: args?['estado'] ?? '',
                     cidade: args?['cidade'] ?? '',
                      bairro: args?['bairro'] ?? '',

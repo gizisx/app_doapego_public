@@ -19,6 +19,7 @@ class EditarPerfilPage extends StatefulWidget {
   final String email;
   final String telefone;
   final String cpf;
+  final bool ativo;
   final String cep;
   final String estado;
   final String cidade;
@@ -33,6 +34,7 @@ class EditarPerfilPage extends StatefulWidget {
     required this.email,
     required this.telefone,
     required this.cpf,
+    required this.ativo,
     required this.cep,
     required this.estado,
     required this.cidade,
@@ -172,24 +174,19 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
   Uint8List? _imagemPerfil;
 
   Future<void> _buscarCep() async {
-    final cepTexto = _cepController.text.replaceAll(RegExp(r'[^0-9]'), '');
-    if (cepTexto.length != 8) return;
+    if (_cepController.text.length < 9) return;
 
-    try {
-      final endereco = await ValidationService.buscarCep(cepTexto);
-      if (endereco != null) {
-        setState(() {
-          _estadoController.text = endereco['estado']!;
-          _cidadeController.text = endereco['cidade']!;
-          _bairroController.text = endereco['bairro']!;
-          _enderecoController.text = endereco['logradouro']!;
-          _cepErro = null;
-        });
-      } else {
-        setState(() => _cepErro = 'CEP não encontrado');
-      }
-    } catch (e) {
-      setState(() => _cepErro = 'Erro ao buscar CEP');
+    final endereco = await ValidationService.buscarCep(_cepController.text);
+    if (endereco != null) {
+      setState(() {
+        _estadoController.text = endereco['estado']!;
+        _cidadeController.text = endereco['cidade']!;
+        _bairroController.text = endereco['bairro']!;
+        _enderecoController.text = endereco['logradouro']!;
+        _cepErro = null;
+      });
+    } else {
+      setState(() => _cepErro = 'CEP não encontrado');
     }
   }
 
@@ -353,6 +350,7 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
         'email': _emailController.text.trim(),
         'telefone': _telefoneController.text.replaceAll(RegExp(r'\D'), ''),
         'cpf': _cpfController.text.replaceAll(RegExp(r'\D'), ''),
+        'ativo': widget.ativo,
         'cep': _cepController.text.replaceAll(RegExp(r'\D'), ''),
         'estado': _estadoController.text.trim(),
         'cidade': _cidadeController.text.trim(),
@@ -745,12 +743,7 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
         keyboardType: TextInputType.number,
         inputFormatters: [CepInputFormatter()],
         onChanged: (value) {
-          final cepLimpo = value.replaceAll(RegExp(r'[^0-9]'), '');
-          if (cepLimpo.length == 8) {
-            _buscarCep();
-          } else {
-            setState(() => _cepErro = null);
-          }
+          if (value.length == 9) _buscarCep();
         },
         decoration: inputDecoration("CEP", erro: _cepErro),
         style: const TextStyle(

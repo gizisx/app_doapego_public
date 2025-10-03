@@ -60,7 +60,7 @@ class Usuario {
   String get enderecoCompleto {
     String cepFormatado = cep.length == 8 ? '${cep.substring(0, 5)}-${cep.substring(5)}' : cep;
     String complementoTexto = complemento.isNotEmpty ? ', $complemento' : '';
-    return "$logradouro, $numero$complementoTexto, $bairro, $cidade/$estado - $cepFormatado";
+    return "$logradouro Nº$numero$complementoTexto, $bairro - $cepFormatado, $cidade - $estado";
   }
 }
 
@@ -177,6 +177,7 @@ class _MeuPerfilState extends State<MeuPerfil> {
           email: _usuario!.email,
           telefone: _usuario!.telefone,
           cpf: _usuario!.cpf,
+          ativo: true,
           cep: _usuario!.cep,
           estado: _usuario!.estado,
           cidade: _usuario!.cidade,
@@ -321,11 +322,11 @@ class _MeuPerfilState extends State<MeuPerfil> {
                                 Align(
                                   alignment: Alignment.centerLeft,
                                   child: Text(
-                                    _usuario?.nome ?? '',
-                                    style: const TextStyle(
+                                    _usuario?.nome.isNotEmpty == true ? _usuario!.nome : 'Não informado',
+                                    style: TextStyle(
                                       fontSize: 16,
                                       fontFamily: 'Poppins',
-                                      color: AppColors.cinzaEscuro3,
+                                      color: _usuario?.nome.isNotEmpty == true ? AppColors.cinzaEscuro3 : Colors.grey,
                                     ),
                                   ),
                                 ),
@@ -346,11 +347,11 @@ class _MeuPerfilState extends State<MeuPerfil> {
                                 Align(
                                   alignment: Alignment.centerLeft,
                                   child: Text(
-                                    _usuario?.email ?? '',
-                                    style: const TextStyle(
+                                    _usuario?.email.isNotEmpty == true ? _usuario!.email : 'Não informado',
+                                    style: TextStyle(
                                       fontSize: 16,
                                       fontFamily: 'Poppins',
-                                      color: AppColors.cinzaEscuro3,
+                                      color: _usuario?.email.isNotEmpty == true ? AppColors.cinzaEscuro3 : Colors.grey,
                                     ),
                                   ),
                                 ),
@@ -371,11 +372,11 @@ class _MeuPerfilState extends State<MeuPerfil> {
                                 Align(
                                   alignment: Alignment.centerLeft,
                                   child: Text(
-                                    _usuario?.cpf != null ? formatarCpf(_usuario!.cpf) : '',
-                                    style: const TextStyle(
+                                    _usuario?.cpf.isNotEmpty == true ? formatarCpf(_usuario!.cpf) : 'Não informado',
+                                    style: TextStyle(
                                       fontSize: 16,
                                       fontFamily: 'Poppins',
-                                      color: AppColors.cinzaEscuro3,
+                                      color: _usuario?.cpf.isNotEmpty == true ? AppColors.cinzaEscuro3 : Colors.grey,
                                     ),
                                   ),
                                 ),
@@ -397,11 +398,11 @@ class _MeuPerfilState extends State<MeuPerfil> {
                                 Align(
                                   alignment: Alignment.centerLeft,
                                   child: Text(
-                                    _usuario?.telefone != null ? formatarTelefone(_usuario!.telefone) : '',
-                                    style: const TextStyle(
+                                    _usuario?.telefone.isNotEmpty == true ? formatarTelefone(_usuario!.telefone) : 'Não informado',
+                                    style: TextStyle(
                                       fontSize: 16,
                                       fontFamily: 'Poppins',
-                                      color: AppColors.cinzaEscuro3,
+                                      color: _usuario?.telefone.isNotEmpty == true ? AppColors.cinzaEscuro3 : Colors.grey,
                                     ),
                                   ),
                                 ),
@@ -423,11 +424,11 @@ class _MeuPerfilState extends State<MeuPerfil> {
                                 Align(
                                   alignment: Alignment.centerLeft,
                                   child: Text(
-                                    _usuario?.enderecoCompleto ?? '',
-                                    style: const TextStyle(
+                                    _usuario != null && _usuario!.logradouro.isNotEmpty ? _usuario!.enderecoCompleto : 'Não informado',
+                                    style: TextStyle(
                                       fontSize: 16,
                                       fontFamily: 'Poppins',
-                                      color: AppColors.cinzaEscuro3,
+                                      color: _usuario != null && _usuario!.logradouro.isNotEmpty ? AppColors.cinzaEscuro3 : Colors.grey,
                                     ),
                                   ),
                                 ),
