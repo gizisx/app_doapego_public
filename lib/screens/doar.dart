@@ -21,6 +21,7 @@ import 'package:jwt_decoder/jwt_decoder.dart';
 import 'package:mime/mime.dart';
 import 'package:intl/intl.dart';
 import 'package:http_parser/http_parser.dart';
+import 'package:jwt_decode/jwt_decode.dart';
 
 class Doar extends StatefulWidget {
   const Doar({super.key});
@@ -32,7 +33,6 @@ class Doar extends StatefulWidget {
 class _CriarDoacaoPageState extends State<Doar> {
   final _formKey = GlobalKey<FormState>();
   XFile? imagemPrincipal;
-
   int _selectedIndex = 1;
   final TextEditingController nomeController = TextEditingController();
 
@@ -40,10 +40,9 @@ class _CriarDoacaoPageState extends State<Doar> {
   List<XFile> maisFotosLinks = []; // fotos adicionais
   String? imagemErro;
 
-  // Variáveis para armazenar mensagens de erro dos campos sem validator do Form
-  String? tokenDoUsuario; // variável global ou dentro do seu state
+  // Variáveis auxiliares
+  String? tokenDoUsuario;
   String? nomeDaOngSelecionada;
-
   bool _isLoading = false;
   bool _showCategoriaError = false;
   List<Map<String, dynamic>> categorias = [];
@@ -51,14 +50,93 @@ class _CriarDoacaoPageState extends State<Doar> {
   bool _showOngError = false;
   List<Map<String, dynamic>> ongs = [];
   bool _showNomeError = false;
-
-  Map<String, dynamic>? categoriaSelecionada; // só uma categoria
+  Map<String, dynamic>? categoriaSelecionada;
   int? ongSelecionada;
   int? enderecoOngSelecionado;
   int? usuarioId;
-
   bool carregandoCategorias = true;
   bool carregandoOngs = true;
+
+  // 🚀 Função que será chamada no botão DOAR
+  Future<void> _validarEEnviar() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    if (usuarioId == null) {
+      print("Usuário não carregado!");
+      return;
+    }
+    if (enderecoOngSelecionado == null) {
+      print("Endereço da ONG não selecionado!");
+      return;
+    }
+    if (categoriaSelecionada == null) {
+      print("Categoria não selecionada!");
+      return;
+    }
+
+    debugPrint('=== VALORES ANTES DE ENVIAR ===');
+    debugPrint('usuarioId: $usuarioId');
+    debugPrint('ongSelecionada: $ongSelecionada');
+    debugPrint('enderecoOngSelecionado: $enderecoOngSelecionado');
+    debugPrint('categoriaSelecionada: $categoriaSelecionada');
+    debugPrint('imagemPrincipal: ${imagemPrincipal?.path}');
+    debugPrint('maisFotosLinks: ${maisFotosLinks.length}');
+    debugPrint('==============================');
+
+    setState(() => _isLoading = true);
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('jwt_token');
+
+      var uri = Uri.parse('$baseUrl/doacoes');
+      var request = http.MultipartRequest('POST', uri);
+      request.headers['Authorization'] = 'Bearer $token';
+
+      // Campos normais
+      request.fields['nome'] = nomeController.text.trim();
+      request.fields['usuarioId'] = usuarioId!.toString();
+      request.fields['ongId'] = ongSelecionada!.toString();
+      request.fields['enderecoOngId'] = enderecoOngSelecionado!.toString();
+      request.fields['categoriaDoacaoId'] =
+          categoriaSelecionada!['id'].toString();
+
+      // Imagem principal
+      if (imagemPrincipal != null) {
+        request.files.add(
+          await http.MultipartFile.fromPath(
+            'arquivosDoacao', // nome do campo esperado pelo backend
+            imagemPrincipal!.path,
+            filename: imagemPrincipal!.name,
+            contentType: MediaType('image', 'jpeg'), // ou 'png' se for PNG
+          ),
+        );
+      }
+
+      // Outras imagens
+      for (var foto in maisFotosLinks) {
+        request.files.add(
+          await http.MultipartFile.fromPath(
+            'arquivosDoacao', // mesmo campo
+            foto.path,
+            filename: foto.name,
+            contentType: MediaType('image', 'jpeg'),
+          ),
+        );
+      }
+
+      final streamedResponse = await request.send();
+      final response = await http.Response.fromStream(streamedResponse);
+
+      debugPrint("Status do envio: ${response.statusCode}");
+      debugPrint("Corpo do envio: ${response.body}");
+    } catch (e) {
+      debugPrint("Erro ao enviar doação: $e");
+    } finally {
+      setState(() => _isLoading = false);
+    }
+  }
+  // ✅ Fecha a função aqui
 
   Future<void> _selecionarImagem() async {
     final ImagePicker picker = ImagePicker();
@@ -66,7 +144,7 @@ class _CriarDoacaoPageState extends State<Doar> {
 
     if (imagem != null) {
       setState(() {
-        imagemPrincipal = imagem; // atribui o XFile diretamente
+        imagemPrincipal = imagem;
         imagemErro = null; // limpa erro ao selecionar imagem
       });
     }
@@ -171,7 +249,8 @@ class _CriarDoacaoPageState extends State<Doar> {
     categoriasSelecionadas = [];
     carregarCategorias();
     carregandoOngs = true;
-    carregarOngs(); // só essa
+    carregarOngs();
+    carregarUsuario();
   }
 
   Future<void> _fetchCategorias() async {
@@ -203,216 +282,104 @@ class _CriarDoacaoPageState extends State<Doar> {
     }
   }
 
-  Future<http.Response> createDonation({
-  required String nome,
-  required int usuarioId,
-  required int ongId,
-  required int enderecoOngId,
-  required int categoriaDoacaoId,
-  required List<Map<String, dynamic>> arquivosDoacao, // <- links das fotos
-}) async {
-  final prefs = await SharedPreferences.getInstance();
-  final token = prefs.getString('jwt_token');
-
-  final uri = Uri.parse('$baseUrl/doacoes');
-
-  // Monta o corpo do POST
-  final body = jsonEncode({
-    "nome": nome,
-    "usuarioId": usuarioId,
-    "ongId": ongId,
-    "enderecoOngId": enderecoOngId,
-    "categoriaDoacaoId": categoriaDoacaoId,
-    "arquivosDoacao": arquivosDoacao, // 👈 já vem no formato [{id, link, tipo}]
-  });
-
-  // Faz o POST como JSON (não multipart)
-  final response = await http.post(
-    uri,
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer $token',
-    },
-    body: body,
-  );
-
-  return response;
-}
-  final supabase = Supabase.instance.client;
-
-  Future<void> _validarEEnviar() async {
-  setState(() => _isLoading = true);
-
-  // Validar campos obrigatórios
-  _showCategoriaError = categoriaSelecionada == null;
-  _showOngError = ongSelecionada == null;
-  _showNomeError = nomeController.text.trim().isEmpty;
-  imagemErro =
-      imagemPrincipal != null ? null : 'Por favor, selecione uma imagem.';
-
-  if (_showCategoriaError || _showOngError || _showNomeError || imagemErro != null) {
-    setState(() => _isLoading = false);
-    return;
-  }
-
-  final isFormValid = _formKey.currentState?.validate() ?? false;
-  if (!isFormValid) {
-    setState(() => _isLoading = false);
-    return;
-  }
-
-  final token = await AuthService.getToken();
-  final usuarioId = await AuthService.getUserId();
-  if (usuarioId == null) {
-    setState(() => _isLoading = false);
-    showDialog(
-      context: context,
-      builder: (_) => CustomPopup(
-        title: "Erro",
-        message: "Não foi possível identificar o usuário logado.",
-        type: PopupType.error,
-        onConfirm: () => Navigator.of(context).pop(),
-      ),
-    );
-    return;
-  }
-
-  // Buscar endereço da ONG selecionada
-  try {
-  final enderecoResponse = await http.get(
-    Uri.parse('$baseUrl/enderecos-ong?ongId=$ongSelecionada'),
-    headers: {'Authorization': 'Bearer $token'},
-  );
-
-  if (enderecoResponse.statusCode == 200) {
-    final Map<String, dynamic> enderecoData = jsonDecode(enderecoResponse.body);
-
-    // Pega a lista de endereços
-    final List<dynamic> enderecoList = enderecoData['items'];
-
-    if (enderecoList.isNotEmpty) {
-      // Pega o ID do primeiro endereço (assumindo que seja o principal)
-      enderecoOngSelecionado = enderecoList[0]['id'];
-      debugPrint('Endereço ONG retornado: ${enderecoList[0]}');
-    } else {
-      setState(() => _isLoading = false);
-      showDialog(
-        context: context,
-        builder: (_) => CustomPopup(
-          title: "Erro",
-          message: "Nenhum endereço encontrado para a ONG selecionada.",
-          type: PopupType.error,
-          onConfirm: () => Navigator.pop(context),
-        ),
+  Future<void> carregarEnderecoOng(int ongId) async {
+    try {
+      final token = await AuthService.getToken();
+      final response = await http.get(
+        Uri.parse('$baseUrl/enderecos-ong?ongId=$ongId'),
+        headers: {'Authorization': 'Bearer $token'},
       );
-      return;
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+
+        final List<dynamic> itens = data['items'];
+        if (itens.isNotEmpty) {
+          setState(() {
+            enderecoOngSelecionado = itens[0]['id']; // pega o primeiro endereço
+          });
+        } else {
+          print("Nenhum endereço encontrado para a ONG $ongId");
+        }
+      } else {
+        print("Erro ao buscar endereço: ${response.statusCode}");
+      }
+    } catch (e) {
+      print("Erro ao carregar endereço da ONG: $e");
     }
-  } else {
-    setState(() => _isLoading = false);
-    showDialog(
-      context: context,
-      builder: (_) => CustomPopup(
-        title: "Erro",
-        message: "Erro ao buscar o endereço da ONG.",
-        type: PopupType.error,
-        onConfirm: () => Navigator.pop(context),
-      ),
-    );
-    return;
   }
-} catch (e) {
-  setState(() => _isLoading = false);
-  showDialog(
-    context: context,
-    builder: (_) => CustomPopup(
-      title: "Erro",
-      message: "Falha ao buscar o endereço da ONG. Verifique sua conexão.",
-      type: PopupType.error,
-      onConfirm: () => Navigator.pop(context),
-    ),
-  );
-  return;
-}
 
-// Verifica se conseguimos pegar o endereço
-if (enderecoOngSelecionado == null) {
-  setState(() => _isLoading = false);
-  showDialog(
-    context: context,
-    builder: (_) => CustomPopup(
-      title: "Erro",
-      message: "Não foi possível obter o endereço da ONG.",
-      type: PopupType.error,
-      onConfirm: () => Navigator.pop(context),
-    ),
-  );
-  return;
-}
+  Future<void> carregarUsuario() async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('jwt_token');
+    if (token == null) return;
 
+    Map<String, dynamic> payload = Jwt.parseJwt(token);
+    setState(() {
+      usuarioId = payload['id'];
+    });
 
-  try {
-    // 1️⃣ Upload da imagem principal
-    String imagemPrincipalLink = '';
-    if (imagemPrincipal != null) {
-      final fileBytes = await imagemPrincipal!.readAsBytes();
-      final fileName = 'doacoes/${DateTime.now().millisecondsSinceEpoch}_${imagemPrincipal!.name}';
-      
-      final response = await supabase.storage.from('tcc-images').uploadBinary(fileName, fileBytes);
-      // Gera link público
-      imagemPrincipalLink = supabase.storage.from('tcc-images').getPublicUrl(fileName).data!;
-    }
-
-    // 2️⃣ Upload das imagens extras
-    List<Map<String, String>> arquivosDoacao = [];
-    if (imagemPrincipalLink.isNotEmpty) {
-      arquivosDoacao.add({
-        'link': imagemPrincipalLink,
-        'tipo': 'FOTO',
-      });
-    }
-
-    for (var foto in maisFotosLinks) {
-      // Supondo que maisFotosLinks seja List<XFile>
-      final bytes = await foto.readAsBytes();
-      final fileName = 'doacoes/${DateTime.now().millisecondsSinceEpoch}_${foto.name}';
-      await supabase.storage.from('tcc-images').uploadBinary(fileName, bytes);
-      final link = supabase.storage.from('tcc-images').getPublicUrl(fileName).data!;
-
-      arquivosDoacao.add({
-        'link': link,
-        'tipo': 'FOTO',
-      });
-    }
-
-    // 3️⃣ Monta o payload para enviar pro backend
-    final response = await createDonation(
-  nome: nomeController.text.trim(),
-  usuarioId: usuarioId,
-  ongId: ongSelecionada!,
-  enderecoOngId: enderecoOngSelecionado!,
-  categoriaDoacaoId: categoriaSelecionada!['id'],
-  arquivosDoacao: arquivosDoacao, // array com link + tipo
-);
-
-    // Aqui entra o código que você já tem pra tratar resposta do backend
-  } catch (e) {
-    print('Erro ao enviar doação: $e');
-    setState(() => _isLoading = false);
-    showDialog(
-      context: context,
-      builder: (_) => CustomPopup(
-        title: "Erro",
-        message: "Falha ao enviar as imagens. Verifique sua conexão.",
-        type: PopupType.error,
-        onConfirm: () => Navigator.pop(context),
-      ),
-    );
-  } finally {
-    setState(() => _isLoading = false);
+    debugPrint('Usuário ID do token: $usuarioId');
   }
-}
-}
 
+  Future<void> carregarOngDoUsuario(int usuarioId) async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('jwt_token');
+
+    final response = await http.get(
+      Uri.parse("$baseUrl/ongs?usuarioId=$usuarioId"),
+      headers: {"Authorization": "Bearer $token"},
+    );
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      final ongId = data['id'];
+      print("ONG ID carregado: $ongId");
+
+      // 👉 aqui você decide o que fazer com esse ongId
+      // exemplo: carregarEnderecos(ongId);
+    } else {
+      print("Erro ao buscar ONG do usuário: ${response.body}");
+    }
+  }
+
+  Future<http.Response> createDonationMultipart({
+    required String nome,
+    required int usuarioId,
+    required int ongId,
+    required int enderecoOngId,
+    required int categoriaDoacaoId,
+    required List<Map<String, dynamic>> arquivosDoacao,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('jwt_token');
+
+    final uri = Uri.parse('$baseUrl/doacoes');
+
+    var request = http.MultipartRequest('POST', uri);
+
+    request.headers['Authorization'] = 'Bearer $token';
+
+    // Campos normais
+    request.fields['nome'] = nome;
+    request.fields['usuarioId'] = usuarioId.toString();
+    request.fields['ongId'] = ongId.toString();
+    request.fields['enderecoOngId'] = enderecoOngId.toString();
+    request.fields['categoriaDoacaoId'] = categoriaDoacaoId.toString();
+
+    // Arquivos (se já tiver links, pode mandar como JSON dentro de um field também)
+    request.fields['arquivosDoacao'] = jsonEncode(arquivosDoacao);
+
+    // Envia
+    var streamedResponse = await request.send();
+
+    // Converte para http.Response para você usar como antes
+    final response = await http.Response.fromStream(streamedResponse);
+
+    return response;
+  }
+
+  final supabase = Supabase.instance.client;
 
   @override
   Widget build(BuildContext context) {
@@ -935,7 +902,8 @@ if (enderecoOngSelecionado == null) {
                                       if (categoria != null) {
                                         if (categoriaSelecionada == null) {
                                           setState(() {
-                                            categoriaSelecionada = categoria;
+                                            categoriaSelecionada =
+                                                categoria; // salva o map inteiro
                                             _showCategoriaError = false;
                                           });
                                         } else {
@@ -1036,29 +1004,28 @@ if (enderecoOngSelecionado == null) {
                                     ),
                                     isExpanded: true,
                                     onChanged: (value) {
+                                      if (value == null) return;
+
                                       setState(() {
                                         ongSelecionada = value;
-
-                                        // pegar a ONG selecionada no map
-                                        final ongSelecionadaMap = ongs
-                                            .firstWhere(
-                                              (ong) => ong['id'] == value,
-                                              orElse:
-                                                  () => {
-                                                    "id": 0,
-                                                    "nome": "Desconhecida",
-                                                    "enderecoOngId": null,
-                                                  },
-                                            );
-
-                                        nomeDaOngSelecionada =
-                                            ongSelecionadaMap['nome'];
-                                        enderecoOngSelecionado =
-                                            ongSelecionadaMap['enderecoOngId'];
-
                                         _showOngError = false;
+
+                                        // Atualiza o nome da ONG
+                                        final ongMap = ongs.firstWhere(
+                                          (ong) => ong['id'] == value,
+                                          orElse:
+                                              () => {
+                                                "id": 0,
+                                                "nome": "Desconhecida",
+                                              },
+                                        );
+                                        nomeDaOngSelecionada = ongMap['nome'];
                                       });
+
+                                      // Busca o endereço da ONG selecionada
+                                      carregarEnderecoOng(value);
                                     },
+
                                     items:
                                         ongs.map((ong) {
                                           return DropdownMenuItem<int>(
@@ -1114,7 +1081,7 @@ if (enderecoOngSelecionado == null) {
                   onPressed:
                       _isLoading
                           ? null
-                          : _validarEEnviar, // desabilita enquanto carrega
+                          : _validarEEnviar, // 👈 chama sua função
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.vermelhoEscuro1,
                     shape: RoundedRectangleBorder(
