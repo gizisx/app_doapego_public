@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:app_doapego/utils/colors.dart';
 import 'package:app_doapego/utils/custom_bottom_navbar.dart';
 import 'package:app_doapego/widgets/custom_popup.dart';
+import 'package:app_doapego/services/account_service.dart';
 
 class ConfiguracoesPage extends StatefulWidget {
   const ConfiguracoesPage({super.key});
@@ -87,7 +88,7 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
     }
   }
 
-  // Para deleção de conta, usa o mesmo diálogo de confirmação.
+  // Para desativação de conta, usa o mesmo diálogo de confirmação.
   Future<void> _deleteAccount() async {
     bool confirmed = await _confirmAction(
       "Você tem certeza que deseja deletar a conta?",
@@ -95,14 +96,18 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
     if (!confirmed) return;
 
     try {
-      // await AccountService.deleteAccount();
-      await _showSuccessDialog("Conta deletada com sucesso.", () {
-        Navigator.pushNamedAndRemoveUntil(
-          context,
-          '/cadastro',
-          (route) => false,
-        );
-      });
+      bool success = await AccountService.deactivateAccount();
+      if (success) {
+        await _showSuccessDialog("Conta desativada com sucesso.", () {
+          Navigator.pushNamedAndRemoveUntil(
+            context,
+            '/login',
+            (route) => false,
+          );
+        });
+      } else {
+        throw Exception('Falha ao desativar conta');
+      }
     } catch (error) {
       showDialog(
         context: context,
@@ -110,7 +115,7 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
         builder:
             (_) => CustomPopup(
               title: "Erro!",
-              message: "Erro ao deletar conta. Tente novamente.",
+              message: "Erro ao desativar conta. Tente novamente.",
               type: PopupType.error,
               onConfirm: () => Navigator.of(context).pop(),
             ),

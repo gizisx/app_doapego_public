@@ -172,19 +172,24 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
   Uint8List? _imagemPerfil;
 
   Future<void> _buscarCep() async {
-    if (_cepController.text.length < 9) return;
+    final cepTexto = _cepController.text.replaceAll(RegExp(r'[^0-9]'), '');
+    if (cepTexto.length != 8) return;
 
-    final endereco = await ValidationService.buscarCep(_cepController.text);
-    if (endereco != null) {
-      setState(() {
-        _estadoController.text = endereco['estado']!;
-        _cidadeController.text = endereco['cidade']!;
-        _bairroController.text = endereco['bairro']!;
-        _enderecoController.text = endereco['logradouro']!;
-        _cepErro = null;
-      });
-    } else {
-      setState(() => _cepErro = 'CEP não encontrado');
+    try {
+      final endereco = await ValidationService.buscarCep(cepTexto);
+      if (endereco != null) {
+        setState(() {
+          _estadoController.text = endereco['estado']!;
+          _cidadeController.text = endereco['cidade']!;
+          _bairroController.text = endereco['bairro']!;
+          _enderecoController.text = endereco['logradouro']!;
+          _cepErro = null;
+        });
+      } else {
+        setState(() => _cepErro = 'CEP não encontrado');
+      }
+    } catch (e) {
+      setState(() => _cepErro = 'Erro ao buscar CEP');
     }
   }
 
@@ -740,7 +745,12 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
         keyboardType: TextInputType.number,
         inputFormatters: [CepInputFormatter()],
         onChanged: (value) {
-          if (value.length == 9) _buscarCep();
+          final cepLimpo = value.replaceAll(RegExp(r'[^0-9]'), '');
+          if (cepLimpo.length == 8) {
+            _buscarCep();
+          } else {
+            setState(() => _cepErro = null);
+          }
         },
         decoration: inputDecoration("CEP", erro: _cepErro),
         style: const TextStyle(

@@ -83,7 +83,7 @@ class _RecuperacaoSenhaPageState extends State<RecuperacaoSenhaPage> {
                 size: 24,
               ),
               onPressed: () {
-                Navigator.pop(context);
+                Navigator.pushReplacementNamed(context, '/login');
               },
             ),
             titleSpacing: 0,

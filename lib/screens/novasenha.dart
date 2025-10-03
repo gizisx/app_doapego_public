@@ -150,6 +150,49 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
 
     return Scaffold(
       backgroundColor: Colors.white,
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(100),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.0),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            toolbarHeight: 100,
+            leadingWidth: 72,
+            automaticallyImplyLeading: false,
+            leading: IconButton(
+              icon: const Icon(
+                Icons.arrow_back_ios_new,
+                color: AppColors.cinzaEscuro3,
+                size: 24,
+              ),
+              onPressed: () {
+                Navigator.pushReplacementNamed(context, '/verificar');
+              },
+            ),
+            titleSpacing: 0,
+            title: const Text(
+              'DOAPEGO',
+              style: TextStyle(
+                fontFamily: 'Nunito',
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: AppColors.amareloClaro,
+              ),
+            ),
+            centerTitle: true,
+          ),
+        ),
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
@@ -157,16 +200,6 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               const SizedBox(height: 8),
-              const Text(
-                'DOAPEGO',
-                style: TextStyle(
-                  fontFamily: 'Nunito',
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.amareloClaro,
-                ),
-              ),
-              const SizedBox(height: 32),
               const Text(
                 'NOVA SENHA',
                 style: TextStyle(
@@ -206,6 +239,11 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
                 controller: _senhaController,
                 obscureText: !_senhaVisivel,
                 cursorColor: AppColors.cinzaEscuro,
+                style: const TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 16,
+                  color: AppColors.cinzaEscuro2,
+                ),
                 decoration: InputDecoration(
                   hintText: '******',
                   errorText: _senhaErro,
@@ -265,6 +303,11 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
                 controller: _confirmarSenhaController,
                 obscureText: !_confirmarSenhaVisivel,
                 cursorColor: AppColors.cinzaEscuro,
+                style: const TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 16,
+                  color: AppColors.cinzaEscuro2,
+                ),
                 decoration: InputDecoration(
                   hintText: '******',
                   errorText: _confirmarSenhaErro,

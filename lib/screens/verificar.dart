@@ -52,23 +52,15 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
     if (!_reenviarAtivo) return;
     setState(() => _reenviarAtivo = false);
 
-    // Mostrar SnackBar ao invés de CustomPopup
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text(
-          'Código reenviado com sucesso!',
-          style: TextStyle(
-            fontFamily: 'Poppins',
-            fontWeight: FontWeight.w600,
-            color: Colors.white,
-          ),
-        ),
-        backgroundColor: AppColors.verdeEscuro1,
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        duration: const Duration(seconds: 3),
-        elevation: 10,
+    // Mostrar CustomPopup ao invés de SnackBar
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => CustomPopup(
+        title: "Sucesso!",
+        message: "Código reenviado com sucesso!",
+        type: PopupType.success,
+        onConfirm: () => Navigator.of(context).pop(),
       ),
     );
 
@@ -113,7 +105,7 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
                 size: 24,
               ),
               onPressed: () {
-                Navigator.pop(context);
+                Navigator.pushReplacementNamed(context, '/recuperarsenha');
               },
             ),
             titleSpacing: 0,

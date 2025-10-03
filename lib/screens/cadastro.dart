@@ -4,6 +4,7 @@ import 'package:app_doapego/services/authservice.dart';
 import 'package:app_doapego/services/validation_service.dart';
 import 'package:app_doapego/utils/unformat.dart';
 import 'package:app_doapego/config.dart';
+import 'package:app_doapego/widgets/custom_popup.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
@@ -272,19 +273,24 @@ class _CadastroState extends State<Cadastro> {
   }
 
   Future<void> _buscarCep() async {
-    if (cepController.text.length < 9) return;
+    final cepTexto = cepController.text.replaceAll(RegExp(r'[^0-9]'), '');
+    if (cepTexto.length != 8) return;
 
-    final endereco = await ValidationService.buscarCep(cepController.text);
-    if (endereco != null) {
-      setState(() {
-        estadoController.text = endereco['estado']!;
-        cidadeController.text = endereco['cidade']!;
-        bairroController.text = endereco['bairro']!;
-        logradouroController.text = endereco['logradouro']!;
-        _cepErro = null;
-      });
-    } else {
-      setState(() => _cepErro = 'CEP não encontrado');
+    try {
+      final endereco = await ValidationService.buscarCep(cepTexto);
+      if (endereco != null) {
+        setState(() {
+          estadoController.text = endereco['estado']!;
+          cidadeController.text = endereco['cidade']!;
+          bairroController.text = endereco['bairro']!;
+          logradouroController.text = endereco['logradouro']!;
+          _cepErro = null;
+        });
+      } else {
+        setState(() => _cepErro = 'CEP não encontrado');
+      }
+    } catch (e) {
+      setState(() => _cepErro = 'Erro ao buscar CEP');
     }
   }
 
@@ -300,8 +306,8 @@ class _CadastroState extends State<Cadastro> {
       errorStyle: const TextStyle(
         color: AppColors.vermelhoEscuro1,
         fontFamily: 'Poppins',
-        fontSize: 14,
-        fontWeight: FontWeight.w600,
+        fontSize: 12,
+        fontWeight: FontWeight.w500,
       ),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
@@ -413,25 +419,32 @@ class _CadastroState extends State<Cadastro> {
         // Se não houve erro (cadastro deu certo)
         if (mounted) {
           // Verifica se o widget ainda está na tela
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Cadastro realizado com sucesso!'),
-              backgroundColor: Colors.green, // Snackbar verde para sucesso
+          await showDialog<void>(
+            context: context,
+            barrierDismissible: false,
+            builder: (_) => CustomPopup(
+              title: "Sucesso!",
+              message: "Cadastro realizado com sucesso!",
+              type: PopupType.success,
+              onConfirm: () {
+                Navigator.of(context).pop();
+                Navigator.pushReplacementNamed(context, '/login');
+              },
             ),
           );
-          Navigator.pushReplacementNamed(
-            context,
-            '/login',
-          ); // Vai para tela de login
         }
       } else {
         // Se houve erro
         if (mounted) {
           // Verifica se o widget ainda está na tela
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(erro), // Mostra a mensagem de erro
-              backgroundColor: Colors.red, // Snackbar vermelho para erro
+          await showDialog<void>(
+            context: context,
+            barrierDismissible: false,
+            builder: (_) => CustomPopup(
+              title: "Erro!",
+              message: erro,
+              type: PopupType.error,
+              onConfirm: () => Navigator.of(context).pop(),
             ),
           );
         }
@@ -636,7 +649,12 @@ class _CadastroState extends State<Cadastro> {
                           keyboardType: TextInputType.number,
                           inputFormatters: [CepInputFormatter()],
                           onChanged: (value) {
-                            if (value.length == 9) _buscarCep();
+                            final cepLimpo = value.replaceAll(RegExp(r'[^0-9]'), '');
+                            if (cepLimpo.length == 8) {
+                              _buscarCep();
+                            } else {
+                              setState(() => _cepErro = null);
+                            }
                           },
                           decoration: fieldDecoration(
                             '00000-000',
