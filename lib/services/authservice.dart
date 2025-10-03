@@ -98,7 +98,31 @@ class AuthService {
       } else if (response.statusCode == 409) {
         return 'E-mail ou CPF já cadastrado.'; // Conflito - dados duplicados
       } else if (response.statusCode == 500) {
-        return 'Erro interno do servidor. O backend pode estar hibernando. Tente novamente em alguns segundos.'; // Erro 500 - backend hibernando
+        // Verifica se é erro de dados duplicados
+        try {
+          final errorData = jsonDecode(response.body);
+          final detail = errorData['detail'] ?? '';
+          final title = errorData['title'] ?? '';
+          
+          // Se é "Erro de sistema" genérico, provavelmente é duplicação
+          if (title.toLowerCase().contains('erro de sistema') ||
+              detail.toLowerCase().contains('erro interno inesperado')) {
+            return 'CPF ou e-mail já cadastrado. Verifique os dados.';
+          }
+          
+          // Outras verificações específicas
+          if (detail.toLowerCase().contains('cpf') || 
+              detail.toLowerCase().contains('email') ||
+              detail.toLowerCase().contains('duplicat') ||
+              detail.toLowerCase().contains('já existe')) {
+            return 'CPF ou e-mail já cadastrado. Verifique os dados.';
+          }
+        } catch (e) {
+          // Se não conseguir decodificar, assume duplicação
+          return 'CPF ou e-mail já cadastrado. Verifique os dados.';
+        }
+        
+        return 'Erro interno do servidor. Tente novamente em alguns segundos.';
       } else {
         return 'Erro ao cadastrar usuário: ${response.statusCode}'; // Outros erros
       }

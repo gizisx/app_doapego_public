@@ -7,6 +7,7 @@ import 'package:app_doapego/config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
+import 'dart:convert';
 
 class Cadastro extends StatefulWidget {
   const Cadastro({super.key});
@@ -163,11 +164,111 @@ class _CadastroState extends State<Cadastro> {
 
   Future<void> _validarCpf() async {
     if (cpfController.text.isEmpty) return;
+    
+    final cpfLimpo = cpfController.text.replaceAll(RegExp(r'[^0-9]'), '');
+    
+    // Primeiro valida o formato do CPF
+    final valido = _validarCpfLocal(cpfLimpo);
+    if (!valido) {
+      setState(() {
+        _cpfErro = 'CPF inválido';
+      });
+      return;
+    }
+    
+    // Se o CPF é válido, verifica se já existe no backend
+    try {
+      final response = await http.get(
+        Uri.parse('$baseUrl/usuarios/cpf/$cpfLimpo'),
+      );
+      
+      if (response.statusCode == 200) {
+        // CPF encontrado - já existe
+        setState(() {
+          _cpfErro = 'CPF já cadastrado';
+        });
+      } else if (response.statusCode == 404) {
+        // CPF não encontrado - disponível
+        setState(() {
+          _cpfErro = null;
+        });
+      } else {
+        // Outros status, apenas valida formato
+        setState(() {
+          _cpfErro = null;
+        });
+      }
+    } catch (e) {
+      // Se der erro, apenas valida formato
+      setState(() {
+        _cpfErro = null;
+      });
+    }
+  }
 
-    final valido = await ValidationService.validarCpf(cpfController.text);
-    setState(() {
-      _cpfErro = valido ? null : 'CPF inválido';
-    });
+  // Validação local de CPF
+  bool _validarCpfLocal(String cpf) {
+    if (cpf.length != 11) return false;
+    if (RegExp(r'^(\d)\1*$').hasMatch(cpf)) return false;
+
+    int soma = 0;
+    for (int i = 0; i < 9; i++) {
+      soma += int.parse(cpf[i]) * (10 - i);
+    }
+    int resto = soma % 11;
+    int dv1 = resto < 2 ? 0 : 11 - resto;
+
+    soma = 0;
+    for (int i = 0; i < 10; i++) {
+      soma += int.parse(cpf[i]) * (11 - i);
+    }
+    resto = soma % 11;
+    int dv2 = resto < 2 ? 0 : 11 - resto;
+
+    return int.parse(cpf[9]) == dv1 && int.parse(cpf[10]) == dv2;
+  }
+
+  Future<void> _validarEmail() async {
+    if (emailController.text.isEmpty) return;
+    
+    final email = emailController.text.trim();
+    
+    // Primeiro valida o formato do email
+    if (!isEmailValid(email)) {
+      setState(() {
+        _emailErro = 'E-mail inválido';
+      });
+      return;
+    }
+    
+    // Se o email é válido, verifica se já existe no backend
+    try {
+      final response = await http.get(
+        Uri.parse('$baseUrl/usuarios/email/${Uri.encodeComponent(email)}'),
+      );
+      
+      if (response.statusCode == 200) {
+        // Email encontrado - já existe
+        setState(() {
+          _emailErro = 'E-mail já cadastrado';
+        });
+      } else if (response.statusCode == 404) {
+        // Email não encontrado - disponível
+        setState(() {
+          _emailErro = null;
+        });
+      } else {
+        // Outros status, apenas valida formato
+        setState(() {
+          _emailErro = null;
+        });
+      }
+    } catch (e) {
+      // Se der erro, apenas valida formato
+      setState(() {
+        _emailErro = null;
+      });
+    }
   }
 
   Future<void> _buscarCep() async {
@@ -446,7 +547,11 @@ class _CadastroState extends State<Cadastro> {
                           keyboardType: TextInputType.number,
                           inputFormatters: [CpfInputFormatter()],
                           onChanged: (value) {
-                            if (value.length == 14) _validarCpf();
+                            if (value.length == 14) {
+                              _validarCpf();
+                            } else {
+                              setState(() => _cpfErro = null);
+                            }
                           },
                           decoration: fieldDecoration(
                             '___.___.___-__',
@@ -465,6 +570,13 @@ class _CadastroState extends State<Cadastro> {
                           controller: emailController,
                           style: inputStyle,
                           keyboardType: TextInputType.emailAddress,
+                          onChanged: (value) {
+                            if (value.contains('@') && value.contains('.')) {
+                              _validarEmail();
+                            } else {
+                              setState(() => _emailErro = null);
+                            }
+                          },
                           decoration: fieldDecoration(
                             'Digite seu email',
                             erro: _emailErro,

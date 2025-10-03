@@ -108,6 +108,13 @@ class DoapegoApp extends StatelessWidget {
           );
         }
 
+        if (settings.name == '/verificar') {
+          return MaterialPageRoute(
+            builder: (context) => const VerificacaoEmailPage(),
+            settings: settings, // Passa os argumentos para a página
+          );
+        }
+
         // Rotas estáticas
         final routes = <String, WidgetBuilder>{
           '/onboarding': (context) => const OnboardingScreen(),
@@ -117,7 +124,7 @@ class DoapegoApp extends StatelessWidget {
           '/termos': (context) => const Termos(),
           '/doar': (context) => const Doar(),
           '/editarDoacao': (context) => EditarDoacao(doacaoId: 1),
-          '/verificar': (context) => VerificacaoEmailPage(),
+
           '/recuperarsenha': (context) => RecuperacaoSenhaPage(),
           '/novasenha': (context) => NovaSenhaPage(),
           '/ajuda': (context) => AjudaPage(),

@@ -55,6 +55,52 @@ class _RecuperacaoSenhaPageState extends State<RecuperacaoSenhaPage> {
 
     return Scaffold(
       backgroundColor: Colors.white,
+
+      // AppBar com sombra sutil
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(100),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.0),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            toolbarHeight: 100,
+            leadingWidth: 72,
+            automaticallyImplyLeading: false,
+            leading: IconButton(
+              icon: const Icon(
+                Icons.arrow_back_ios_new,
+                color: AppColors.cinzaEscuro3,
+                size: 24,
+              ),
+              onPressed: () {
+                Navigator.pop(context);
+              },
+            ),
+            titleSpacing: 0,
+            title: const Text(
+              'DOAPEGO',
+              style: TextStyle(
+                fontFamily: 'Nunito',
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: AppColors.amareloClaro,
+              ),
+            ),
+            centerTitle: true,
+          ),
+        ),
+      ),
+
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
@@ -63,17 +109,7 @@ class _RecuperacaoSenhaPageState extends State<RecuperacaoSenhaPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                SizedBox(height: screenHeight * 0.002),
-                const Text(
-                  'DOAPEGO',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    fontFamily: 'Nunito',
-                    color: AppColors.amareloClaro,
-                  ),
-                ),
-                const SizedBox(height: 32),
+                const SizedBox(height: 8),
                 const Text(
                   'RECUPERAÇÃO',
                   style: TextStyle(
