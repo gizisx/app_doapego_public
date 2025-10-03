@@ -20,6 +20,7 @@ import 'package:app_doapego/widgets/upload_foto.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
 import 'package:mime/mime.dart';
 import 'package:intl/intl.dart';
+import 'package:http_parser/http_parser.dart';
 
 class Doar extends StatefulWidget {
   const Doar({super.key});
@@ -30,15 +31,16 @@ class Doar extends StatefulWidget {
 
 class _CriarDoacaoPageState extends State<Doar> {
   final _formKey = GlobalKey<FormState>();
+  XFile? imagemPrincipal;
 
   int _selectedIndex = 1;
   final TextEditingController nomeController = TextEditingController();
 
-  // Alterado para armazenar os bytes da imagem para compatibilidade web
-  Uint8List? _imagemBytes;
+  // foto principal
+  List<XFile> maisFotosLinks = []; // fotos adicionais
+  String? imagemErro;
 
   // Variáveis para armazenar mensagens de erro dos campos sem validator do Form
-  String? imagemErro;
   String? tokenDoUsuario; // variável global ou dentro do seu state
   String? nomeDaOngSelecionada;
 
@@ -50,10 +52,10 @@ class _CriarDoacaoPageState extends State<Doar> {
   List<Map<String, dynamic>> ongs = [];
   bool _showNomeError = false;
 
-  int? categoriaSelecionada;
+  Map<String, dynamic>? categoriaSelecionada; // só uma categoria
   int? ongSelecionada;
-int? enderecoOngSelecionado;
-
+  int? enderecoOngSelecionado;
+  int? usuarioId;
 
   bool carregandoCategorias = true;
   bool carregandoOngs = true;
@@ -61,27 +63,14 @@ int? enderecoOngSelecionado;
   Future<void> _selecionarImagem() async {
     final ImagePicker picker = ImagePicker();
     final XFile? imagem = await picker.pickImage(source: ImageSource.gallery);
+
     if (imagem != null) {
-      if (kIsWeb) {
-        // Para web, leia a imagem como bytes
-        final bytes = await imagem.readAsBytes();
-        setState(() {
-          _imagemBytes = bytes;
-          imagemErro = null; // limpa erro ao selecionar imagem
-        });
-      } else {
-        // Para mobile/desktop, use File
-        setState(() {
-          // Não precisamos mais zerar _imagemBytes, apenas sobrescrevê-lo
-          _imagemBytes =
-              File(imagem.path).readAsBytesSync(); // Lê os bytes do arquivo
-          imagemErro = null;
-        });
-      }
+      setState(() {
+        imagemPrincipal = imagem; // atribui o XFile diretamente
+        imagemErro = null; // limpa erro ao selecionar imagem
+      });
     }
   }
-
-  List<XFile> maisFotosLinks = [];
 
   Future<void> _adicionarMaisFotos() async {
     final ImagePicker picker = ImagePicker();
@@ -214,157 +203,201 @@ int? enderecoOngSelecionado;
     }
   }
 
-  static Future<http.Response> createDonation(Map<String, dynamic> data) async {
+  static Future<http.StreamedResponse> createDonation({
+    required String nome,
+    required int usuarioId,
+    required int ongId,
+    required int enderecoOngId,
+    required int categoriaDoacaoId,
+    required XFile imagemPrincipal,
+    required List<XFile> imagensExtras,
+  }) async {
     final prefs = await SharedPreferences.getInstance();
     final token = await prefs.getString('jwt_token');
 
-    final response = await http.post(
-      Uri.parse('$baseUrl/doacoes'),
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $token',
-      },
-      body: jsonEncode(data),
+    var uri = Uri.parse('$baseUrl/doacoes');
+    var request = http.MultipartRequest('POST', uri);
+
+    // Campos normais
+    request.fields['nome'] = nome;
+    request.fields['usuarioId'] = usuarioId.toString();
+    request.fields['ongId'] = ongId.toString();
+    request.fields['enderecoOngId'] = enderecoOngId.toString();
+    request.fields['categoriaDoacaoId'] = categoriaDoacaoId.toString();
+
+    // Foto principal
+    request.files.add(
+      await http.MultipartFile.fromPath(
+        'fotos', // 👈 nome do campo aceito pelo backend
+        imagemPrincipal.path,
+      ),
     );
 
-    return response; // retorna o response
+    // Fotos extras
+    for (var foto in imagensExtras) {
+      request.files.add(await http.MultipartFile.fromPath('fotos', foto.path));
+    }
+
+    // Headers com token
+    request.headers['Authorization'] = 'Bearer $token';
+
+    return await request.send(); // retorna o response streamado
   }
 
   Future<void> _validarEEnviar() async {
-  setState(() => _isLoading = true);
+    setState(() => _isLoading = true);
 
-  // Validar campos obrigatórios
-_showCategoriaError = categoriaSelecionada == null;
-  _showOngError = ongSelecionada == null;
-  _showNomeError = nomeController.text.trim().isEmpty;
-  imagemErro = _imagemBytes != null ? null : 'Por favor, selecione uma imagem.';
+    // Validar campos obrigatórios
+    _showCategoriaError = categoriaSelecionada == null;
+    _showOngError = ongSelecionada == null;
+    _showNomeError = nomeController.text.trim().isEmpty;
+    imagemErro =
+        imagemPrincipal != null ? null : 'Por favor, selecione uma imagem.';
 
-  if (_showCategoriaError || _showOngError || _showNomeError || imagemErro != null) {
-    setState(() => _isLoading = false);
-    return;
-  }
+    if (_showCategoriaError ||
+        _showOngError ||
+        _showNomeError ||
+        imagemErro != null) {
+      setState(() => _isLoading = false);
+      return;
+    }
+    if (imagemPrincipal == null) {
+      setState(() => _isLoading = false);
+      imagemErro = "Selecione uma imagem principal";
+      return;
+    }
 
-  final isFormValid = _formKey.currentState?.validate() ?? false;
-  if (!isFormValid) {
-    setState(() => _isLoading = false);
-    return;
-  }
+    final isFormValid = _formKey.currentState?.validate() ?? false;
+    if (!isFormValid) {
+      setState(() => _isLoading = false);
+      return;
+    }
 
-  final token = await AuthService.getToken();
-  final usuarioId = await AuthService.getUserId(); // pega o id do usuário logado
-  final enderecoOngId = 1; // <-- aqui você pode colocar fixo ou puxar da ONG selecionada
+    final token = await AuthService.getToken();
+    final usuarioId = await AuthService.getUserId();
+    if (usuarioId == null) {
+      setState(() => _isLoading = false);
+      showDialog(
+        context: context,
+        builder:
+            (_) => CustomPopup(
+              title: "Erro",
+              message: "Não foi possível identificar o usuário logado.",
+              type: PopupType.error,
+              onConfirm: () => Navigator.of(context).pop(),
+            ),
+      );
+      return; // interrompe a execução
+    }
 
-  if (token == null || usuarioId == null) {
-    setState(() => _isLoading = false);
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => CustomPopup(
-        title: "Erro!",
-        message: "Não foi possível identificar o usuário logado. Faça login novamente.",
-        type: PopupType.error,
-        onConfirm: () => Navigator.of(context).pop(),
-      ),
+    // Montar payload
+    final response = await createDonation(
+      nome: nomeController.text.trim(),
+      usuarioId: usuarioId,
+      ongId: ongSelecionada!,
+      enderecoOngId: enderecoOngSelecionado!,
+      categoriaDoacaoId: categoriaSelecionada!['id'],
+      imagemPrincipal: XFile(imagemPrincipal!.path),
+      imagensExtras: maisFotosLinks,
     );
-    return;
-  }
 
-  // Montar payload
-  final Map<String, dynamic> donationData = {
-  "nome": nomeController.text.trim(),
-  "usuarioId": usuarioId,
-  "ongId": ongSelecionada,
-  "enderecoOngId": enderecoOngSelecionado,
-  "categoriaDoacaoId": categoriaSelecionada,
-  "fotos": [
-    {
-      "id": 0,
-      "link": base64Encode(_imagemBytes!),
-      "principal": true,
-    },
-    ...maisFotosLinks.map((foto) => {
-      "id": 0,
-      "link": base64Encode(File(foto.path).readAsBytesSync()),
-      "principal": false,
-    }),
-  ],
-};
-
-
-  try {
-  // 🔍 Logs de depuração antes de enviar
-  print("📤 JSON que vai pro backend: $donationData");
-  print("📦 Categoria escolhida: $categoriaSelecionada");
-  print("📦 ONG escolhida: $ongSelecionada");
-  print("📦 Endereço ONG ID: $enderecoOngSelecionado");
-  print("📦 Usuario ID: $usuarioId");
-
-  debugPrint('📦 Dados da doação que será enviada:');
-  debugPrint('Nome do brinquedo: ${nomeController.text.trim()}');
-  debugPrint('Categoria ID: $categoriaSelecionada');
-  debugPrint('ONG ID: $ongSelecionada');
-  debugPrint('EnderecoOngId: $enderecoOngSelecionado');
-  debugPrint('Usuario ID: $usuarioId');
-  debugPrint('Fotos: ${donationData["fotos"]}');
-
-  // 🚀 Enviar
-  final response = await createDonation(donationData);
-
-  if (response.statusCode == 201) {
-    Navigator.pushNamed(context, '/sucesso');
-  } else {
-    print("Erro: ${response.body}");
-    showDialog(
-      context: context,
-      builder: (_) => CustomPopup(
-        title: "Erro",
-        message: "Não foi possível enviar a doação. Tente novamente.",
-        type: PopupType.error,
-        onConfirm: () => Navigator.pop(context),
-      ),
-    );
-  }
-} catch (e) {
-  print("Erro ao enviar doação: $e");
-} finally {
-  setState(() => _isLoading = false);
-}
-}
-
-
-  Future<String?> uploadImagem(Uint8List imagemBytes, String usuarioId) async {
     try {
-      final timestamp = DateTime.now().millisecondsSinceEpoch;
+      // 🔍 Logs de depuração antes de enviar
+      print(
+        "📤 JSON que vai pro backend: $createDonation(nome: nome, usuarioId: usuarioId, ongId: ongId, enderecoOngId: enderecoOngId, categoriaDoacaoId: categoriaDoacaoId, imagemPrincipal: imagemPrincipal, imagensExtras: imagensExtras)",
+      );
+      print("📦 Categoria escolhida: $categoriaSelecionada");
+      print("📦 ONG escolhida: $ongSelecionada");
+      print("📦 Endereço ONG ID: $enderecoOngSelecionado");
+      print("📦 Usuario ID: $usuarioId");
 
-      // Descobre o MIME type (ex: image/png, image/jpeg, image/webp...)
-      final mimeType = lookupMimeType('', headerBytes: imagemBytes);
-      String extension = 'jpg'; // fallback
+      debugPrint('📦 Dados da doação que será enviada:');
+      debugPrint('Nome do brinquedo: ${nomeController.text.trim()}');
+      debugPrint('Categoria ID: $categoriaSelecionada');
+      debugPrint('ONG ID: $ongSelecionada');
+      debugPrint('EnderecoOngId: $enderecoOngSelecionado');
+      debugPrint('Usuario ID: $usuarioId');
 
-      if (mimeType == 'image/png') {
-        extension = 'png';
-      } else if (mimeType == 'image/jpeg') {
-        extension = 'jpg';
-      } else if (mimeType == 'image/webp') {
-        extension = 'webp';
+      final responseBody = await response.stream.bytesToString();
+
+      print("📥 Resposta bruta: $responseBody");
+
+      if (response.statusCode == 201) {
+        Navigator.pushNamed(context, '/sucesso');
+      } else {
+        print("Erro: ${response.statusCode}");
+        print(await response.stream.bytesToString());
       }
 
-      // Caminho dentro do bucket (sem "tcc-images/")
-      final filePath = '$usuarioId/$timestamp.$extension';
-
-      // Upload
-      await Supabase.instance.client.storage
-          .from('tcc-images')
-          .uploadBinary(filePath, imagemBytes);
-
-      // URL pública correta
-      final publicUrl = Supabase.instance.client.storage
-          .from('tcc-images')
-          .getPublicUrl(filePath);
-
-      return publicUrl;
+      if (response.statusCode == 201) {
+        Navigator.pushNamed(context, '/sucesso');
+      } else {
+        final responseBody = await response.stream.bytesToString();
+        print("Erro: ${response.statusCode} - $responseBody");
+        showDialog(
+          context: context,
+          builder:
+              (_) => CustomPopup(
+                title: "Erro",
+                message: "Não foi possível enviar a doação. Tente novamente.",
+                type: PopupType.error,
+                onConfirm: () => Navigator.pop(context),
+              ),
+        );
+      }
     } catch (e) {
-      print('Erro no upload da imagem: $e');
-      return null;
+      print("Erro ao enviar doação: $e");
+    } finally {
+      setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> criarDoacao() async {
+    final url = Uri.parse("$baseUrl/doacoes"); // usa seu baseUrl
+
+    var request = http.MultipartRequest('POST', url);
+
+    // Campos normais
+    request.fields['nome'] = nomeController.text.trim();
+    request.fields['usuarioId'] = usuarioId.toString();
+    request.fields['ongId'] = ongSelecionada.toString();
+    request.fields['enderecoOngId'] = enderecoOngSelecionado.toString();
+    request.fields['categoriaDoacaoId'] =
+        categoriaSelecionada?['id'].toString() ?? "";
+
+    // Foto principal
+    if (imagemPrincipal != null) {
+      final bytes = await imagemPrincipal!.readAsBytes();
+      request.files.add(
+        http.MultipartFile.fromBytes(
+          'arquivosDoacao', // nome do campo → confirma com backend
+          bytes,
+          filename: "principal.jpg",
+          contentType: MediaType('image', 'jpeg'),
+        ),
+      );
+    }
+
+    // Fotos adicionais
+    for (var foto in maisFotosLinks) {
+      final bytes = await File(foto.path).readAsBytes();
+      request.files.add(
+        http.MultipartFile.fromBytes(
+          'arquivosDoacao',
+          bytes,
+          filename: "extra.jpg",
+          contentType: MediaType('image', 'jpeg'),
+        ),
+      );
+    }
+
+    // Enviar
+    final response = await request.send();
+
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      print("Doação criada com sucesso!");
+    } else {
+      print("Erro ao criar doação: ${response.statusCode}");
     }
   }
 
@@ -443,7 +476,7 @@ _showCategoriaError = categoriaSelecionada == null;
                           GestureDetector(
                             onTap: _selecionarImagem,
                             child:
-                                _imagemBytes != null
+                                imagemPrincipal != null
                                     ? Container(
                                       width: 152,
                                       height: 152,
@@ -457,9 +490,19 @@ _showCategoriaError = categoriaSelecionada == null;
                                       ),
                                       child: ClipRRect(
                                         borderRadius: BorderRadius.circular(12),
-                                        child: Image.memory(
-                                          _imagemBytes!,
-                                          fit: BoxFit.cover,
+                                        child: FutureBuilder<Uint8List>(
+                                          future:
+                                              imagemPrincipal?.readAsBytes(),
+                                          builder: (context, snapshot) {
+                                            if (snapshot.connectionState !=
+                                                ConnectionState.done) {
+                                              return const CircularProgressIndicator();
+                                            }
+                                            if (!snapshot.hasData) {
+                                              return const Icon(Icons.error);
+                                            }
+                                            return Image.memory(snapshot.data!);
+                                          },
                                         ),
                                       ),
                                     )
@@ -508,80 +551,105 @@ _showCategoriaError = categoriaSelecionada == null;
                         child: Row(
                           children: [
                             // Imagem principal
-                            if (_imagemBytes != null)
-                              Stack(
-                                children: [
-                                  // Imagem principal
-                                  Container(
-                                    margin: const EdgeInsets.only(right: 12),
-                                    width: 100,
-                                    height: 100,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(12),
-                                      image: DecorationImage(
-                                        image: MemoryImage(_imagemBytes!),
-                                        fit: BoxFit.cover,
-                                      ),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.grey.withOpacity(0.4),
-                                          blurRadius: 6,
-                                          offset: const Offset(0, 2),
+                            if (imagemPrincipal != null)
+                              FutureBuilder<Uint8List>(
+                                future: imagemPrincipal!.readAsBytes(),
+                                builder: (context, snapshot) {
+                                  if (snapshot.connectionState ==
+                                          ConnectionState.done &&
+                                      snapshot.hasData) {
+                                    return Stack(
+                                      children: [
+                                        // Imagem principal
+                                        Container(
+                                          margin: const EdgeInsets.only(
+                                            right: 12,
+                                          ),
+                                          width: 100,
+                                          height: 100,
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
+                                            image: DecorationImage(
+                                              image: MemoryImage(
+                                                snapshot.data!,
+                                              ),
+                                              fit: BoxFit.cover,
+                                            ),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: Colors.grey.withOpacity(
+                                                  0.4,
+                                                ),
+                                                blurRadius: 6,
+                                                offset: const Offset(0, 2),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+
+                                        // Botão editar
+                                        Positioned(
+                                          top: 6,
+                                          left: 6,
+                                          child: Container(
+                                            width: 24,
+                                            height: 24,
+                                            decoration: const BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              color: Colors.white,
+                                            ),
+                                            child: IconButton(
+                                              padding: EdgeInsets.zero,
+                                              icon: const Icon(
+                                                Icons.edit,
+                                                size: 16,
+                                                color: Colors.black,
+                                              ),
+                                              onPressed: _selecionarImagem,
+                                            ),
+                                          ),
+                                        ),
+
+                                        // Botão excluir
+                                        Positioned(
+                                          top: 6,
+                                          right: 16,
+                                          child: Container(
+                                            width: 24,
+                                            height: 24,
+                                            decoration: const BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              color: Colors.white,
+                                            ),
+                                            child: IconButton(
+                                              padding: EdgeInsets.zero,
+                                              icon: const Icon(
+                                                Icons.close,
+                                                size: 16,
+                                                color: Colors.red,
+                                              ),
+                                              onPressed: () {
+                                                setState(() {
+                                                  imagemPrincipal = null;
+                                                });
+                                              },
+                                            ),
+                                          ),
                                         ),
                                       ],
-                                    ),
-                                  ),
-
-                                  // Botão editar
-                                  Positioned(
-                                    top: 6,
-                                    left: 6,
-                                    child: Container(
-                                      width: 24,
-                                      height: 24,
-                                      decoration: const BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: Colors.white,
+                                    );
+                                  } else {
+                                    return const SizedBox(
+                                      width: 100,
+                                      height: 100,
+                                      child: Center(
+                                        child: CircularProgressIndicator(),
                                       ),
-                                      child: IconButton(
-                                        padding: EdgeInsets.zero,
-                                        icon: const Icon(
-                                          Icons.edit,
-                                          size: 16,
-                                          color: Colors.black,
-                                        ),
-                                        onPressed: _selecionarImagem,
-                                      ),
-                                    ),
-                                  ),
-
-                                  // Botão excluir (alinhado com o botão editar)
-                                  Positioned(
-                                    top: 6,
-                                    right: 16,
-                                    child: Container(
-                                      width: 24,
-                                      height: 24,
-                                      decoration: const BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: Colors.white,
-                                      ),
-                                      child: IconButton(
-                                        padding: EdgeInsets.zero,
-                                        icon: const Icon(
-                                          Icons.close,
-                                          size: 16,
-                                          color: Colors.red,
-                                        ),
-                                        onPressed: () {
-                                          setState(() {
-                                            _imagemBytes = null;
-                                          });
-                                        },
-                                      ),
-                                    ),
-                                  ),
-                                ],
+                                    );
+                                  }
+                                },
                               ),
 
                             // Imagens adicionais
@@ -784,112 +852,116 @@ _showCategoriaError = categoriaSelecionada == null;
                             ),
                             child: Row(
                               children: [
+                                // chip mostrando a categoria escolhida
                                 Expanded(
-                                  child: SingleChildScrollView(
-                                    scrollDirection: Axis.horizontal,
-                                    child: Row(
-                                      children:
-                                          categoriasSelecionadas.map((
-                                            categoria,
-                                          ) {
-                                            return Container(
-                                              margin: EdgeInsets.only(
-                                                right: screenWidth * 0.02,
+                                  child:
+                                      categoriaSelecionada != null
+                                          ? Container(
+                                            margin: EdgeInsets.only(
+                                              right: screenWidth * 0.02,
+                                            ),
+                                            padding: EdgeInsets.symmetric(
+                                              horizontal: screenWidth * 0.03,
+                                              vertical: screenWidth * 0.015,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
+                                              border: Border.all(
+                                                color: AppColors.laranjaClaro,
                                               ),
-                                              padding: EdgeInsets.symmetric(
-                                                horizontal: screenWidth * 0.03,
-                                                vertical: screenWidth * 0.015,
-                                              ),
-                                              decoration: BoxDecoration(
-                                                color: Colors.white,
-                                                borderRadius:
-                                                    BorderRadius.circular(10),
-                                                border: Border.all(
-                                                  color: AppColors.laranjaClaro,
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Text(
+                                                  categoriaSelecionada!['nome'] ??
+                                                      'Sem nome',
+                                                  style: TextStyle(
+                                                    fontFamily: 'Poppins',
+                                                    color:
+                                                        AppColors.laranjaClaro,
+                                                    fontSize:
+                                                        screenWidth * 0.035,
+                                                  ),
                                                 ),
-                                              ),
-                                              child: Row(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  Text(
-                                                    categoria['nome'] ??
-                                                        'Sem nome',
-                                                    style: TextStyle(
-                                                      fontFamily: 'Poppins',
-                                                      color:
-                                                          AppColors
-                                                              .laranjaClaro,
-                                                      fontSize:
-                                                          screenWidth * 0.035,
-                                                    ),
+                                                SizedBox(
+                                                  width: screenWidth * 0.01,
+                                                ),
+                                                GestureDetector(
+                                                  onTap: () {
+                                                    setState(() {
+                                                      categoriaSelecionada =
+                                                          null;
+                                                    });
+                                                  },
+                                                  child: Icon(
+                                                    Icons.close,
+                                                    size: screenWidth * 0.04,
+                                                    color:
+                                                        AppColors.laranjaClaro,
                                                   ),
-                                                  SizedBox(
-                                                    width: screenWidth * 0.01,
-                                                  ),
-                                                  GestureDetector(
-                                                    onTap: () {
-                                                      setState(() {
-                                                        categoriasSelecionadas
-                                                            .remove(categoria);
-                                                      });
-                                                    },
-                                                    child: Icon(
-                                                      Icons.close,
-                                                      size: screenWidth * 0.04,
-                                                      color:
-                                                          AppColors
-                                                              .laranjaClaro,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            );
-                                          }).toList(),
-                                    ),
-                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          )
+                                          : SizedBox(), // se não tiver categoria, não mostra nada
                                 ),
                                 SizedBox(width: screenWidth * 0.02),
                                 DropdownButtonHideUnderline(
-      child: DropdownButton<Map<String, dynamic>>(
-        value: null, // SEMPRE null → não tenta achar item selecionado
-        icon: Icon(
-          Icons.arrow_drop_down,
-          color: AppColors.cinzaClaro,
-          size: screenWidth * 0.06,
-        ),
-        onChanged: (categoria) {
-          if (categoriasSelecionadas.isEmpty) {
-            setState(() {
-              categoriasSelecionadas.add(categoria!);
-              _showCategoriaError = false; // limpa o erro quando seleciona
-            });
-          } else {
-            showDialog(
-              context: context,
-              barrierDismissible: false,
-              builder: (_) => CustomPopup(
-                title: "OPS!",
-                message: "Só pode escolher uma categoria",
-                type: PopupType.error,
-                onConfirm: () => Navigator.of(context).pop(),
-              ),
-            );
-          }
-        },
-        items: categorias.map((categoria) {
-          return DropdownMenuItem<Map<String, dynamic>>(
-            value: categoria,
-            child: Text(
-              categoria['nome'] ?? 'Sem nome',
-              style: TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: screenWidth * 0.04,
-              ),
-            ),
-          );
-        }).toList(),
-      ),
-    ),
+                                  child: DropdownButton<Map<String, dynamic>>(
+                                    value:
+                                        null, // sempre null -> dropdown só serve pra escolher
+                                    icon: Icon(
+                                      Icons.arrow_drop_down,
+                                      color: AppColors.cinzaClaro,
+                                      size: screenWidth * 0.06,
+                                    ),
+                                    onChanged: (categoria) {
+                                      if (categoria != null) {
+                                        if (categoriaSelecionada == null) {
+                                          setState(() {
+                                            categoriaSelecionada = categoria;
+                                            _showCategoriaError = false;
+                                          });
+                                        } else {
+                                          showDialog(
+                                            context: context,
+                                            barrierDismissible: false,
+                                            builder:
+                                                (_) => CustomPopup(
+                                                  title: "OPS!",
+                                                  message:
+                                                      "Só pode escolher uma categoria",
+                                                  type: PopupType.error,
+                                                  onConfirm:
+                                                      () =>
+                                                          Navigator.of(
+                                                            context,
+                                                          ).pop(),
+                                                ),
+                                          );
+                                        }
+                                      }
+                                    },
+                                    items:
+                                        categorias.map((categoria) {
+                                          return DropdownMenuItem<
+                                            Map<String, dynamic>
+                                          >(
+                                            value: categoria,
+                                            child: Text(
+                                              categoria['nome'] ?? 'Sem nome',
+                                              style: TextStyle(
+                                                fontFamily: 'Poppins',
+                                                fontSize: screenWidth * 0.04,
+                                              ),
+                                            ),
+                                          );
+                                        }).toList(),
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -914,95 +986,101 @@ _showCategoriaError = categoriaSelecionada == null;
 
                       // Seleção da ONG
                       // Seleção da ONG
-Column(
-  crossAxisAlignment: CrossAxisAlignment.start,
-  children: [
-    Text(
-      'Qual ONG deseja doar?',
-      style: TextStyle(
-        fontSize: 16,
-        fontWeight: FontWeight.w600,
-        fontFamily: 'Poppins',
-        color: AppColors.cinzaEscuro,
-      ),
-    ),
-    SizedBox(height: verticalSpacing * 0.5),
-    carregandoOngs
-        ? Center(child: CircularProgressIndicator())
-        : Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: horizontalPadding * 0.75,
-              vertical: verticalSpacing * 0.5,
-            ),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border.all(
-                color: AppColors.cinzaClaro,
-              ),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: DropdownButtonHideUnderline(
-              child: DropdownButton<int>(
-                value: ongSelecionada,
-                icon: Icon(
-                  Icons.arrow_drop_down,
-                  color: AppColors.cinzaClaro,
-                  size: screenWidth * 0.06,
-                ),
-                isExpanded: true,
-                onChanged: (value) {
-                  setState(() {
-                    ongSelecionada = value;
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Qual ONG deseja doar?',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              fontFamily: 'Poppins',
+                              color: AppColors.cinzaEscuro,
+                            ),
+                          ),
+                          SizedBox(height: verticalSpacing * 0.5),
+                          carregandoOngs
+                              ? Center(child: CircularProgressIndicator())
+                              : Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: horizontalPadding * 0.75,
+                                  vertical: verticalSpacing * 0.5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  border: Border.all(
+                                    color: AppColors.cinzaClaro,
+                                  ),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: DropdownButtonHideUnderline(
+                                  child: DropdownButton<int>(
+                                    value: ongSelecionada,
+                                    icon: Icon(
+                                      Icons.arrow_drop_down,
+                                      color: AppColors.cinzaClaro,
+                                      size: screenWidth * 0.06,
+                                    ),
+                                    isExpanded: true,
+                                    onChanged: (value) {
+                                      setState(() {
+                                        ongSelecionada = value;
 
-                    // pegar a ONG selecionada no map
-                    final ongSelecionadaMap = ongs.firstWhere(
-                      (ong) => ong['id'] == value,
-                      orElse: () => {
-                        "id": 0,
-                        "nome": "Desconhecida",
-                        "enderecoOngId": null,
-                      },
-                    );
+                                        // pegar a ONG selecionada no map
+                                        final ongSelecionadaMap = ongs
+                                            .firstWhere(
+                                              (ong) => ong['id'] == value,
+                                              orElse:
+                                                  () => {
+                                                    "id": 0,
+                                                    "nome": "Desconhecida",
+                                                    "enderecoOngId": null,
+                                                  },
+                                            );
 
-                    nomeDaOngSelecionada = ongSelecionadaMap['nome'];
-                    enderecoOngSelecionado = ongSelecionadaMap['enderecoOngId'];
+                                        nomeDaOngSelecionada =
+                                            ongSelecionadaMap['nome'];
+                                        enderecoOngSelecionado =
+                                            ongSelecionadaMap['enderecoOngId'];
 
-                    _showOngError = false;
-                  });
-                },
-                items: ongs.map((ong) {
-                  return DropdownMenuItem<int>(
-                    value: ong['id'],
-                    child: Text(
-                      ong['nome'] ?? 'Sem nome',
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontFamily: 'Poppins',
-                        color: AppColors.cinzaEscuro2,
+                                        _showOngError = false;
+                                      });
+                                    },
+                                    items:
+                                        ongs.map((ong) {
+                                          return DropdownMenuItem<int>(
+                                            value: ong['id'],
+                                            child: Text(
+                                              ong['nome'] ?? 'Sem nome',
+                                              style: const TextStyle(
+                                                fontSize: 16,
+                                                fontFamily: 'Poppins',
+                                                color: AppColors.cinzaEscuro2,
+                                              ),
+                                            ),
+                                          );
+                                        }).toList(),
+                                  ),
+                                ),
+                              ),
+                          if (_showOngError)
+                            Padding(
+                              padding: EdgeInsets.only(
+                                top: verticalSpacing * 0.5,
+                                left: horizontalPadding,
+                              ),
+                              child: Text(
+                                'Por favor, selecione uma ONG.',
+                                style: TextStyle(
+                                  color: Colors.red,
+                                  fontSize: screenWidth * 0.035,
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
-                    ),
-                  );
-                }).toList(),
-              ),
-            ),
-          ),
-    if (_showOngError)
-      Padding(
-        padding: EdgeInsets.only(
-          top: verticalSpacing * 0.5,
-          left: horizontalPadding,
-        ),
-        child: Text(
-          'Por favor, selecione uma ONG.',
-          style: TextStyle(
-            color: Colors.red,
-            fontSize: screenWidth * 0.035,
-          ),
-        ),
-      ),
-  ],
-),
-                    ])
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 32),
