@@ -58,8 +58,9 @@ class Usuario {
   }
 
   String get enderecoCompleto {
-    return "$logradouro, $numero, ${complemento.isNotEmpty ? complemento : ''}, "
-        "$bairro, $cidade/$estado - $cep";
+    String cepFormatado = cep.length == 8 ? '${cep.substring(0, 5)}-${cep.substring(5)}' : cep;
+    String complementoTexto = complemento.isNotEmpty ? ', $complemento' : '';
+    return "$logradouro, $numero$complementoTexto, $bairro, $cidade/$estado - $cepFormatado";
   }
 }
 
@@ -88,6 +89,13 @@ class _MeuPerfilState extends State<MeuPerfil> {
       return '(${digits.substring(0, 2)}) ${digits.substring(2, 6)}-${digits.substring(6)}';
     }
     return telefone;
+  }
+
+  String formatarCep(String cep) {
+    if (cep.length == 8) {
+      return '${cep.substring(0, 5)}-${cep.substring(5)}';
+    }
+    return cep;
   }
 
   @override
@@ -169,7 +177,13 @@ class _MeuPerfilState extends State<MeuPerfil> {
           email: _usuario!.email,
           telefone: _usuario!.telefone,
           cpf: _usuario!.cpf,
-          endereco: _usuario!.enderecoCompleto,
+          cep: _usuario!.cep,
+          estado: _usuario!.estado,
+          cidade: _usuario!.cidade,
+          bairro: _usuario!.bairro,
+          numero: _usuario!.numero,
+          logradouro: _usuario!.logradouro,
+          complemento: _usuario!.complemento,
         ),
       ),
     );

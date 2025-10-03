@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:app_doapego/utils/colors.dart';
+import 'package:app_doapego/services/validation_service.dart';
+import 'package:app_doapego/utils/unformat.dart';
 import 'package:app_doapego/utils/custom_bottom_navbar.dart';
 import 'package:app_doapego/widgets/custom_popup.dart';
+import 'package:app_doapego/services/authservice.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart' show Uint8List, kIsWeb;
+import '../config.dart';
 
 
 class EditarPerfilPage extends StatefulWidget {
@@ -13,15 +19,27 @@ class EditarPerfilPage extends StatefulWidget {
   final String email;
   final String telefone;
   final String cpf;
-  final String endereco;
+  final String cep;
+  final String estado;
+  final String cidade;
+  final String bairro;
+  final String numero;
+  final String logradouro;
+  final String complemento;
 
-  EditarPerfilPage({
+  const EditarPerfilPage({
     Key? key,
     required this.nome,
     required this.email,
     required this.telefone,
     required this.cpf,
-    required this.endereco,
+    required this.cep,
+    required this.estado,
+    required this.cidade,
+    required this.bairro,
+    required this.numero,
+    required this.logradouro,
+    required this.complemento,
   }) : super(key: key);
 
   @override
@@ -121,6 +139,8 @@ class CpfInputFormatter extends TextInputFormatter {
   }
 }
 
+
+
 class _EditarPerfilPageState extends State<EditarPerfilPage> {
   int _selectedIndex = 2; // Perfil
   bool _isLoading = false;
@@ -151,58 +171,54 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
   bool _emailCampoFocado = false;
   Uint8List? _imagemPerfil;
 
+  Future<void> _buscarCep() async {
+    if (_cepController.text.length < 9) return;
+
+    final endereco = await ValidationService.buscarCep(_cepController.text);
+    if (endereco != null) {
+      setState(() {
+        _estadoController.text = endereco['estado']!;
+        _cidadeController.text = endereco['cidade']!;
+        _bairroController.text = endereco['bairro']!;
+        _enderecoController.text = endereco['logradouro']!;
+        _cepErro = null;
+      });
+    } else {
+      setState(() => _cepErro = 'CEP não encontrado');
+    }
+  }
+
   @override
   void initState() {
     super.initState();
-    print("=== DEBUG EDITAR PERFIL ===");
-    print("Nome: '${widget.nome}'");
-    print("Email: '${widget.email}'");
-    print("Telefone: '${widget.telefone}'");
-    print("CPF: '${widget.cpf}'");
-    print("Endereco: '${widget.endereco}'");
     
     _nomeController.text = widget.nome;
     _emailController.text = widget.email;
-    _telefoneController.text = widget.telefone;
-    _cpfController.text = widget.cpf;
-    
-    print("CPF no controller: '${_cpfController.text}'");
+    _telefoneController.text = TelefoneInputFormatter()
+    .formatEditUpdate(TextEditingValue.empty, TextEditingValue(text: widget.telefone))
+    .text;
 
-    _preencherEndereco(widget.endereco);
+    _cpfController.text = CpfInputFormatter()
+    .formatEditUpdate(TextEditingValue.empty, TextEditingValue(text: widget.cpf))
+    .text;
+    
+    _cepController.text = CepInputFormatter()
+    .formatEditUpdate(TextEditingValue.empty, TextEditingValue(text: widget.cep))
+    .text;
+    
+    _estadoController.text = widget.estado;
+    _cidadeController.text = widget.cidade;
+    _bairroController.text = widget.bairro;
+    _numeroController.text = widget.numero;
+    _enderecoController.text = widget.logradouro;
+    _complementoController.text = widget.complemento;
 
     _emailController.addListener(() {
       if (_emailCampoFocado) _validarEmail();
     });
   }
 
-  void _preencherEndereco(String endereco) {
-    try {
-      final partes = endereco.split(',');
-      if (partes.isNotEmpty) _enderecoController.text = partes[0].trim();
-      if (partes.length > 1) {
-        final numero = partes[1].replaceAll(RegExp(r'[^0-9]'), '');
-        _numeroController.text = numero;
-      }
-      if (partes.length > 2) _bairroController.text = partes[2].trim();
-      if (partes.length > 3) {
-        final cidadeEstado = partes[3].split('/');
-        _cidadeController.text = cidadeEstado[0].trim();
-        if (cidadeEstado.length > 1) {
-          final estadoCep = cidadeEstado[1].split('-');
-          _estadoController.text = estadoCep[0].trim();
-          if (estadoCep.length > 1) {
-            String cep = estadoCep[1].replaceAll(RegExp(r'\D'), '');
-            if (cep.length == 8) {
-              _cepController.text =
-                  cep.substring(0, 5) + '-' + cep.substring(5);
-            } else {
-              _cepController.text = cep;
-            }
-          }
-        }
-      }
-    } catch (_) {}
-  }
+
 
   Future<void> _selecionarImagemPerfil() async {
     final ImagePicker picker = ImagePicker();
@@ -323,25 +339,74 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
       return;
     }
 
-    await Future.delayed(const Duration(seconds: 1));
-
-    setState(() => _isLoading = false);
-
-    // mensagem de sucesso
-    await showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder:
-          (_) => CustomPopup(
+    try {
+      final userId = await AuthService.getUserId();
+      final token = await AuthService.getToken();
+      
+      final dadosAtualizados = {
+        'nome': _nomeController.text.trim(),
+        'email': _emailController.text.trim(),
+        'telefone': _telefoneController.text.replaceAll(RegExp(r'\D'), ''),
+        'cpf': _cpfController.text.replaceAll(RegExp(r'\D'), ''),
+        'cep': _cepController.text.replaceAll(RegExp(r'\D'), ''),
+        'estado': _estadoController.text.trim(),
+        'cidade': _cidadeController.text.trim(),
+        'bairro': _bairroController.text.trim(),
+        'numero': _numeroController.text.trim(),
+        'logradouro': _enderecoController.text.trim(),
+        'complemento': _complementoController.text.trim(),
+      };
+      
+      final response = await http.put(
+        Uri.parse('$baseUrl/usuarios/$userId'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: json.encode(dadosAtualizados),
+      );
+      
+      setState(() => _isLoading = false);
+      
+      if (response.statusCode == 200) {
+        await showDialog<void>(
+          context: context,
+          barrierDismissible: false,
+          builder: (_) => CustomPopup(
             title: "Sucesso!",
             message: "Perfil atualizado com sucesso.",
             type: PopupType.success,
             onConfirm: () {
-              Navigator.of(context).pop(); // fecha o popup
-              Navigator.pop(context, true); // volta pra tela anterior
+              Navigator.of(context).pop();
+              Navigator.pop(context, true);
             },
           ),
-    );
+        );
+      } else {
+        await showDialog<void>(
+          context: context,
+          barrierDismissible: false,
+          builder: (_) => CustomPopup(
+            title: "Erro!",
+            message: "Erro ao atualizar perfil. Tente novamente.",
+            type: PopupType.error,
+            onConfirm: () => Navigator.of(context).pop(),
+          ),
+        );
+      }
+    } catch (e) {
+      setState(() => _isLoading = false);
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => CustomPopup(
+          title: "Erro!",
+          message: "Erro de conexão. Tente novamente.",
+          type: PopupType.error,
+          onConfirm: () => Navigator.of(context).pop(),
+        ),
+      );
+    }
   }
 
   InputDecoration inputDecoration(String label, {String? erro}) {
@@ -462,7 +527,7 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
       style: const TextStyle(
         fontFamily: 'Poppins',
         fontSize: 16,
-        color: AppColors.cinzaEscuro,
+        color: AppColors.cinzaEscuro2,
       ),
     );
   }
@@ -665,14 +730,28 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
                             keyboardType: TextInputType.number,
                             inputFormatters: [CpfInputFormatter()],
                           ),
-                          const SizedBox(height: 18),
-                          buildCampo(
-                            _cepController,
-                            "CEP",
-                            erro: _cepErro,
-                            keyboardType: TextInputType.number,
-                            inputFormatters: [CepInputFormatter()],
-                          ),
+                          Padding(
+  padding: const EdgeInsets.only(top: 18.0),
+  child: Center(
+    child: SizedBox(
+      width: 400,
+      child: TextField(
+        controller: _cepController,
+        keyboardType: TextInputType.number,
+        inputFormatters: [CepInputFormatter()],
+        onChanged: (value) {
+          if (value.length == 9) _buscarCep();
+        },
+        decoration: inputDecoration("CEP", erro: _cepErro),
+        style: const TextStyle(
+          fontFamily: 'Poppins',
+          fontSize: 16,
+          color: AppColors.cinzaEscuro2,
+        ),
+      ),
+    ),
+  ),
+),
                           const SizedBox(height: 18),
                           buildEstadoCidade(),
                           const SizedBox(height: 18),
