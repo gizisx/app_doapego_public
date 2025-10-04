@@ -79,64 +79,44 @@ class _CriarDoacaoPageState extends State<Doar> {
     debugPrint('ongSelecionada: $ongSelecionada');
     debugPrint('enderecoOngSelecionado: $enderecoOngSelecionado');
     debugPrint('categoriaSelecionada: $categoriaSelecionada');
-    debugPrint('imagemPrincipal: ${imagemPrincipal?.path}');
-    debugPrint('maisFotosLinks: ${maisFotosLinks.length}');
     debugPrint('==============================');
 
     setState(() => _isLoading = true);
 
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final token = prefs.getString('jwt_token');
+      final token = await AuthService.getToken();
 
-      var uri = Uri.parse('$baseUrl/doacoes');
-      var request = http.MultipartRequest('POST', uri);
+      // Cria a requisição multipart (mesmo sem arquivos)
+      var request = http.MultipartRequest(
+        'POST',
+        Uri.parse('$baseUrl/doacoes'),
+      );
+
       request.headers['Authorization'] = 'Bearer $token';
 
       // Campos normais
       request.fields['nome'] = nomeController.text.trim();
-      request.fields['usuarioId'] = usuarioId!.toString();
-      request.fields['ongId'] = ongSelecionada!.toString();
-      request.fields['enderecoOngId'] = enderecoOngSelecionado!.toString();
+      request.fields['usuarioId'] = usuarioId.toString();
+      request.fields['ongId'] = ongSelecionada.toString();
+      request.fields['enderecoOngId'] = enderecoOngSelecionado.toString();
       request.fields['categoriaDoacaoId'] =
           categoriaSelecionada!['id'].toString();
 
-      // Imagem principal
-      if (imagemPrincipal != null) {
-        request.files.add(
-          await http.MultipartFile.fromPath(
-            'arquivosDoacao', // nome do campo esperado pelo backend
-            imagemPrincipal!.path,
-            filename: imagemPrincipal!.name,
-            contentType: MediaType('image', 'jpeg'), // ou 'png' se for PNG
-          ),
-        );
-      }
+      // Como não há imagens, o campo de arquivosDoacao fica vazio
+      request.fields['arquivosDoacao'] = '[]';
 
-      // Outras imagens
-      for (var foto in maisFotosLinks) {
-        request.files.add(
-          await http.MultipartFile.fromPath(
-            'arquivosDoacao', // mesmo campo
-            foto.path,
-            filename: foto.name,
-            contentType: MediaType('image', 'jpeg'),
-          ),
-        );
-      }
+      // Envia a requisição
+      final response = await request.send();
+      final respStr = await response.stream.bytesToString();
 
-      final streamedResponse = await request.send();
-      final response = await http.Response.fromStream(streamedResponse);
-
-      debugPrint("Status do envio: ${response.statusCode}");
-      debugPrint("Corpo do envio: ${response.body}");
+      print("Status do envio: ${response.statusCode}");
+      print("Corpo do envio: $respStr");
     } catch (e) {
-      debugPrint("Erro ao enviar doação: $e");
+      print("Erro ao enviar doação: $e");
     } finally {
       setState(() => _isLoading = false);
     }
-  }
-  // ✅ Fecha a função aqui
+  } // ✅ Fecha a função aqui
 
   Future<void> _selecionarImagem() async {
     final ImagePicker picker = ImagePicker();
@@ -148,7 +128,7 @@ class _CriarDoacaoPageState extends State<Doar> {
         imagemErro = null; // limpa erro ao selecionar imagem
       });
     }
-  }
+  } // ✅ Fecha a função aqui
 
   Future<void> _adicionarMaisFotos() async {
     final ImagePicker picker = ImagePicker();
@@ -343,7 +323,7 @@ class _CriarDoacaoPageState extends State<Doar> {
     }
   }
 
-  Future<http.Response> createDonationMultipart({
+  Future<http.Response> createDonation({
     required String nome,
     required int usuarioId,
     required int ongId,
@@ -356,25 +336,23 @@ class _CriarDoacaoPageState extends State<Doar> {
 
     final uri = Uri.parse('$baseUrl/doacoes');
 
-    var request = http.MultipartRequest('POST', uri);
+    final body = jsonEncode({
+      "nome": nome,
+      "usuarioId": usuarioId,
+      "ongId": ongId,
+      "enderecoOngId": enderecoOngId,
+      "categoriaDoacaoId": categoriaDoacaoId,
+      "arquivosDoacao": arquivosDoacao,
+    });
 
-    request.headers['Authorization'] = 'Bearer $token';
-
-    // Campos normais
-    request.fields['nome'] = nome;
-    request.fields['usuarioId'] = usuarioId.toString();
-    request.fields['ongId'] = ongId.toString();
-    request.fields['enderecoOngId'] = enderecoOngId.toString();
-    request.fields['categoriaDoacaoId'] = categoriaDoacaoId.toString();
-
-    // Arquivos (se já tiver links, pode mandar como JSON dentro de um field também)
-    request.fields['arquivosDoacao'] = jsonEncode(arquivosDoacao);
-
-    // Envia
-    var streamedResponse = await request.send();
-
-    // Converte para http.Response para você usar como antes
-    final response = await http.Response.fromStream(streamedResponse);
+    final response = await http.post(
+      uri,
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer $token",
+      },
+      body: body,
+    );
 
     return response;
   }
