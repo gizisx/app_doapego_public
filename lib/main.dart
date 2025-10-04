@@ -105,12 +105,12 @@ class DoapegoApp extends StatelessWidget {
                   cpf: args?['cpf'] ?? '',
                   ativo: args?['ativo'] == 'true',
                   cep: args?['cep'] ?? '',
-                   estado: args?['estado'] ?? '',
-                    cidade: args?['cidade'] ?? '',
-                     bairro: args?['bairro'] ?? '',
-                      numero: args?['numero'] ?? '',
-                       logradouro: args?['logradouro'] ?? '',
-                       complemento: args?['complemento'] ?? '',
+                  estado: args?['estado'] ?? '',
+                  cidade: args?['cidade'] ?? '',
+                  bairro: args?['bairro'] ?? '',
+                  numero: args?['numero'] ?? '',
+                  logradouro: args?['logradouro'] ?? '',
+                  complemento: args?['complemento'] ?? '',
                 ),
           );
         }
@@ -122,6 +122,21 @@ class DoapegoApp extends StatelessWidget {
           );
         }
 
+        if (settings.name == '/editarDoacao') {
+          final args =
+              settings.arguments as Map<String, dynamic>?; // pega os argumentos
+
+          return MaterialPageRoute(
+            builder:
+                (context) => EditarDoacao(
+                  doacaoId: args!['doacaoId'],
+                  usuarioId: args['usuarioId'],
+                  ongSelecionada: args['ongSelecionada'],
+                  enderecoOngSelecionado: args['enderecoOngSelecionado'],
+                ),
+          );
+        }
+
         // Rotas estáticas
         final routes = <String, WidgetBuilder>{
           '/onboarding': (context) => const OnboardingScreen(),
@@ -130,8 +145,6 @@ class DoapegoApp extends StatelessWidget {
           '/configuracoes': (context) => const ConfiguracoesPage(),
           '/termos': (context) => const Termos(),
           '/doar': (context) => const Doar(),
-          '/editarDoacao': (context) => EditarDoacao(doacaoId: 1),
-
           '/recuperarsenha': (context) => RecuperacaoSenhaPage(),
           '/novasenha': (context) => NovaSenhaPage(),
           '/ajuda': (context) => AjudaPage(),

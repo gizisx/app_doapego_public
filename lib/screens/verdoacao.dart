@@ -6,6 +6,7 @@ import '../config.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
+import 'package:app_doapego/services/authservice.dart';
 
 class DonationData {
   final int id;
@@ -538,12 +539,39 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                   padding: EdgeInsets.zero,
                                                   constraints:
                                                       const BoxConstraints(),
-                                                  onPressed: () {
+                                                  onPressed: () async {
+                                                    int? usuarioId =
+                                                        await AuthService.getUserId();
+
+                                                    if (usuarioId == null) {
+                                                      // Usuário não logado, pode mostrar alerta ou redirecionar
+                                                      ScaffoldMessenger.of(
+                                                        context,
+                                                      ).showSnackBar(
+                                                        const SnackBar(
+                                                          content: Text(
+                                                            'Usuário não logado!',
+                                                          ),
+                                                        ),
+                                                      );
+                                                      return;
+                                                    }
+
                                                     Navigator.pushNamed(
                                                       context,
                                                       '/editarDoacao',
-                                                      arguments:
-                                                          2, // ID da doação
+                                                      arguments: {
+                                                        'doacaoId': donation.id,
+                                                        'usuarioId':
+                                                            usuarioId, // usa o que já está no state
+                                                        'ongSelecionada': {
+                                                          'id': donation.ongId,
+                                                          'nome':
+                                                              donation.ongNome,
+                                                        },
+                                                        'enderecoOngSelecionado':
+                                                            null, // se não tiver endereço
+                                                      },
                                                     );
                                                   },
                                                 ),

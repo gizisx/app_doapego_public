@@ -8,11 +8,23 @@ import 'package:http/http.dart' as http;
 import '../config.dart';
 import 'dart:convert';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'dart:typed_data';
+import 'package:collection/collection.dart';
+import 'package:app_doapego/services/authservice.dart';
 
 class EditarDoacao extends StatefulWidget {
-  final int doacaoId; // id da doação que vai ser editada
+  final int doacaoId;
+  final int usuarioId;
+  final dynamic ongSelecionada;
+  final dynamic enderecoOngSelecionado;
 
-  const EditarDoacao({Key? key, required this.doacaoId}) : super(key: key);
+  const EditarDoacao({
+    Key? key,
+    required this.doacaoId,
+    required this.usuarioId,
+    required this.ongSelecionada,
+    required this.enderecoOngSelecionado,
+  }) : super(key: key);
 
   @override
   State<EditarDoacao> createState() => _EditarDoacaoState();
@@ -24,6 +36,7 @@ class _EditarDoacaoState extends State<EditarDoacao> {
   String? imagemErro;
   String? nomeErro;
   String? categoriaErro;
+  final _formKey = GlobalKey<FormState>();
 
   int? _mainImageId;
   List<int> maisFotosIds = [];
@@ -37,21 +50,36 @@ class _EditarDoacaoState extends State<EditarDoacao> {
   String? usuarioNomeOriginal;
   String? usuarioEmailOriginal;
 
+  // Fotos
+  List<dynamic> novasFotos = [];
+  List<Map<String, dynamic>> fotosParaRemover = [];
+  Uint8List? _mainImageBytes;
+
   final TextEditingController nomeController = TextEditingController();
 
-  Map<String, dynamic>? categoriaSelecionada; // categoria escolhida (map)
-  List<Map<String, dynamic>> todasCategorias = []; // lista de todas
-  List<String> categorias = []; // só nomes para mostrar nos chips
+  Map<String, dynamic>? categoriaSelecionada;
+  List<Map<String, dynamic>> todasCategorias = [];
+  List<String> categorias = [];
 
   String? _mainImage;
   List<String> maisFotosLinks = [];
 
-  // 🔹 initState e os métodos DEVEM estar dentro da classe
+  int? usuarioId; // permite ser null temporariamente
+  late final dynamic ongSelecionada;
+  late final dynamic enderecoOngSelecionado;
+
   @override
   void initState() {
     super.initState();
-    _init();
 
+    // Inicializa variáveis do widget (uma única vez)
+    usuarioId = widget.usuarioId;
+    ongSelecionada = widget.ongSelecionada;
+    enderecoOngSelecionado = widget.enderecoOngSelecionado;
+
+    _init(); // carrega categorias, doação e usuário
+
+    // Inicializa data e status se já existirem
     if (dataDoacaoOriginal != null && dataDoacaoOriginal!.isNotEmpty) {
       dataSelecionada = DateTime.tryParse(dataDoacaoOriginal!);
     }
@@ -60,50 +88,110 @@ class _EditarDoacaoState extends State<EditarDoacao> {
   }
 
   Future<void> _init() async {
+    usuarioId ??= await AuthService.getUserId();
+    print('usuarioId após AuthService: $usuarioId');
+
     await _loadCategorias();
     await loadDoacao();
+    setState(() {}); // atualiza a UI
+  }
+
+  bool validarCampos() {
+    setState(() {
+      nomeErro = null;
+      categoriaErro = null;
+      imagemErro = null;
+
+      String nome = nomeController.text.trim();
+      if (nome.isEmpty) {
+        nomeErro = 'O nome do brinquedo é obrigatório.';
+      } else if (nome.length < 3) {
+        nomeErro = 'O nome é muito curto.';
+      } else if (nome.length > 50) {
+        nomeErro = 'O nome é muito longo.';
+      } else if (RegExp(r'^[0-9]+$').hasMatch(nome)) {
+        nomeErro = 'Use letras no nome do brinquedo.';
+      }
+
+      if (categorias.isEmpty) {
+        categoriaErro = 'Selecione uma categoria.';
+      }
+
+      if (_mainImage == null) {
+        imagemErro = 'Adicione uma imagem principal.';
+      }
+    });
+
+    return nomeErro == null && categoriaErro == null && imagemErro == null;
   }
 
   Future<void> loadDoacao() async {
-    final response = await http.get(
-      Uri.parse('$baseUrl/doacoes/${widget.doacaoId}'),
-    );
+    try {
+      final response = await http.get(
+        Uri.parse('$baseUrl/doacoes/${widget.doacaoId}'),
+      );
 
-    if (response.statusCode == 200) {
+      if (response.statusCode != 200) {
+        print("Erro ao carregar doação: ${response.statusCode}");
+        return;
+      }
+
       final Map<String, dynamic> doacao = jsonDecode(response.body);
 
+      print('=== DEBUG DOAÇÃO ===');
+      print('Doacao recebida do backend: $doacao');
+      print('usuarioId do backend (não será usado): ${doacao["usuarioId"]}');
+      print('====================');
+
       setState(() {
-        nomeController.text = doacao["nome"];
+        // Nome
+        nomeController.text = doacao["nome"] ?? "";
+
+        // Data e status
         dataDoacaoOriginal = doacao["dataDoacao"];
         statusOriginal = doacao["status"];
-        ongIdOriginal = doacao["ongId"];
-        ongNomeOriginal = doacao["ongNome"];
-        usuarioNomeOriginal = doacao["usuarioNome"];
-        usuarioEmailOriginal = doacao["usuarioEmail"];
-        final nomeCategoria = doacao["categoriaDoacao"];
-        categoriaSelecionada = todasCategorias.firstWhere(
-          (cat) => cat["nome"] == nomeCategoria,
-          orElse: () => {},
-        );
-        categorias = [nomeCategoria]; // isso garante que o filtro funcione
-
         if (dataDoacaoOriginal != null && dataDoacaoOriginal!.isNotEmpty) {
           dataSelecionada = DateTime.tryParse(dataDoacaoOriginal!);
         }
-
         statusSelecionado = statusOriginal;
 
-        final arquivos = doacao["arquivosDoacao"] as List;
-        if (arquivos.isNotEmpty) {
-          _mainImageId = arquivos[0]["id"];
-          _mainImage = arquivos[0]["link"];
-          maisFotosIds = arquivos.skip(1).map((a) => a["id"] as int).toList();
-          maisFotosLinks =
-              arquivos.skip(1).map((a) => a["link"] as String).toList();
+        // ONG e usuário (mantemos o usuarioId do AuthService)
+        ongIdOriginal = doacao["ongId"] as int?;
+        ongNomeOriginal = doacao["ongNome"];
+        usuarioNomeOriginal = doacao["usuarioNome"];
+        usuarioEmailOriginal = doacao["usuarioEmail"];
+
+        // Categoria
+        final nomeCategoria = doacao["categoriaDoacao"] as String?;
+        categoriaSelecionada = todasCategorias.firstWhereOrNull(
+          (cat) => cat["nome"] == nomeCategoria,
+        );
+        categorias = nomeCategoria != null ? [nomeCategoria] : [];
+
+        // Fotos
+        final arquivos = doacao["arquivosDoacao"] as List<dynamic>?;
+
+        if (arquivos != null && arquivos.isNotEmpty) {
+          _mainImageId = arquivos[0]["id"] as int?;
+          _mainImage = arquivos[0]["link"] as String?;
+
+          if (arquivos.length > 1) {
+            final outras = arquivos.skip(1).toList();
+            maisFotosIds = outras.map((a) => a["id"] as int).toList();
+            maisFotosLinks = outras.map((a) => a["link"] as String).toList();
+          } else {
+            maisFotosIds = [];
+            maisFotosLinks = [];
+          }
+        } else {
+          _mainImageId = null;
+          _mainImage = null;
+          maisFotosIds = [];
+          maisFotosLinks = [];
         }
       });
-    } else {
-      print("Erro ao carregar doação: ${response.statusCode}");
+    } catch (e) {
+      print("Erro ao carregar doação: $e");
     }
   }
 
@@ -142,96 +230,91 @@ class _EditarDoacaoState extends State<EditarDoacao> {
     });
 
     // 🔹 Validações
-    if (nomeController.text.trim().isEmpty) {
-      setState(() {
-        nomeErro = "O nome não pode estar vazio";
-      });
+    final nome = nomeController.text.trim();
+    if (nome.isEmpty) {
+      setState(() => nomeErro = "O nome não pode estar vazio");
       return;
     }
 
     if (categoriaSelecionada == null) {
-      setState(() {
-        categoriaErro = "Selecione uma categoria";
-      });
+      setState(() => categoriaErro = "Selecione uma categoria");
       return;
     }
 
-    if (_mainImage == null || _mainImage!.isEmpty) {
-      setState(() {
-        imagemErro = "Adicione uma imagem principal";
-      });
+    if (_mainImage == null && novasFotos.isEmpty) {
+      setState(() => imagemErro = "Adicione pelo menos uma imagem");
       return;
     }
 
-    if (dataSelecionada == null || statusSelecionado == null) {
-      print("Erro: data ou status não selecionado.");
-      // Mostra alerta ou impede envio
-      return;
-    }
-
-    if (dataSelecionada == null || statusSelecionado == null) {
-      setState(() {
-        imagemErro = null;
-        nomeErro = null;
-        categoriaErro = null;
-      });
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            "Preencha a data e o status da doação antes de salvar.",
-          ),
-        ),
-      );
-      return;
-    }
-
-    // 🔹 Monta o payload com todos os campos do backend
+    // 🔹 Monta payload do backend dinamicamente
     final body = {
-      "id": widget.doacaoId,
-      "nome": nomeController.text,
-      "dataDoacao": dataSelecionada!.toIso8601String().split('T')[0],
-      "status": statusSelecionado!,
-      "categoriaDoacao": categoriaSelecionada?["nome"],
-      "ongId": ongIdOriginal,
-      "arquivosDoacao": [
-        if (_mainImageId != null)
-          {"id": _mainImageId, "link": _mainImage, "tipo": "FOTO"},
-        ...maisFotosIds.asMap().entries.map((entry) {
-          final index = entry.key;
-          final id = entry.value;
-          final link = maisFotosLinks[index];
-          return {"id": id, "link": link, "tipo": "FOTO"};
-        }).toList(),
-      ],
+      "nome": nome,
+      "usuarioId": usuarioId, // sempre vindo do AuthService
+      "ongId": ongSelecionada["id"],
+      "enderecoOngId": enderecoOngSelecionado["id"],
+      "categoriaDoacaoId": categoriaSelecionada!["id"],
+      "idsFotosRemover": fotosParaRemover.map((f) => f["id"]).toList(),
+      "novasFotos": novasFotos,
     };
 
-    // 🔹 Mostra o body no console antes de enviar
-    print("Body do PUT: ${jsonEncode(body)}");
-    if (dataSelecionada == null || statusSelecionado == null) {
-      print("Campos obrigatórios não preenchidos");
-      return;
-    }
+    print("Payload enviado: ${jsonEncode(body)}");
 
     try {
       final response = await http.put(
         Uri.parse('$baseUrl/doacoes/${widget.doacaoId}'),
-        headers: {"Content-Type": "application/json"},
+        headers: {'Content-Type': 'application/json'},
         body: jsonEncode(body),
       );
 
-      // 🔹 Mostra status e resposta do backend
       print("Status code: ${response.statusCode}");
       print("Resposta do backend: ${response.body}");
 
-      if (response.statusCode == 200) {
-        print("✅ Doação atualizada com sucesso!");
-        // Aqui você pode mostrar um alerta ou navegar de volta
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        // ✅ sucesso
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder:
+              (_) => CustomPopup(
+                title: "Sucesso!",
+                message: "Alterações salvas com sucesso!",
+                type: PopupType.success,
+                onConfirm: () {
+                  Navigator.of(context).pop();
+                  Navigator.pushNamedAndRemoveUntil(
+                    context,
+                    '/minhasdoacoes',
+                    (route) => false,
+                  );
+                },
+              ),
+        );
       } else {
-        print("❌ Falha ao atualizar. Verifique os campos obrigatórios.");
+        // ❌ erro do backend
+        showDialog(
+          context: context,
+          builder:
+              (_) => CustomPopup(
+                title: "Erro!",
+                message:
+                    "Não foi possível salvar a doação. Verifique os campos obrigatórios.",
+                type: PopupType.error,
+                onConfirm: () => Navigator.of(context).pop(),
+              ),
+        );
       }
     } catch (e) {
       print("❌ Erro ao enviar PUT: $e");
+      showDialog(
+        context: context,
+        builder:
+            (_) => CustomPopup(
+              title: "Erro!",
+              message: "Não foi possível salvar a doação.",
+              type: PopupType.error,
+              onConfirm: () => Navigator.of(context).pop(),
+            ),
+      );
     }
   }
 
@@ -1017,62 +1100,65 @@ class _EditarDoacaoState extends State<EditarDoacao> {
 
                             SizedBox(height: verticalSpacing * 2),
 
-                            Text(
-                              'Nome do brinquedo',
-                              style: TextStyle(
-                                fontSize: screenWidth * 0.045,
-                                fontWeight: FontWeight.w600,
-                                fontFamily: 'Poppins',
-                                color: AppColors.cinzaEscuro,
+                            Form(
+                              key: _formKey,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Nome do brinquedo',
+                                    style: TextStyle(
+                                      fontSize: screenWidth * 0.045,
+                                      fontWeight: FontWeight.w600,
+                                      fontFamily: 'Poppins',
+                                      color: AppColors.cinzaEscuro,
+                                    ),
+                                  ),
+                                  SizedBox(height: verticalSpacing * 0.5),
+                                  TextFormField(
+                                    controller: nomeController,
+                                    style: TextStyle(
+                                      color: AppColors.cinzaClaro,
+                                      fontSize: screenWidth * 0.04,
+                                      fontFamily: 'Poppins',
+                                    ),
+                                    decoration: InputDecoration(
+                                      border: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(8),
+                                        borderSide: const BorderSide(
+                                          color: AppColors.cinzaClaro,
+                                        ),
+                                      ),
+                                      enabledBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(8),
+                                        borderSide: const BorderSide(
+                                          color: AppColors.cinzaClaro,
+                                        ),
+                                      ),
+                                      focusedBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(8),
+                                        borderSide: const BorderSide(
+                                          color: AppColors.cinzaClaro,
+                                        ),
+                                      ),
+                                      filled: true,
+                                      fillColor: Colors.white,
+                                      contentPadding: EdgeInsets.symmetric(
+                                        horizontal: horizontalPadding,
+                                        vertical: verticalSpacing * 0.75,
+                                      ),
+                                    ),
+                                    cursorColor: AppColors.cinzaEscuro,
+                                    validator: (value) {
+                                      if (value == null || value.isEmpty) {
+                                        return 'Campo obrigatório';
+                                      }
+                                      return null;
+                                    },
+                                  ),
+                                ],
                               ),
                             ),
-                            SizedBox(height: verticalSpacing * 0.5),
-                            TextField(
-                              controller: nomeController,
-                              style: TextStyle(
-                                color: AppColors.cinzaClaro,
-                                fontSize: screenWidth * 0.04,
-                                fontFamily: 'Poppins',
-                              ),
-                              decoration: InputDecoration(
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: const BorderSide(
-                                    color: AppColors.cinzaClaro,
-                                  ),
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: const BorderSide(
-                                    color: AppColors.cinzaClaro,
-                                  ),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: const BorderSide(
-                                    color: AppColors.cinzaClaro,
-                                  ),
-                                ),
-                                filled: true,
-                                fillColor: Colors.white,
-                                contentPadding: EdgeInsets.symmetric(
-                                  horizontal: horizontalPadding,
-                                  vertical: verticalSpacing * 0.75,
-                                ),
-                              ),
-                              cursorColor: AppColors.cinzaEscuro,
-                            ),
-                            if (nomeErro != null)
-                              Padding(
-                                padding: EdgeInsets.only(top: 4),
-                                child: Text(
-                                  nomeErro!,
-                                  style: TextStyle(
-                                    color: Colors.red,
-                                    fontSize: screenWidth * 0.035,
-                                  ),
-                                ),
-                              ),
 
                             SizedBox(height: verticalSpacing),
 
@@ -1265,7 +1351,6 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                                 ),
                               ],
                             ),
-
                             if (categoriaErro != null)
                               Padding(
                                 padding: EdgeInsets.only(top: 4),
@@ -1290,40 +1375,9 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                         height: 48,
                         child: ElevatedButton(
                           onPressed: () async {
-                            setState(() {
-                              nomeErro = null;
-                              categoriaErro = null;
-                              imagemErro = null;
-
-                              // Nome do brinquedo
-                              String nome = nomeController.text.trim();
-                              if (nome.isEmpty) {
-                                nomeErro = 'O nome do brinquedo é obrigatório.';
-                              } else if (nome.length < 3) {
-                                nomeErro = 'O nome é muito curto.';
-                              } else if (nome.length > 50) {
-                                nomeErro = 'O nome é muito longo.';
-                              } else if (RegExp(r'^[0-9]+$').hasMatch(nome)) {
-                                nomeErro = 'Use letras no nome do brinquedo.';
-                              }
-
-                              // Categoria
-                              if (categorias.isEmpty) {
-                                categoriaErro = 'Selecione uma categoria.';
-                              }
-
-                              // Imagem principal
-                              if (_mainImage == null) {
-                                imagemErro = 'Adicione uma imagem principal.';
-                              }
-                            });
-
-                            // Se tudo estiver correto, chama a função de salvar
-                            if (nomeErro == null &&
-                                categoriaErro == null &&
-                                imagemErro == null) {
+                            if (validarCampos()) {
                               try {
-                                await _salvarDoacao(); // chama o backend
+                                await _salvarDoacao();
                                 showDialog(
                                   context: context,
                                   barrierDismissible: false,
@@ -1334,19 +1388,16 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                                             "Alterações salvas com sucesso!",
                                         type: PopupType.success,
                                         onConfirm: () {
-                                          Navigator.of(
-                                            context,
-                                          ).pop(); // fecha o popup
+                                          Navigator.of(context).pop();
                                           Navigator.pushNamedAndRemoveUntil(
                                             context,
-                                            '/minhasdoacoes', // tela destino
+                                            '/minhasdoacoes',
                                             (route) => false,
                                           );
                                         },
                                       ),
                                 );
                               } catch (e) {
-                                // caso dê erro no backend
                                 showDialog(
                                   context: context,
                                   builder:
