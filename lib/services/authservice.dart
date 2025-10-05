@@ -32,7 +32,7 @@ class AuthService {
       } else if (response.statusCode == 401) {
         return 'E‑mail ou senha incorretos.';
       } else if (response.statusCode == 403) {
-        return 'Sua conta está desativada.';
+        return 'Sua conta está desativada.\nPara mais detalhes, entre em contato com o suporte.';
       } else {
         return 'Erro inesperado. Código: ${response.statusCode}';
       }
@@ -80,10 +80,14 @@ class AuthService {
       print('=== CADASTRO DEBUG ===');
       print('URL: $baseUrl/usuarios');
       print('Dados enviados: ${jsonEncode(userData)}');
-      
+
       final response = await http.post(
-        Uri.parse('$baseUrl/usuarios'), // Usa $baseUrl do config.dart conforme orientação da chefe
-        headers: {'Content-Type': 'application/json'}, // Header obrigatório para JSON
+        Uri.parse(
+          '$baseUrl/usuarios',
+        ), // Usa $baseUrl do config.dart conforme orientação da chefe
+        headers: {
+          'Content-Type': 'application/json',
+        }, // Header obrigatório para JSON
         body: jsonEncode(userData), // Converte Map para JSON
       );
 
@@ -103,15 +107,15 @@ class AuthService {
           final errorData = jsonDecode(response.body);
           final detail = errorData['detail'] ?? '';
           final title = errorData['title'] ?? '';
-          
+
           // Se é "Erro de sistema" genérico, provavelmente é duplicação
           if (title.toLowerCase().contains('erro de sistema') ||
               detail.toLowerCase().contains('erro interno inesperado')) {
             return 'CPF ou e-mail já cadastrado. Verifique os dados.';
           }
-          
+
           // Outras verificações específicas
-          if (detail.toLowerCase().contains('cpf') || 
+          if (detail.toLowerCase().contains('cpf') ||
               detail.toLowerCase().contains('email') ||
               detail.toLowerCase().contains('duplicat') ||
               detail.toLowerCase().contains('já existe')) {
@@ -121,7 +125,7 @@ class AuthService {
           // Se não conseguir decodificar, assume duplicação
           return 'CPF ou e-mail já cadastrado. Verifique os dados.';
         }
-        
+
         return 'Erro interno do servidor. Tente novamente em alguns segundos.';
       } else {
         return 'Erro ao cadastrar usuário: ${response.statusCode}'; // Outros erros

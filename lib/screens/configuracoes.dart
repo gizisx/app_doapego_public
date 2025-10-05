@@ -98,7 +98,7 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
     try {
       bool success = await AccountService.deactivateAccount();
       if (success) {
-        await _showSuccessDialog("Conta desativada com sucesso.", () {
+        await _showSuccessDialog("Conta deletada com sucesso.", () {
           Navigator.pushNamedAndRemoveUntil(
             context,
             '/login',
@@ -115,7 +115,7 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
         builder:
             (_) => CustomPopup(
               title: "Erro!",
-              message: "Erro ao desativar conta. Tente novamente.",
+              message: "Erro ao deletar conta. Tente novamente.",
               type: PopupType.error,
               onConfirm: () => Navigator.of(context).pop(),
             ),
