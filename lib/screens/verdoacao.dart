@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:app_doapego/services/authservice.dart';
+import 'detalhesong.dart';
 
 class DonationData {
   final int id;
@@ -666,6 +667,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
 
                                     Text(
                                       '${donation.nome}',
+                                      textAlign: TextAlign.center,
                                       style: TextStyle(
                                         fontSize: 24,
                                         fontWeight: FontWeight.bold,
@@ -752,11 +754,21 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                               color: AppColors.verdeEscuro1,
                                             ),
                                             onPressed: () {
+                                              final ongId = donation.ongId;
+                                              print(
+                                                '🟢 ID da ONG dentro do botão: $ongId',
+                                              );
+
                                               Navigator.pushNamed(
                                                 context,
                                                 '/detalhesong',
+                                                arguments: {
+                                                  'id': ongId,
+                                                  'nome': donation.ongNome,
+                                                },
                                               );
                                             },
+
                                             padding: EdgeInsets.zero,
                                             constraints: const BoxConstraints(),
                                           ),

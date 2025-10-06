@@ -944,7 +944,6 @@ class _CriarDoacaoPageState extends State<Doar> {
                       const SizedBox(height: 16),
 
                       // Seleção da ONG
-                      // Seleção da ONG
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

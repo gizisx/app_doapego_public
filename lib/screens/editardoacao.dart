@@ -1118,7 +1118,7 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                                   TextFormField(
                                     controller: nomeController,
                                     style: TextStyle(
-                                      color: AppColors.cinzaClaro,
+                                      color: AppColors.cinzaEscuro2,
                                       fontSize: screenWidth * 0.04,
                                       fontFamily: 'Poppins',
                                     ),
