@@ -32,14 +32,13 @@ class Doar extends StatefulWidget {
 
 class _CriarDoacaoPageState extends State<Doar> {
   final _formKey = GlobalKey<FormState>();
+  XFile? imagemPrincipal;
   int _selectedIndex = 1;
   final TextEditingController nomeController = TextEditingController();
 
   // foto principal
-// fotos adicionais
+  List<XFile> maisFotosLinks = []; // fotos adicionais
   String? imagemErro;
-  XFile? imagemPrincipal;
-List<XFile> maisFotosLinks = [];
 
   // Variáveis auxiliares
   String? tokenDoUsuario;
@@ -58,201 +57,144 @@ List<XFile> maisFotosLinks = [];
   bool carregandoCategorias = true;
   bool carregandoOngs = true;
 
+  // 🎯 ADICIONE ESTAS 3 FUNÇÕES NO FINAL DA SUA CLASSE, ANTES DO "}"
+
+  // Função para mostrar erro
+  void _mostrarErro(String mensagem) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(mensagem),
+        backgroundColor: Colors.red,
+        duration: Duration(seconds: 3),
+      ),
+    );
+  }
+
+  // Função para mostrar sucesso
+  void _mostrarSucesso(String mensagem) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(mensagem),
+        backgroundColor: Colors.green,
+        duration: Duration(seconds: 3),
+      ),
+    );
+  }
+
+  // Função para limpar formulário
+  // Função para limpar formulário - VERSÃO MELHORADA
+  void _limparFormulario() {
+    nomeController.clear();
+    setState(() {
+      imagemPrincipal = null;
+      maisFotosLinks.clear();
+      categoriaSelecionada = null;
+      enderecoOngSelecionado = null;
+      _isLoading = false;
+    });
+
+    _mostrarSucesso("Doação cadastrada com sucesso!");
+  }
+
   // 🚀 Função que será chamada no botão DOAR
   Future<void> _validarEEnviar() async {
-  if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) return;
 
-  if (usuarioId == null) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text("Usuário não carregado!"))
-    );
-    return;
-  }
-  if (enderecoOngSelecionado == null) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text("Endereço da ONG não selecionado!"))
-    );
-    return;
-  }
-  if (categoriaSelecionada == null) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text("Categoria não selecionada!"))
-    );
-    return;
-  }
+    if (usuarioId == null) {
+      _mostrarErro("Usuário não carregado!");
+      return;
+    }
+    if (enderecoOngSelecionado == null) {
+      _mostrarErro("Endereço da ONG não selecionado!");
+      return;
+    }
+    if (categoriaSelecionada == null) {
+      _mostrarErro("Categoria não selecionada!");
+      return;
+    }
 
-  debugPrint('=== INICIANDO ENVIO COM IMAGENS ===');
-  debugPrint('Nome: ${nomeController.text.trim()}');
-  debugPrint('Usuário ID: $usuarioId');
-  debugPrint('ONG ID: $ongSelecionada');
-  debugPrint('Endereço ONG ID: $enderecoOngSelecionado');
-  debugPrint('Categoria ID: ${categoriaSelecionada!['id']}');
-  debugPrint('Imagem principal: ${imagemPrincipal != null ? "SIM" : "NÃO"}');
-  debugPrint('Fotos extras: ${maisFotosLinks.length}');
-  debugPrint('===================================');
+    // 🎯 **CORREÇÃO: Verificar se já tem fotos selecionadas**
+    final List<XFile> todasAsFotos = [];
 
-  setState(() => _isLoading = true);
-
-  try {
-    final token = await AuthService.getToken();
-    debugPrint('✅ Token obtido: ${token != null ? "SIM" : "NÃO"}');
-
-    var request = http.MultipartRequest(
-      'POST',
-      Uri.parse('$baseUrl/doacoes'),
-    );
-
-    request.headers['Authorization'] = 'Bearer $token';
-    debugPrint('✅ Headers configurados');
-
-    // CAMPOS NORMAIS
-    request.fields['nome'] = nomeController.text.trim();
-    request.fields['usuarioId'] = usuarioId.toString();
-    request.fields['ongId'] = ongSelecionada.toString();
-    request.fields['enderecoOngId'] = enderecoOngSelecionado.toString();
-    request.fields['categoriaDoacaoId'] = categoriaSelecionada!['id'].toString();
-    debugPrint('✅ Campos de texto adicionados');
-
-    // 🔥🔥🔥 PROCESSAMENTO DAS IMAGENS
-    int totalImagens = 0;
-
-    // IMAGEM PRINCIPAL
+    // Adiciona a imagem principal se existir
     if (imagemPrincipal != null) {
-      debugPrint('🖼️ Processando imagem principal...');
-      try {
-        List<int> bytes;
-        
-        if (imagemPrincipal!.path.startsWith('blob:')) {
-          debugPrint('🌐 Convertendo BLOB para bytes...');
-          final http.Response blobResponse = await http.get(Uri.parse(imagemPrincipal!.path));
-          if (blobResponse.statusCode == 200) {
-            bytes = blobResponse.bodyBytes;
-            debugPrint('✅ BLOB convertido: ${bytes.length} bytes');
-          } else {
-            debugPrint('❌ Erro ao converter BLOB: ${blobResponse.statusCode}');
-            bytes = [];
-          }
-        } else {
-          debugPrint('📱 Lendo arquivo local...');
-          bytes = await imagemPrincipal!.readAsBytes();
-          debugPrint('✅ Arquivo local lido: ${bytes.length} bytes');
-        }
+      todasAsFotos.add(imagemPrincipal!);
+    }
 
-        if (bytes.isNotEmpty) {
-          var multipartFile = http.MultipartFile.fromBytes(
-            'fotos', // ✅ NOME EXATO que seu backend espera
-            bytes,
-          );
-          request.files.add(multipartFile);
-          totalImagens++;
-          debugPrint('✅ Imagem principal adicionada ao request');
-        }
-      } catch (e) {
-        debugPrint('❌ Erro na imagem principal: $e');
+    // Adiciona as fotos adicionais
+    todasAsFotos.addAll(maisFotosLinks);
+
+    // 🎯 **CORREÇÃO: Se não tem fotos, pede para selecionar**
+    if (todasAsFotos.isEmpty) {
+      final ImagePicker picker = ImagePicker();
+      final List<XFile> imagens = await picker.pickMultiImage();
+
+      if (imagens.isEmpty) {
+        _mostrarErro("Por favor, selecione pelo menos uma foto!");
+        return;
       }
+      todasAsFotos.addAll(imagens);
     }
 
-    // FOTOS EXTRAS
-    if (maisFotosLinks.isNotEmpty) {
-      debugPrint('🖼️ Processando ${maisFotosLinks.length} foto(s) extra...');
-      for (int i = 0; i < maisFotosLinks.length; i++) {
-        try {
-          final XFile foto = maisFotosLinks[i];
-          List<int> bytes;
-          
-          if (foto.path.startsWith('blob:')) {
-            final http.Response blobResponse = await http.get(Uri.parse(foto.path));
-            if (blobResponse.statusCode == 200) {
-              bytes = blobResponse.bodyBytes;
-            } else {
-              debugPrint('❌ Erro BLOB extra $i: ${blobResponse.statusCode}');
-              continue;
-            }
-          } else {
-            bytes = await foto.readAsBytes();
-          }
+    setState(() => _isLoading = true);
 
-          if (bytes.isNotEmpty) {
-            var multipartFile = http.MultipartFile.fromBytes(
-              'fotos', // ✅ MESMO nome - backend recebe lista
-              bytes,
-            );
-            request.files.add(multipartFile);
-            totalImagens++;
-            debugPrint('✅ Foto extra $i adicionada');
-          }
-        } catch (e) {
-          debugPrint('❌ Erro na foto extra $i: $e');
-        }
+    try {
+      // 🎯 DEBUG: Verificar TODAS as imagens que serão enviadas
+      print('🖼️ TOTAL de imagens a serem enviadas: ${todasAsFotos.length}');
+      for (var img in todasAsFotos) {
+        print('   - ${img.name} (${img.path})');
       }
-    }
 
-    debugPrint('📤 ENVIANDO REQUISIÇÃO...');
-    debugPrint('📊 Total de imagens: $totalImagens');
-    debugPrint('📊 Total de campos: ${request.fields.length}');
-    debugPrint('📊 Total de arquivos: ${request.files.length}');
-
-    // ENVIO
-    final streamedResponse = await request.send();
-    final response = await http.Response.fromStream(streamedResponse);
-
-    debugPrint("=== RESPOSTA DO SERVIDOR ===");
-    debugPrint("Status: ${response.statusCode}");
-    debugPrint("Resposta: ${response.body}");
-    debugPrint("=============================");
-
-    if (response.statusCode == 201) {
-      debugPrint("🎉 DOAÇÃO CADASTRADA COM SUCESSO!");
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Doação cadastrada com sucesso! 🎉"))
+      // 🔥 AGORA ENVIA TODAS AS FOTOS (as que já estavam + as novas se necessário)
+      final response = await createDonationMultipart(
+        nome: nomeController.text.trim(),
+        usuarioId: usuarioId!,
+        ongId: ongSelecionada!,
+        enderecoOngId: enderecoOngSelecionado!,
+        categoriaDoacaoId: categoriaSelecionada!['id'] as int,
+        fotos: todasAsFotos, // ✅ Envia TODAS as fotos
       );
-      // Limpa o formulário
-      nomeController.clear();
-      setState(() {
-        imagemPrincipal = null;
-        maisFotosLinks.clear();
-      });
-    } else {
-      debugPrint("❌ Erro ${response.statusCode} ao cadastrar doação");
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Erro ${response.statusCode}: ${response.body}"))
-      );
-    }
 
-  } catch (e) {
-    debugPrint("💥 ERRO CRÍTICO: $e");
-    debugPrint("Stack trace: ${e.toString()}");
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text("Erro: $e"))
-    );
-  } finally {
-    setState(() => _isLoading = false);
+      if (response.statusCode == 201) {
+        print('✅ DOAÇÃO CADASTRADA COM SUCESSO!');
+        _mostrarSucesso("Doação cadastrada com sucesso!");
+        _limparFormulario();
+      } else {
+        print('❌ Erro ${response.statusCode}: ${response.body}');
+        _mostrarErro("Erro ao cadastrar doação: ${response.statusCode}");
+      }
+    } catch (e) {
+      print('❌ Erro catch: $e');
+      _mostrarErro("Erro inesperado: $e");
+    } finally {
+      setState(() => _isLoading = false);
+    }
   }
-} // ✅ Fecha a função aqui
 
   Future<void> _selecionarImagem() async {
-  final ImagePicker picker = ImagePicker();
-  final XFile? imagem = await picker.pickImage(source: ImageSource.gallery);
-  
-  if (imagem != null) {
-    setState(() {
-      imagemPrincipal = imagem;
-    });
-    debugPrint('🖼️ Imagem principal selecionada: ${imagem.path}');
-  }
-}
+    final ImagePicker picker = ImagePicker();
+    final XFile? imagem = await picker.pickImage(source: ImageSource.gallery);
 
-Future<void> _adicionarMaisFotos() async {
-  final ImagePicker picker = ImagePicker();
-  final List<XFile> imagens = await picker.pickMultiImage();
-  
-  if (imagens != null && imagens.isNotEmpty) {
-    setState(() {
-      maisFotosLinks.addAll(imagens);
-    });
-    debugPrint('📸 ${imagens.length} foto(s) extra adicionada(s)');
+    if (imagem != null) {
+      setState(() {
+        imagemPrincipal = imagem;
+        imagemErro = null; // limpa erro ao selecionar imagem
+      });
+    }
+  } // ✅ Fecha a função aqui
+
+  Future<void> _adicionarMaisFotos() async {
+    final ImagePicker picker = ImagePicker();
+    final XFile? novaImagem = await picker.pickImage(
+      source: ImageSource.gallery,
+    );
+
+    if (novaImagem != null) {
+      setState(() {
+        maisFotosLinks.add(novaImagem);
+      });
+    }
   }
-}
 
   void _onItemTapped(int index) {
     if (index == _selectedIndex) return;
@@ -435,56 +377,74 @@ Future<void> _adicionarMaisFotos() async {
   }
 
   Future<http.Response> createDonationMultipart({
-  required String nome,
-  required int usuarioId,
-  required int ongId,
-  required int enderecoOngId,
-  required int categoriaDoacaoId,
-  List<XFile>? fotos, // ✅ OPCIONAL - não required
-}) async {
-  final prefs = await SharedPreferences.getInstance();
-  final token = prefs.getString('jwt_token');
+    required String nome,
+    required int usuarioId,
+    required int ongId,
+    required int enderecoOngId,
+    required int categoriaDoacaoId,
+    List<XFile>? fotos,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('jwt_token');
 
-  var request = http.MultipartRequest(
-    'POST',
-    Uri.parse('$baseUrl/doacoes'),
-  );
+    var request = http.MultipartRequest('POST', Uri.parse('$baseUrl/doacoes'));
 
-  request.headers['Authorization'] = 'Bearer $token';
+    request.headers['Authorization'] = 'Bearer $token';
 
-  // Campos normais
-  request.fields['nome'] = nome;
-  request.fields['usuarioId'] = usuarioId.toString();
-  request.fields['ongId'] = ongId.toString();
-  request.fields['enderecoOngId'] = enderecoOngId.toString();
-  request.fields['categoriaDoacaoId'] = categoriaDoacaoId.toString();
+    // ✅ CAMPOS NORMAIS - CORRETOS
+    request.fields['nome'] = nome;
+    request.fields['usuarioId'] = usuarioId.toString();
+    request.fields['ongId'] = ongId.toString();
+    request.fields['enderecoOngId'] = enderecoOngId.toString();
+    request.fields['categoriaDoacaoId'] = categoriaDoacaoId.toString();
 
-  // Fotos (opcionais)
-  if (fotos != null && fotos.isNotEmpty) {
-    for (final XFile foto in fotos) {
-      if (foto.path.startsWith('blob:')) {
-        final response = await http.get(Uri.parse(foto.path));
-        if (response.statusCode == 200) {
-          request.files.add(http.MultipartFile.fromBytes(
-            'fotos',
-            response.bodyBytes,
-          ));
+    // 🎯 **CORREÇÃO DAS FOTOS** - Vamos debugar e corrigir
+    print('📸 Número de fotos a serem enviadas: ${fotos?.length ?? 0}');
+
+    // Fotos (opcionais) - VERSÃO CORRIGIDA
+    if (fotos != null && fotos.isNotEmpty) {
+      for (final XFile foto in fotos) {
+        try {
+          print('📤 Processando foto: ${foto.name}');
+          final bytes = await foto.readAsBytes();
+          print('📁 Tamanho da foto: ${bytes.length} bytes');
+
+          // 🔥 CORREÇÃO: Garantir que o campo seja 'fotos' (plural)
+          final multipartFile = http.MultipartFile.fromBytes(
+            'fotos', // ✅ NOME EXATO que seu backend espera
+            bytes,
+            filename: 'foto_${DateTime.now().millisecondsSinceEpoch}.jpg',
+          );
+
+          request.files.add(multipartFile);
+          print('✅ Foto adicionada à requisição');
+        } catch (e) {
+          print('❌ Erro ao processar foto ${foto.name}: $e');
         }
-      } else {
-        final bytes = await foto.readAsBytes();
-        request.files.add(http.MultipartFile.fromBytes(
-          'fotos',
-          bytes,
-        ));
       }
+    } else {
+      print('⚠️ Nenhuma foto para enviar');
+    }
+
+    // 🎯 DEBUG: Verificar a requisição antes de enviar
+    print('📦 Requisição Multipart criada:');
+    print('   Campos: ${request.fields}');
+    print('   Arquivos: ${request.files.length}');
+
+    try {
+      final streamedResponse = await request.send();
+      final response = await http.Response.fromStream(streamedResponse);
+
+      print('📡 Resposta do servidor:');
+      print('   Status: ${response.statusCode}');
+      print('   Body: ${response.body}');
+
+      return response;
+    } catch (e) {
+      print('❌ Erro ao enviar requisição: $e');
+      rethrow;
     }
   }
-
-  final streamedResponse = await request.send();
-  final response = await http.Response.fromStream(streamedResponse);
-  
-  return response;
-}
 
   final supabase = Supabase.instance.client;
 
@@ -1181,34 +1141,38 @@ Future<void> _adicionarMaisFotos() async {
               ),
               const SizedBox(height: 40),
               SizedBox(
-  width: buttonWidth,
-  height: 52,
-  child: ElevatedButton(
-    onPressed: _isLoading ? null : _validarEEnviar,
-    style: ElevatedButton.styleFrom(
-      backgroundColor: AppColors.vermelhoEscuro1,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(40),
-      ),
-      padding: EdgeInsets.zero,
-      elevation: 2,
-    ),
-    child: _isLoading
-        ? const CircularProgressIndicator(color: Colors.white)
-        : const Center(
-            child: Text(
-              'DOAR',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontFamily: 'Poppins',
-                fontSize: 24,
-                color: Colors.white,
-                height: 1.2,
+                width: buttonWidth,
+                height: 52,
+                child: ElevatedButton(
+                  onPressed:
+                      _isLoading
+                          ? null
+                          : _validarEEnviar, // 👈 chama sua função
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.vermelhoEscuro1,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(40),
+                    ),
+                    padding: EdgeInsets.zero,
+                    elevation: 2,
+                  ),
+                  child:
+                      _isLoading
+                          ? const CircularProgressIndicator(color: Colors.white)
+                          : const Center(
+                            child: Text(
+                              'DOAR',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontFamily: 'Poppins',
+                                fontSize: 24,
+                                color: Colors.white,
+                                height: 1.2,
+                              ),
+                            ),
+                          ),
+                ),
               ),
-            ),
-          ),
-  ),
-),
               const SizedBox(height: 24),
             ],
           ),
