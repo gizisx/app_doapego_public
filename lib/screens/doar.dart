@@ -32,13 +32,14 @@ class Doar extends StatefulWidget {
 
 class _CriarDoacaoPageState extends State<Doar> {
   final _formKey = GlobalKey<FormState>();
-  XFile? imagemPrincipal;
   int _selectedIndex = 1;
   final TextEditingController nomeController = TextEditingController();
 
   // foto principal
-  List<XFile> maisFotosLinks = []; // fotos adicionais
+// fotos adicionais
   String? imagemErro;
+  XFile? imagemPrincipal;
+List<XFile> maisFotosLinks = [];
 
   // Variáveis auxiliares
   String? tokenDoUsuario;
@@ -59,89 +60,199 @@ class _CriarDoacaoPageState extends State<Doar> {
 
   // 🚀 Função que será chamada no botão DOAR
   Future<void> _validarEEnviar() async {
-    if (!_formKey.currentState!.validate()) return;
+  if (!_formKey.currentState!.validate()) return;
 
-    if (usuarioId == null) {
-      print("Usuário não carregado!");
-      return;
-    }
-    if (enderecoOngSelecionado == null) {
-      print("Endereço da ONG não selecionado!");
-      return;
-    }
-    if (categoriaSelecionada == null) {
-      print("Categoria não selecionada!");
-      return;
-    }
+  if (usuarioId == null) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text("Usuário não carregado!"))
+    );
+    return;
+  }
+  if (enderecoOngSelecionado == null) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text("Endereço da ONG não selecionado!"))
+    );
+    return;
+  }
+  if (categoriaSelecionada == null) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text("Categoria não selecionada!"))
+    );
+    return;
+  }
 
-    debugPrint('=== VALORES ANTES DE ENVIAR ===');
-    debugPrint('usuarioId: $usuarioId');
-    debugPrint('ongSelecionada: $ongSelecionada');
-    debugPrint('enderecoOngSelecionado: $enderecoOngSelecionado');
-    debugPrint('categoriaSelecionada: $categoriaSelecionada');
-    debugPrint('==============================');
+  debugPrint('=== INICIANDO ENVIO COM IMAGENS ===');
+  debugPrint('Nome: ${nomeController.text.trim()}');
+  debugPrint('Usuário ID: $usuarioId');
+  debugPrint('ONG ID: $ongSelecionada');
+  debugPrint('Endereço ONG ID: $enderecoOngSelecionado');
+  debugPrint('Categoria ID: ${categoriaSelecionada!['id']}');
+  debugPrint('Imagem principal: ${imagemPrincipal != null ? "SIM" : "NÃO"}');
+  debugPrint('Fotos extras: ${maisFotosLinks.length}');
+  debugPrint('===================================');
 
-    setState(() => _isLoading = true);
+  setState(() => _isLoading = true);
 
-    try {
-      final token = await AuthService.getToken();
+  try {
+    final token = await AuthService.getToken();
+    debugPrint('✅ Token obtido: ${token != null ? "SIM" : "NÃO"}');
 
-      // Cria a requisição multipart (mesmo sem arquivos)
-      var request = http.MultipartRequest(
-        'POST',
-        Uri.parse('$baseUrl/doacoes'),
-      );
-
-      request.headers['Authorization'] = 'Bearer $token';
-
-      // Campos normais
-      request.fields['nome'] = nomeController.text.trim();
-      request.fields['usuarioId'] = usuarioId.toString();
-      request.fields['ongId'] = ongSelecionada.toString();
-      request.fields['enderecoOngId'] = enderecoOngSelecionado.toString();
-      request.fields['categoriaDoacaoId'] =
-          categoriaSelecionada!['id'].toString();
-
-      // Como não há imagens, o campo de arquivosDoacao fica vazio
-      request.fields['arquivosDoacao'] = '[]';
-
-      // Envia a requisição
-      final response = await request.send();
-      final respStr = await response.stream.bytesToString();
-
-      print("Status do envio: ${response.statusCode}");
-      print("Corpo do envio: $respStr");
-    } catch (e) {
-      print("Erro ao enviar doação: $e");
-    } finally {
-      setState(() => _isLoading = false);
-    }
-  } // ✅ Fecha a função aqui
-
-  Future<void> _selecionarImagem() async {
-    final ImagePicker picker = ImagePicker();
-    final XFile? imagem = await picker.pickImage(source: ImageSource.gallery);
-
-    if (imagem != null) {
-      setState(() {
-        imagemPrincipal = imagem;
-        imagemErro = null; // limpa erro ao selecionar imagem
-      });
-    }
-  } // ✅ Fecha a função aqui
-
-  Future<void> _adicionarMaisFotos() async {
-    final ImagePicker picker = ImagePicker();
-    final XFile? novaImagem = await picker.pickImage(
-      source: ImageSource.gallery,
+    var request = http.MultipartRequest(
+      'POST',
+      Uri.parse('$baseUrl/doacoes'),
     );
 
-    if (novaImagem != null) {
-      setState(() {
-        maisFotosLinks.add(novaImagem);
-      });
+    request.headers['Authorization'] = 'Bearer $token';
+    debugPrint('✅ Headers configurados');
+
+    // CAMPOS NORMAIS
+    request.fields['nome'] = nomeController.text.trim();
+    request.fields['usuarioId'] = usuarioId.toString();
+    request.fields['ongId'] = ongSelecionada.toString();
+    request.fields['enderecoOngId'] = enderecoOngSelecionado.toString();
+    request.fields['categoriaDoacaoId'] = categoriaSelecionada!['id'].toString();
+    debugPrint('✅ Campos de texto adicionados');
+
+    // 🔥🔥🔥 PROCESSAMENTO DAS IMAGENS
+    int totalImagens = 0;
+
+    // IMAGEM PRINCIPAL
+    if (imagemPrincipal != null) {
+      debugPrint('🖼️ Processando imagem principal...');
+      try {
+        List<int> bytes;
+        
+        if (imagemPrincipal!.path.startsWith('blob:')) {
+          debugPrint('🌐 Convertendo BLOB para bytes...');
+          final http.Response blobResponse = await http.get(Uri.parse(imagemPrincipal!.path));
+          if (blobResponse.statusCode == 200) {
+            bytes = blobResponse.bodyBytes;
+            debugPrint('✅ BLOB convertido: ${bytes.length} bytes');
+          } else {
+            debugPrint('❌ Erro ao converter BLOB: ${blobResponse.statusCode}');
+            bytes = [];
+          }
+        } else {
+          debugPrint('📱 Lendo arquivo local...');
+          bytes = await imagemPrincipal!.readAsBytes();
+          debugPrint('✅ Arquivo local lido: ${bytes.length} bytes');
+        }
+
+        if (bytes.isNotEmpty) {
+          var multipartFile = http.MultipartFile.fromBytes(
+            'fotos', // ✅ NOME EXATO que seu backend espera
+            bytes,
+          );
+          request.files.add(multipartFile);
+          totalImagens++;
+          debugPrint('✅ Imagem principal adicionada ao request');
+        }
+      } catch (e) {
+        debugPrint('❌ Erro na imagem principal: $e');
+      }
     }
+
+    // FOTOS EXTRAS
+    if (maisFotosLinks.isNotEmpty) {
+      debugPrint('🖼️ Processando ${maisFotosLinks.length} foto(s) extra...');
+      for (int i = 0; i < maisFotosLinks.length; i++) {
+        try {
+          final XFile foto = maisFotosLinks[i];
+          List<int> bytes;
+          
+          if (foto.path.startsWith('blob:')) {
+            final http.Response blobResponse = await http.get(Uri.parse(foto.path));
+            if (blobResponse.statusCode == 200) {
+              bytes = blobResponse.bodyBytes;
+            } else {
+              debugPrint('❌ Erro BLOB extra $i: ${blobResponse.statusCode}');
+              continue;
+            }
+          } else {
+            bytes = await foto.readAsBytes();
+          }
+
+          if (bytes.isNotEmpty) {
+            var multipartFile = http.MultipartFile.fromBytes(
+              'fotos', // ✅ MESMO nome - backend recebe lista
+              bytes,
+            );
+            request.files.add(multipartFile);
+            totalImagens++;
+            debugPrint('✅ Foto extra $i adicionada');
+          }
+        } catch (e) {
+          debugPrint('❌ Erro na foto extra $i: $e');
+        }
+      }
+    }
+
+    debugPrint('📤 ENVIANDO REQUISIÇÃO...');
+    debugPrint('📊 Total de imagens: $totalImagens');
+    debugPrint('📊 Total de campos: ${request.fields.length}');
+    debugPrint('📊 Total de arquivos: ${request.files.length}');
+
+    // ENVIO
+    final streamedResponse = await request.send();
+    final response = await http.Response.fromStream(streamedResponse);
+
+    debugPrint("=== RESPOSTA DO SERVIDOR ===");
+    debugPrint("Status: ${response.statusCode}");
+    debugPrint("Resposta: ${response.body}");
+    debugPrint("=============================");
+
+    if (response.statusCode == 201) {
+      debugPrint("🎉 DOAÇÃO CADASTRADA COM SUCESSO!");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Doação cadastrada com sucesso! 🎉"))
+      );
+      // Limpa o formulário
+      nomeController.clear();
+      setState(() {
+        imagemPrincipal = null;
+        maisFotosLinks.clear();
+      });
+    } else {
+      debugPrint("❌ Erro ${response.statusCode} ao cadastrar doação");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Erro ${response.statusCode}: ${response.body}"))
+      );
+    }
+
+  } catch (e) {
+    debugPrint("💥 ERRO CRÍTICO: $e");
+    debugPrint("Stack trace: ${e.toString()}");
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text("Erro: $e"))
+    );
+  } finally {
+    setState(() => _isLoading = false);
   }
+} // ✅ Fecha a função aqui
+
+  Future<void> _selecionarImagem() async {
+  final ImagePicker picker = ImagePicker();
+  final XFile? imagem = await picker.pickImage(source: ImageSource.gallery);
+  
+  if (imagem != null) {
+    setState(() {
+      imagemPrincipal = imagem;
+    });
+    debugPrint('🖼️ Imagem principal selecionada: ${imagem.path}');
+  }
+}
+
+Future<void> _adicionarMaisFotos() async {
+  final ImagePicker picker = ImagePicker();
+  final List<XFile> imagens = await picker.pickMultiImage();
+  
+  if (imagens != null && imagens.isNotEmpty) {
+    setState(() {
+      maisFotosLinks.addAll(imagens);
+    });
+    debugPrint('📸 ${imagens.length} foto(s) extra adicionada(s)');
+  }
+}
 
   void _onItemTapped(int index) {
     if (index == _selectedIndex) return;
@@ -323,39 +434,57 @@ class _CriarDoacaoPageState extends State<Doar> {
     }
   }
 
-  Future<http.Response> createDonation({
-    required String nome,
-    required int usuarioId,
-    required int ongId,
-    required int enderecoOngId,
-    required int categoriaDoacaoId,
-    required List<Map<String, dynamic>> arquivosDoacao,
-  }) async {
-    final prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString('jwt_token');
+  Future<http.Response> createDonationMultipart({
+  required String nome,
+  required int usuarioId,
+  required int ongId,
+  required int enderecoOngId,
+  required int categoriaDoacaoId,
+  List<XFile>? fotos, // ✅ OPCIONAL - não required
+}) async {
+  final prefs = await SharedPreferences.getInstance();
+  final token = prefs.getString('jwt_token');
 
-    final uri = Uri.parse('$baseUrl/doacoes');
+  var request = http.MultipartRequest(
+    'POST',
+    Uri.parse('$baseUrl/doacoes'),
+  );
 
-    final body = jsonEncode({
-      "nome": nome,
-      "usuarioId": usuarioId,
-      "ongId": ongId,
-      "enderecoOngId": enderecoOngId,
-      "categoriaDoacaoId": categoriaDoacaoId,
-      "arquivosDoacao": arquivosDoacao,
-    });
+  request.headers['Authorization'] = 'Bearer $token';
 
-    final response = await http.post(
-      uri,
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer $token",
-      },
-      body: body,
-    );
+  // Campos normais
+  request.fields['nome'] = nome;
+  request.fields['usuarioId'] = usuarioId.toString();
+  request.fields['ongId'] = ongId.toString();
+  request.fields['enderecoOngId'] = enderecoOngId.toString();
+  request.fields['categoriaDoacaoId'] = categoriaDoacaoId.toString();
 
-    return response;
+  // Fotos (opcionais)
+  if (fotos != null && fotos.isNotEmpty) {
+    for (final XFile foto in fotos) {
+      if (foto.path.startsWith('blob:')) {
+        final response = await http.get(Uri.parse(foto.path));
+        if (response.statusCode == 200) {
+          request.files.add(http.MultipartFile.fromBytes(
+            'fotos',
+            response.bodyBytes,
+          ));
+        }
+      } else {
+        final bytes = await foto.readAsBytes();
+        request.files.add(http.MultipartFile.fromBytes(
+          'fotos',
+          bytes,
+        ));
+      }
+    }
   }
+
+  final streamedResponse = await request.send();
+  final response = await http.Response.fromStream(streamedResponse);
+  
+  return response;
+}
 
   final supabase = Supabase.instance.client;
 
@@ -1052,38 +1181,34 @@ class _CriarDoacaoPageState extends State<Doar> {
               ),
               const SizedBox(height: 40),
               SizedBox(
-                width: buttonWidth,
-                height: 52,
-                child: ElevatedButton(
-                  onPressed:
-                      _isLoading
-                          ? null
-                          : _validarEEnviar, // 👈 chama sua função
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.vermelhoEscuro1,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(40),
-                    ),
-                    padding: EdgeInsets.zero,
-                    elevation: 2,
-                  ),
-                  child:
-                      _isLoading
-                          ? const CircularProgressIndicator(color: Colors.white)
-                          : const Center(
-                            child: Text(
-                              'DOAR',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontFamily: 'Poppins',
-                                fontSize: 24,
-                                color: Colors.white,
-                                height: 1.2,
-                              ),
-                            ),
-                          ),
-                ),
+  width: buttonWidth,
+  height: 52,
+  child: ElevatedButton(
+    onPressed: _isLoading ? null : _validarEEnviar,
+    style: ElevatedButton.styleFrom(
+      backgroundColor: AppColors.vermelhoEscuro1,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(40),
+      ),
+      padding: EdgeInsets.zero,
+      elevation: 2,
+    ),
+    child: _isLoading
+        ? const CircularProgressIndicator(color: Colors.white)
+        : const Center(
+            child: Text(
+              'DOAR',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontFamily: 'Poppins',
+                fontSize: 24,
+                color: Colors.white,
+                height: 1.2,
               ),
+            ),
+          ),
+  ),
+),
               const SizedBox(height: 24),
             ],
           ),
