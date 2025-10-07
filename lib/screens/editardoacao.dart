@@ -1073,7 +1073,7 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                                           ),
                                         ),
                                         child: Text(
-                                          '+${maisFotosLinks.length} fotos',
+                                          '${maisFotosLinks.length + 1} ${(maisFotosLinks.length + 1) == 1 ? 'foto' : 'fotos'}',
                                           style: TextStyle(
                                             fontFamily: 'Poppins',
                                             color: Colors.white,

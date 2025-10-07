@@ -88,6 +88,23 @@ class _VerDoacaoPageState extends State<VerDoacao> {
     }
   }
 
+  String traduzirStatus(String status) {
+    switch (status) {
+      case 'ANALISE':
+        return 'Em análise';
+      case 'COLETADA':
+        return 'Coletada';
+      case 'RECUSADA':
+        return 'Recusada';
+      case 'PENDENTE':
+        return 'Pendente';
+      case 'CANCELADA':
+        return 'Cancelada';
+      default:
+        return status; // caso venha algo inesperado
+    }
+  }
+
   void _mostrarMaisFotos(BuildContext context, List<String> images) {
     final double dialogPadding = 16.0;
     final double spacing = 8.0;
@@ -649,7 +666,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                     BorderRadius.circular(6),
                                               ),
                                               child: Text(
-                                                '+${donation.imageUrls.length - 1} fotos',
+                                                '${donation.imageUrls.length} ${donation.imageUrls.length == 1 ? 'foto' : 'fotos'}',
                                                 style: const TextStyle(
                                                   color: Colors.white,
                                                   fontFamily: 'Poppins',
@@ -759,13 +776,16 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                 '🟢 ID da ONG dentro do botão: $ongId',
                                               );
 
-                                              Navigator.pushNamed(
+                                              Navigator.push(
                                                 context,
-                                                '/detalhesong',
-                                                arguments: {
-                                                  'id': ongId,
-                                                  'nome': donation.ongNome,
-                                                },
+                                                MaterialPageRoute(
+                                                  builder:
+                                                      (context) => DetalhesOng(
+                                                        ongId: donation.ongId,
+                                                        nomeOng:
+                                                            donation.ongNome,
+                                                      ),
+                                                ),
                                               );
                                             },
 
@@ -806,7 +826,11 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                             .vermelhoEscuro1,
                                                   ),
                                                 ),
-                                                TextSpan(text: donation.status),
+                                                TextSpan(
+                                                  text: traduzirStatus(
+                                                    donation.status,
+                                                  ), // 👈 aqui faz a tradução
+                                                ),
                                               ],
                                             ),
                                           ),

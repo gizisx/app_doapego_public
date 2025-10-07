@@ -70,6 +70,23 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
     }
   }
 
+  String traduzirStatus(String status) {
+    switch (status) {
+      case 'ANALISE':
+        return 'Em análise';
+      case 'COLETADA':
+        return 'Coletada';
+      case 'RECUSADA':
+        return 'Recusada';
+      case 'PENDENTE':
+        return 'Pendente';
+      case 'CANCELADA':
+        return 'Cancelada';
+      default:
+        return status; // caso venha algo inesperado
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
@@ -161,7 +178,8 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
                     final doacoes = snapshot.data!;
 
                     return NotificationListener<
-                        OverscrollIndicatorNotification>(
+                      OverscrollIndicatorNotification
+                    >(
                       onNotification: (
                         OverscrollIndicatorNotification overscroll,
                       ) {
@@ -177,18 +195,17 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
                         itemBuilder: (context, index) {
                           final doacao = doacoes[index];
 
-                          String dataFormatada =
-                              DateFormat('dd/MM/yyyy').format(
-                            DateTime.parse(doacao.dataDoacao),
-                          );
+                          String dataFormatada = DateFormat(
+                            'dd/MM/yyyy',
+                          ).format(DateTime.parse(doacao.dataDoacao));
 
                           return GestureDetector(
                             onTap: () {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (_) =>
-                                      VerDoacao(donationId: doacao.id),
+                                  builder:
+                                      (_) => VerDoacao(donationId: doacao.id),
                                 ),
                               );
 
@@ -231,30 +248,35 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
                                 children: [
                                   ClipRRect(
                                     borderRadius: BorderRadius.circular(8),
-                                    child: doacao.imageUrls.isNotEmpty
-                                        ? Image.network(
-                                            doacao.imageUrls[0],
-                                            width: isSmallScreen
-                                                ? screenWidth * 0.20
-                                                : screenWidth * 0.25,
-                                            height: isSmallScreen
-                                                ? screenWidth * 0.20
-                                                : screenWidth * 0.25,
-                                            fit: BoxFit.cover,
-                                          )
-                                        : SizedBox(
-                                            width: isSmallScreen
-                                                ? screenWidth * 0.20
-                                                : screenWidth * 0.25,
-                                            height: isSmallScreen
-                                                ? screenWidth * 0.20
-                                                : screenWidth * 0.25,
-                                            child: Icon(
-                                              Icons.broken_image,
-                                              color: AppColors.cinzaClaro,
-                                              size: 40,
+                                    child:
+                                        doacao.imageUrls.isNotEmpty
+                                            ? Image.network(
+                                              doacao.imageUrls[0],
+                                              width:
+                                                  isSmallScreen
+                                                      ? screenWidth * 0.20
+                                                      : screenWidth * 0.25,
+                                              height:
+                                                  isSmallScreen
+                                                      ? screenWidth * 0.20
+                                                      : screenWidth * 0.25,
+                                              fit: BoxFit.cover,
+                                            )
+                                            : SizedBox(
+                                              width:
+                                                  isSmallScreen
+                                                      ? screenWidth * 0.20
+                                                      : screenWidth * 0.25,
+                                              height:
+                                                  isSmallScreen
+                                                      ? screenWidth * 0.20
+                                                      : screenWidth * 0.25,
+                                              child: Icon(
+                                                Icons.broken_image,
+                                                color: AppColors.cinzaClaro,
+                                                size: 40,
+                                              ),
                                             ),
-                                          ),
                                   ),
                                   SizedBox(width: isSmallScreen ? 12 : 16),
                                   Expanded(
@@ -315,7 +337,7 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
                                             ),
                                             Expanded(
                                               child: Text(
-                                                doacao.status,
+                                                traduzirStatus(doacao.status),
                                                 style: TextStyle(
                                                   fontSize:
                                                       isSmallScreen ? 10 : 12,
