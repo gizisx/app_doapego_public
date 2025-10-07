@@ -3,6 +3,7 @@ import 'package:app_doapego/utils/colors.dart';
 import 'package:app_doapego/utils/custom_bottom_navbar.dart';
 import 'package:app_doapego/services/ongservice.dart';
 import 'package:app_doapego/utils/unformat.dart';
+import 'doar.dart';
 
 class DetalhesOng extends StatefulWidget {
   final int? ongId;
@@ -10,7 +11,13 @@ class DetalhesOng extends StatefulWidget {
   final String? localOng;
   final String? imagemOng;
 
-  const DetalhesOng({super.key, this.ongId, this.nomeOng, this.localOng, this.imagemOng});
+  const DetalhesOng({
+    super.key,
+    this.ongId,
+    this.nomeOng,
+    this.localOng,
+    this.imagemOng,
+  });
 
   @override
   State<DetalhesOng> createState() => _DetalhesOngState();
@@ -41,7 +48,7 @@ class _DetalhesOngState extends State<DetalhesOng> {
     try {
       final ongData = await OngService.getOngById(widget.ongId!);
       final enderecoData = await OngService.getEnderecoOng(widget.ongId!);
-      
+
       setState(() {
         _ongData = ongData;
         _enderecoData = enderecoData;
@@ -164,47 +171,66 @@ class _DetalhesOngState extends State<DetalhesOng> {
                                   : 200,
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(12),
-                            child: _ongData!['fotoPerfil'] != null && _ongData!['fotoPerfil'].toString().isNotEmpty
-                                ? Image.network(
-                                    _ongData!['fotoPerfil'],
-                                    fit: BoxFit.cover,
-                                    width: double.infinity,
-                                    loadingBuilder: (context, child, loadingProgress) {
-                                      if (loadingProgress == null) return child;
-                                      return Container(
-                                        color: Colors.grey.shade200,
-                                        child: Center(
-                                          child: CircularProgressIndicator(
-                                            value: loadingProgress.expectedTotalBytes != null
-                                                ? loadingProgress.cumulativeBytesLoaded / loadingProgress.expectedTotalBytes!
-                                                : null,
+                            child:
+                                _ongData!['fotoPerfil'] != null &&
+                                        _ongData!['fotoPerfil']
+                                            .toString()
+                                            .isNotEmpty
+                                    ? Image.network(
+                                      _ongData!['fotoPerfil'],
+                                      fit: BoxFit.cover,
+                                      width: double.infinity,
+                                      loadingBuilder: (
+                                        context,
+                                        child,
+                                        loadingProgress,
+                                      ) {
+                                        if (loadingProgress == null)
+                                          return child;
+                                        return Container(
+                                          color: Colors.grey.shade200,
+                                          child: Center(
+                                            child: CircularProgressIndicator(
+                                              value:
+                                                  loadingProgress
+                                                              .expectedTotalBytes !=
+                                                          null
+                                                      ? loadingProgress
+                                                              .cumulativeBytesLoaded /
+                                                          loadingProgress
+                                                              .expectedTotalBytes!
+                                                      : null,
+                                            ),
                                           ),
-                                        ),
-                                      );
-                                    },
-                                    errorBuilder: (context, error, stackTrace) {
-                                      return Container(
-                                        color: Colors.grey.shade300,
-                                        child: Center(
-                                          child: Icon(
-                                            Icons.broken_image,
-                                            color: Colors.grey.shade600,
-                                            size: 48,
+                                        );
+                                      },
+                                      errorBuilder: (
+                                        context,
+                                        error,
+                                        stackTrace,
+                                      ) {
+                                        return Container(
+                                          color: Colors.grey.shade300,
+                                          child: Center(
+                                            child: Icon(
+                                              Icons.broken_image,
+                                              color: Colors.grey.shade600,
+                                              size: 48,
+                                            ),
                                           ),
+                                        );
+                                      },
+                                    )
+                                    : Container(
+                                      color: Colors.grey.shade300,
+                                      child: Center(
+                                        child: Icon(
+                                          Icons.image,
+                                          color: Colors.grey.shade600,
+                                          size: 48,
                                         ),
-                                      );
-                                    },
-                                  )
-                                : Container(
-                                    color: Colors.grey.shade300,
-                                    child: Center(
-                                      child: Icon(
-                                        Icons.image,
-                                        color: Colors.grey.shade600,
-                                        size: 48,
                                       ),
                                     ),
-                                  ),
                           ),
                         ),
                       SizedBox(height: isSmallScreen ? 16 : 24),
@@ -220,7 +246,8 @@ class _DetalhesOngState extends State<DetalhesOng> {
                             ),
                           ),
                         )
-                      else if (_ongData != null) ..._buildOngDetails(isSmallScreen),
+                      else if (_ongData != null)
+                        ..._buildOngDetails(isSmallScreen),
                     ],
                   ),
                 ),
@@ -228,14 +255,21 @@ class _DetalhesOngState extends State<DetalhesOng> {
                 if (!_isLoading && _error == null)
                   Center(
                     child: SizedBox(
-                      width: isSmallScreen ? screenWidth * 0.50 : screenWidth * 0.40,
+                      width:
+                          isSmallScreen
+                              ? screenWidth * 0.50
+                              : screenWidth * 0.40,
                       height: isSmallScreen ? 48 : 52,
                       child: ElevatedButton(
-                        onPressed: () => Navigator.pushNamed(
-                          context,
-                          '/doar',
-                          arguments: {'ongId': widget.ongId},
-                        ),
+                        onPressed:
+                            () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder:
+                                    (context) =>
+                                        Doar(ongId: widget.ongId.toString()),
+                              ),
+                            ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.vermelhoEscuro1,
                           shape: RoundedRectangleBorder(
@@ -286,12 +320,30 @@ class _DetalhesOngState extends State<DetalhesOng> {
       ),
       SizedBox(height: isSmallScreen ? 16 : 24),
       ..._buildField('Email:', _getValue(_ongData!['email']), isSmallScreen),
-      ..._buildField('Telefone:', _getPhoneValue(_ongData!['telefone']), isSmallScreen),
-      ..._buildField('WhatsApp:', _getPhoneValue(_ongData!['whatsapp']), isSmallScreen),
-      ..._buildField('Fundação:', _getDateValue(_ongData!['fundacao']), isSmallScreen),
+      ..._buildField(
+        'Telefone:',
+        _getPhoneValue(_ongData!['telefone']),
+        isSmallScreen,
+      ),
+      ..._buildField(
+        'WhatsApp:',
+        _getPhoneValue(_ongData!['whatsapp']),
+        isSmallScreen,
+      ),
+      ..._buildField(
+        'Fundação:',
+        _getDateValue(_ongData!['fundacao']),
+        isSmallScreen,
+      ),
       ..._buildEndereco(isSmallScreen),
-      if (_ongData!['descricao'] != null && _ongData!['descricao'].toString().trim().isNotEmpty) ..._buildDescription(_ongData!['descricao'], isSmallScreen),
-      ..._buildField('Status:', _getValue(_ongData!['statusOng']), isSmallScreen),
+      if (_ongData!['descricao'] != null &&
+          _ongData!['descricao'].toString().trim().isNotEmpty)
+        ..._buildDescription(_ongData!['descricao'], isSmallScreen),
+      ..._buildField(
+        'Status:',
+        _getValue(_ongData!['statusOng']),
+        isSmallScreen,
+      ),
     ];
   }
 
@@ -366,40 +418,46 @@ class _DetalhesOngState extends State<DetalhesOng> {
 
   List<Widget> _buildEndereco(bool isSmallScreen) {
     String endereco = 'Não informado';
-    
+
     if (_enderecoData != null) {
       String enderecoTemp = '';
-      
-      if (_enderecoData!['logradouro'] != null && _enderecoData!['logradouro'].toString().isNotEmpty) {
+
+      if (_enderecoData!['logradouro'] != null &&
+          _enderecoData!['logradouro'].toString().isNotEmpty) {
         enderecoTemp += _enderecoData!['logradouro'];
-        if (_enderecoData!['numero'] != null && _enderecoData!['numero'].toString().isNotEmpty) {
+        if (_enderecoData!['numero'] != null &&
+            _enderecoData!['numero'].toString().isNotEmpty) {
           enderecoTemp += ', ${_enderecoData!['numero']}';
         }
       }
-      
-      if (_enderecoData!['bairro'] != null && _enderecoData!['bairro'].toString().isNotEmpty) {
+
+      if (_enderecoData!['bairro'] != null &&
+          _enderecoData!['bairro'].toString().isNotEmpty) {
         if (enderecoTemp.isNotEmpty) enderecoTemp += '\n';
         enderecoTemp += _enderecoData!['bairro'];
       }
-      
-      if (_enderecoData!['cidade'] != null && _enderecoData!['cidade'].toString().isNotEmpty) {
-        if (_enderecoData!['bairro'] != null && _enderecoData!['bairro'].toString().isNotEmpty) {
+
+      if (_enderecoData!['cidade'] != null &&
+          _enderecoData!['cidade'].toString().isNotEmpty) {
+        if (_enderecoData!['bairro'] != null &&
+            _enderecoData!['bairro'].toString().isNotEmpty) {
           enderecoTemp += ' - ';
         } else if (enderecoTemp.isNotEmpty) {
           enderecoTemp += '\n';
         }
         enderecoTemp += _enderecoData!['cidade'];
-        
-        if (_enderecoData!['estado'] != null && _enderecoData!['estado'].toString().isNotEmpty) {
+
+        if (_enderecoData!['estado'] != null &&
+            _enderecoData!['estado'].toString().isNotEmpty) {
           enderecoTemp += '/${_enderecoData!['estado']}';
         }
       }
-      
+
       if (enderecoTemp.isNotEmpty) {
         endereco = enderecoTemp;
       }
     }
-    
+
     return [
       SizedBox(height: isSmallScreen ? 12 : 16),
       Align(

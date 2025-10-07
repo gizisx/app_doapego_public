@@ -5,6 +5,7 @@ import 'package:app_doapego/utils/colors.dart';
 import 'package:app_doapego/screens/detalhesong.dart';
 import 'package:app_doapego/utils/custom_bottom_navbar.dart';
 import '../config.dart';
+import 'doar.dart';
 
 class OngComEndereco {
   final int id;
@@ -513,16 +514,20 @@ class _HomeState extends State<Home> {
                                                     width:
                                                         isSmallScreen ? 80 : 96,
                                                     child: ElevatedButton(
-                                                      onPressed: () {
-                                                        Navigator.pushNamed(
-                                                          context,
-                                                          '/doar',
-                                                          arguments: {
-                                                            'ongId': ong.id,
-                                                            'nome': ong.nome,
-                                                          },
-                                                        );
-                                                      },
+                                                      onPressed:
+                                                          () => Navigator.push(
+                                                            context,
+                                                            MaterialPageRoute(
+                                                              builder:
+                                                                  (
+                                                                    context,
+                                                                  ) => Doar(
+                                                                    ongId:
+                                                                        ong.id
+                                                                            .toString(),
+                                                                  ),
+                                                            ),
+                                                          ),
 
                                                       style: ElevatedButton.styleFrom(
                                                         backgroundColor:

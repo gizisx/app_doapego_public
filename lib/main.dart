@@ -156,15 +156,6 @@ class DoapegoApp extends StatelessWidget {
           '/minhasdoacoes': (context) => MinhasDoacoes(),
           '/meuperfil': (context) => MeuPerfil(),
           '/detalhesong': (context) => const DetalhesOng(),
-          '/detalhesong': (context) {
-            final args =
-                ModalRoute.of(context)!.settings.arguments
-                    as Map<String, dynamic>?;
-            print(
-              '🟣 args recebidos: $args',
-            ); // <-- Adiciona esse print pra ver no console
-            return DetalhesOng(ongId: args?['id'], nomeOng: args?['nome']);
-          },
         };
 
         if (routes.containsKey(settings.name)) {

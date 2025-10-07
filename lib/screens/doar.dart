@@ -24,7 +24,9 @@ import 'package:http_parser/http_parser.dart';
 import 'package:jwt_decode/jwt_decode.dart';
 
 class Doar extends StatefulWidget {
-  const Doar({super.key});
+  final String? ongId;
+
+  const Doar({Key? key, this.ongId}) : super(key: key);
 
   @override
   State<Doar> createState() => _CriarDoacaoPageState();
@@ -56,28 +58,43 @@ class _CriarDoacaoPageState extends State<Doar> {
   int? usuarioId;
   bool carregandoCategorias = true;
   bool carregandoOngs = true;
+  int? _ongIdSelecionada;
+  String? _nomeOngSelecionada;
+  String? _ongIdArgumento; // id que veio da tela anterior
+  bool _dadosIniciados = false;
 
   // 🎯 ADICIONE ESTAS 3 FUNÇÕES NO FINAL DA SUA CLASSE, ANTES DO "}"
 
   // Função para mostrar erro
-  void _mostrarErro(String mensagem) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(mensagem),
-        backgroundColor: Colors.red,
-        duration: Duration(seconds: 3),
-      ),
+  Future<void> _mostrarErro(String mensagem) async {
+    await showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder:
+          (_) => CustomPopup(
+            title: "OPS!",
+            message: mensagem,
+            type: PopupType.error,
+            onConfirm: () => Navigator.of(context).pop(),
+          ),
     );
   }
 
   // Função para mostrar sucesso
-  void _mostrarSucesso(String mensagem) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(mensagem),
-        backgroundColor: Colors.green,
-        duration: Duration(seconds: 3),
-      ),
+  Future<void> _mostrarSucesso(String mensagem) async {
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder:
+          (_) => CustomPopup(
+            title: "Sucesso!",
+            message: mensagem,
+            type: PopupType.success,
+            onConfirm: () {
+              Navigator.of(context).pop(); // fecha o popup
+              Navigator.pushReplacementNamed(context, '/minhasdoacoes');
+            },
+          ),
     );
   }
 
@@ -233,6 +250,22 @@ class _CriarDoacaoPageState extends State<Doar> {
     }
   }
 
+  @override
+  void initState() {
+    super.initState();
+    categoriasSelecionadas = [];
+    carregarCategorias();
+    carregarUsuario();
+
+    if (widget.ongId != null) {
+      print("✅ ONG ID recebida via constructor: ${widget.ongId}");
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      carregarOngs();
+    });
+  }
+
   Future<void> carregarOngs() async {
     setState(() {
       carregandoOngs = true;
@@ -250,11 +283,7 @@ class _CriarDoacaoPageState extends State<Doar> {
 
       if (response.statusCode == 200) {
         final data = jsonDecode(utf8.decode(response.bodyBytes));
-
-        // pegar a lista dentro de "items"
         final listaOngs = List<Map<String, dynamic>>.from(data["items"]);
-
-        // opcional: filtrar apenas ONGs ativas
         final ongsAtivas =
             listaOngs.where((ong) => ong["statusOng"] == "ATIVO").toList();
 
@@ -262,28 +291,44 @@ class _CriarDoacaoPageState extends State<Doar> {
           ongs = ongsAtivas;
           carregandoOngs = false;
         });
+
+        // Seleciona a ONG se veio via constructor
+        if (widget.ongId != null) {
+          _selecionarOngPorId(widget.ongId!, ongsAtivas);
+        }
       } else {
-        print("Erro ao buscar ONGs: ${response.statusCode}");
+        print("❌ Erro ao buscar ONGs: ${response.statusCode}");
         setState(() {
           carregandoOngs = false;
         });
       }
     } catch (e) {
-      print("Erro: $e");
+      print("💥 Erro ao carregar ONGs: $e");
       setState(() {
         carregandoOngs = false;
       });
     }
   }
 
-  @override
-  void initState() {
-    super.initState();
-    categoriasSelecionadas = [];
-    carregarCategorias();
-    carregandoOngs = true;
-    carregarOngs();
-    carregarUsuario();
+  void _selecionarOngPorId(String ongId, List<Map<String, dynamic>> ongsList) {
+    try {
+      final ongMap = ongsList.firstWhere(
+        (ong) => ong['id'].toString() == ongId,
+      );
+
+      print("✅ ONG pré-selecionada: ${ongMap['nome']} (id: ${ongMap['id']})");
+
+      setState(() {
+        ongSelecionada = int.tryParse(ongMap['id'].toString());
+        nomeDaOngSelecionada = ongMap['nome'];
+      });
+
+      if (ongSelecionada != null) {
+        carregarEnderecoOng(ongSelecionada!);
+      }
+    } catch (e) {
+      print("⚠️ ONG com ID $ongId não encontrada na lista!");
+    }
   }
 
   Future<void> _fetchCategorias() async {
@@ -454,6 +499,7 @@ class _CriarDoacaoPageState extends State<Doar> {
       borderRadius: BorderRadius.circular(8),
       borderSide: const BorderSide(color: AppColors.cinzaClaro),
     );
+
     final screenWidget = MediaQuery.of(context).size.width;
     final buttonWidth = screenWidget * 0.40;
     final screenWidth = MediaQuery.of(context).size.width;
@@ -1076,29 +1122,30 @@ class _CriarDoacaoPageState extends State<Doar> {
                                         ongSelecionada = value;
                                         _showOngError = false;
 
-                                        // Atualiza o nome da ONG
                                         final ongMap = ongs.firstWhere(
-                                          (ong) => ong['id'] == value,
+                                          (ong) =>
+                                              ong['id'].toString() ==
+                                              value.toString(),
                                           orElse:
-                                              () => {
-                                                "id": 0,
-                                                "nome": "Desconhecida",
-                                              },
+                                              () => {"nome": "Desconhecida"},
                                         );
                                         nomeDaOngSelecionada = ongMap['nome'];
                                       });
 
-                                      // Busca o endereço da ONG selecionada
                                       carregarEnderecoOng(value);
                                     },
 
                                     items:
                                         ongs.map((ong) {
+                                          // Garante que o valor seja int
+                                          final ongId = int.tryParse(
+                                            ong['id'].toString(),
+                                          );
                                           return DropdownMenuItem<int>(
-                                            value: ong['id'],
+                                            value: ongId,
                                             child: Text(
                                               ong['nome'] ?? 'Sem nome',
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 fontSize: 16,
                                                 fontFamily: 'Poppins',
                                                 color: AppColors.cinzaEscuro2,
