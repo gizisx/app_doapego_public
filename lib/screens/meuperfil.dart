@@ -12,6 +12,7 @@ class Usuario {
   final int id; 
   final String nome;
   final String email;
+  final String senha;
   final String telefone;
   final String fotoPerfil;
   final String cpf;
@@ -22,11 +23,14 @@ class Usuario {
   final String numero;
   final String logradouro;
   final String complemento;
+  final String latitude;
+  final String longitude;
 
   Usuario({
     required this.id,
     required this.nome,
     required this.email,
+    required this.senha,
     required this.telefone,
     required this.fotoPerfil,
     required this.cpf,
@@ -37,6 +41,8 @@ class Usuario {
     required this.numero,
     required this.logradouro,
     required this.complemento,
+    required this.latitude,
+    required this.longitude, 
   });
 
   factory Usuario.fromJson(Map<String, dynamic> json) {
@@ -54,13 +60,16 @@ class Usuario {
       numero: json['numero'] ?? '',
       logradouro: json['logradouro'] ?? '',
       complemento: json['complemento'] ?? '',
+      latitude: json['latitude'] ?? '',
+      longitude: json['longitude'] ?? '',
+      senha: json['senha'] ?? '',
     );
   }
 
   String get enderecoCompleto {
     String cepFormatado = cep.length == 8 ? '${cep.substring(0, 5)}-${cep.substring(5)}' : cep;
     String complementoTexto = complemento.isNotEmpty ? ', $complemento' : '';
-    return "$logradouro Nº$numero$complementoTexto, $bairro - $cepFormatado, $cidade - $estado";
+    return "$logradouro, $numero$complementoTexto\n$bairro - $cidade/$estado\nCEP: $cepFormatado";
   }
 }
 
@@ -154,6 +163,7 @@ class _MeuPerfilState extends State<MeuPerfil> {
       setState(() => _isLoading = false);
     }
   }
+  
 
   void _onItemTapped(int index) {
     setState(() {
@@ -173,9 +183,12 @@ class _MeuPerfilState extends State<MeuPerfil> {
       context,
       MaterialPageRoute(
         builder: (_) => EditarPerfilPage(
+          id: _usuario!.id,
           nome: _usuario!.nome,
           email: _usuario!.email,
+          senha: _usuario!.senha,
           telefone: _usuario!.telefone,
+          fotoPerfil: _usuario!.fotoPerfil,
           cpf: _usuario!.cpf,
           ativo: true,
           cep: _usuario!.cep,
@@ -185,6 +198,8 @@ class _MeuPerfilState extends State<MeuPerfil> {
           numero: _usuario!.numero,
           logradouro: _usuario!.logradouro,
           complemento: _usuario!.complemento,
+          latitude: _usuario!.latitude,
+          longitude: _usuario!.longitude,
         ),
       ),
     );
@@ -209,6 +224,9 @@ class _MeuPerfilState extends State<MeuPerfil> {
           numero: _usuario!.numero,
           logradouro: _usuario!.logradouro,
           complemento: _usuario!.complemento,
+          longitude: _usuario!.longitude,
+          latitude: _usuario!.latitude,
+          senha: _usuario!.senha,
         );
       });
     }

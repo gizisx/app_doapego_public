@@ -15,9 +15,12 @@ import '../config.dart';
 
 
 class EditarPerfilPage extends StatefulWidget {
+  final int id;
   final String nome;
   final String email;
+  final String senha;
   final String telefone;
+   final String fotoPerfil;
   final String cpf;
   final bool ativo;
   final String cep;
@@ -27,22 +30,29 @@ class EditarPerfilPage extends StatefulWidget {
   final String numero;
   final String logradouro;
   final String complemento;
+  final String latitude;
+  final String longitude;
 
   const EditarPerfilPage({
-    Key? key,
-    required this.nome,
-    required this.email,
-    required this.telefone,
-    required this.cpf,
-    required this.ativo,
-    required this.cep,
-    required this.estado,
-    required this.cidade,
-    required this.bairro,
-    required this.numero,
-    required this.logradouro,
-    required this.complemento,
-  }) : super(key: key);
+  super.key,
+  this.id = 0, // valor padrão
+  this.nome = '',
+  this.email = '',
+  this.senha = '',
+  this.telefone = '',
+  this.fotoPerfil = '',
+  this.cpf = '',
+  this.ativo = true,
+  this.cep = '',
+  this.estado = '',
+  this.cidade = '',
+  this.bairro = '',
+  this.numero = '',
+  this.logradouro = '',
+  this.complemento = '',
+  this.latitude = '',
+  this.longitude = '',
+});
 
   @override
   State<EditarPerfilPage> createState() => _EditarPerfilPageState();
@@ -147,10 +157,13 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
   int _selectedIndex = 2; // Perfil
   bool _isLoading = false;
 
+ final _idController = TextEditingController();
   final _nomeController = TextEditingController();
   final _emailController = TextEditingController();
+  final _senhaController = TextEditingController();
   final _telefoneController = TextEditingController();
   final _cpfController = TextEditingController();
+  final _logradouroController = TextEditingController();
   final _enderecoController = TextEditingController();
   final _numeroController = TextEditingController();
   final _cepController = TextEditingController();
@@ -158,6 +171,8 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
   final _cidadeController = TextEditingController();
   final _estadoController = TextEditingController();
   final _complementoController = TextEditingController();
+  final _latitudeController = TextEditingController();
+  final _longitudeController = TextEditingController();
 
   String? _nomeErro,
       _emailErro,
@@ -171,7 +186,7 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
       _estadoErro;
 
   bool _emailCampoFocado = false;
-  Uint8List? _imagemPerfil;
+  Uint8List? _fotoPerfil;
 
   Future<void> _buscarCep() async {
     if (_cepController.text.length < 9) return;
@@ -222,18 +237,18 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
 
 
 
-  Future<void> _selecionarImagemPerfil() async {
+  Future<void> _selecionarFotoPerfil() async {
     final ImagePicker picker = ImagePicker();
     final XFile? imagem = await picker.pickImage(source: ImageSource.gallery);
     if (imagem != null) {
       if (kIsWeb) {
         final bytes = await imagem.readAsBytes();
         setState(() {
-          _imagemPerfil = bytes;
+          _fotoPerfil = bytes;
         });
       } else {
         setState(() {
-          _imagemPerfil = File(imagem.path).readAsBytesSync();
+          _fotoPerfil = File(imagem.path).readAsBytesSync();
         });
       }
     }
@@ -345,29 +360,45 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
       final userId = await AuthService.getUserId();
       final token = await AuthService.getToken();
       
-      final dadosAtualizados = {
-        'nome': _nomeController.text.trim(),
-        'email': _emailController.text.trim(),
-        'telefone': _telefoneController.text.replaceAll(RegExp(r'\D'), ''),
-        'cpf': _cpfController.text.replaceAll(RegExp(r'\D'), ''),
-        'ativo': widget.ativo,
-        'cep': _cepController.text.replaceAll(RegExp(r'\D'), ''),
-        'estado': _estadoController.text.trim(),
-        'cidade': _cidadeController.text.trim(),
-        'bairro': _bairroController.text.trim(),
-        'numero': _numeroController.text.trim(),
-        'logradouro': _enderecoController.text.trim(),
-        'complemento': _complementoController.text.trim(),
-      };
-      
-      final response = await http.put(
+      var request = http.MultipartRequest(
+        'PUT',
         Uri.parse('$baseUrl/usuarios/$userId'),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: json.encode(dadosAtualizados),
       );
+      
+      request.headers['Authorization'] = 'Bearer $token';
+      
+      request.fields['nome'] = _nomeController.text.trim();
+      request.fields['email'] = _emailController.text.trim();
+      request.fields['telefone'] = _telefoneController.text.replaceAll(RegExp(r'\D'), '');
+      request.fields['cpf'] = _cpfController.text.replaceAll(RegExp(r'\D'), '');
+      request.fields['ativo'] = widget.ativo.toString();
+      request.fields['cep'] = _cepController.text.replaceAll(RegExp(r'\D'), '');
+      request.fields['estado'] = _estadoController.text.trim();
+      request.fields['cidade'] = _cidadeController.text.trim();
+      request.fields['bairro'] = _bairroController.text.trim();
+      request.fields['numero'] = _numeroController.text.trim();
+      request.fields['logradouro'] = _enderecoController.text.trim();
+      request.fields['complemento'] = _complementoController.text.trim();
+      
+      if (_fotoPerfil != null) {
+        print('📸 Enviando foto de ${_fotoPerfil!.length} bytes');
+        request.files.add(http.MultipartFile.fromBytes(
+          'fotoPerfil',
+          _fotoPerfil!,
+          filename: 'profile.jpg',
+        ));
+      } else {
+        print('❌ Nenhuma foto selecionada');
+      }
+      
+      print('📤 Enviando dados: ${request.fields}');
+      print('📤 Arquivos: ${request.files.length}');
+      
+      final response = await request.send();
+      final responseBody = await response.stream.bytesToString();
+      
+      print('📥 Status: ${response.statusCode}');
+      print('📥 Response: $responseBody');
       
       setState(() => _isLoading = false);
       
@@ -675,17 +706,42 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
                             children: [
                               CircleAvatar(
                                 radius: 60,
-                                backgroundColor: Colors.grey.shade200,
-                                backgroundImage:
-                                    _imagemPerfil != null
-                                        ? MemoryImage(_imagemPerfil!)
-                                        : const AssetImage(
-                                              "assets/images/avatar.png",
+                                backgroundColor: Colors.grey.shade300,
+                                child: ClipOval(
+                                  child: _fotoPerfil != null
+                                      ? Image.memory(
+                                          _fotoPerfil!,
+                                          width: 160,
+                                          height: 160,
+                                          fit: BoxFit.cover,
+                                        )
+                                      : widget.fotoPerfil.isNotEmpty
+                                          ? Image.network(
+                                              widget.fotoPerfil,
+                                              width: 160,
+                                              height: 160,
+                                              fit: BoxFit.cover,
+                                              headers: {
+                                                'User-Agent':
+                                                    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+                                              },
+                                              errorBuilder: (context, error, stackTrace) {
+                                                return Icon(
+                                                  Icons.broken_image,
+                                                  size: 80,
+                                                  color: Colors.grey.shade600,
+                                                );
+                                              },
                                             )
-                                            as ImageProvider,
+                                          : Icon(
+                                              Icons.broken_image,
+                                              size: 80,
+                                              color: Colors.grey.shade600,
+                                            ),
+                                ),
                               ),
                               GestureDetector(
-                                onTap: _selecionarImagemPerfil,
+                                onTap: _selecionarFotoPerfil,
                                 child: Container(
                                   decoration: BoxDecoration(
                                     color: AppColors.verdeEscuro1,
