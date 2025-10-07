@@ -99,6 +99,7 @@ class DoapegoApp extends StatelessWidget {
           return MaterialPageRoute(
             builder:
                 (context) => EditarPerfilPage(
+                  id: int.tryParse(args?['id'] ?? '') ?? 0,
                   nome: args?['nome'] ?? '',
                   email: args?['email'] ?? '',
                   telefone: args?['telefone'] ?? '',
@@ -111,6 +112,9 @@ class DoapegoApp extends StatelessWidget {
                   numero: args?['numero'] ?? '',
                   logradouro: args?['logradouro'] ?? '',
                   complemento: args?['complemento'] ?? '',
+                  longitude: args?['longitude'] ?? '',
+                  latitude: args?['latitude'] ?? '',
+                  senha: args?['senha'] ?? '',
                 ),
           );
         }
