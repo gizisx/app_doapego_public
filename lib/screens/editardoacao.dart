@@ -221,102 +221,161 @@ class _EditarDoacaoState extends State<EditarDoacao> {
     }
   }
 
-  Future<void> _salvarDoacao() async {
-    // 🔹 Limpa erros antes de validar
+  // 🔹 Para adicionar NOVAS fotos (que serão enviadas ao backend)
+Future<void> _adicionarNovasFotos() async {
+  final List<XFile> pickedFiles = await _picker.pickMultiImage();
+  if (pickedFiles.isNotEmpty) {
     setState(() {
-      nomeErro = null;
-      categoriaErro = null;
-      imagemErro = null;
+      novasFotos.addAll(pickedFiles);
     });
+  }
+}
 
-    // 🔹 Validações
-    final nome = nomeController.text.trim();
-    if (nome.isEmpty) {
-      setState(() => nomeErro = "O nome não pode estar vazio");
-      return;
-    }
-
-    if (categoriaSelecionada == null) {
-      setState(() => categoriaErro = "Selecione uma categoria");
-      return;
-    }
-
-    if (_mainImage == null && novasFotos.isEmpty) {
-      setState(() => imagemErro = "Adicione pelo menos uma imagem");
-      return;
-    }
-
-    // 🔹 Monta payload do backend dinamicamente
-    final body = {
-      "nome": nome,
-      "usuarioId": usuarioId, // sempre vindo do AuthService
-      "ongId": ongSelecionada["id"],
-      "enderecoOngId": enderecoOngSelecionado["id"],
-      "categoriaDoacaoId": categoriaSelecionada!["id"],
-      "idsFotosRemover": fotosParaRemover.map((f) => f["id"]).toList(),
-      "novasFotos": novasFotos,
-    };
-
-    print("Payload enviado: ${jsonEncode(body)}");
-
-    try {
-      final response = await http.put(
-        Uri.parse('$baseUrl/doacoes/${widget.doacaoId}'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode(body),
-      );
-
-      print("Status code: ${response.statusCode}");
-      print("Resposta do backend: ${response.body}");
-
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        // ✅ sucesso
-        showDialog(
-          context: context,
-          barrierDismissible: false,
-          builder:
-              (_) => CustomPopup(
-                title: "Sucesso!",
-                message: "Alterações salvas com sucesso!",
-                type: PopupType.success,
-                onConfirm: () {
-                  Navigator.of(context).pop();
-                  Navigator.pushNamedAndRemoveUntil(
-                    context,
-                    '/minhasdoacoes',
-                    (route) => false,
-                  );
-                },
-              ),
-        );
-      } else {
-        // ❌ erro do backend
-        showDialog(
-          context: context,
-          builder:
-              (_) => CustomPopup(
-                title: "Erro!",
-                message:
-                    "Não foi possível salvar a doação. Verifique os campos obrigatórios.",
-                type: PopupType.error,
-                onConfirm: () => Navigator.of(context).pop(),
-              ),
-        );
+// 🔹 Para remover foto existente (marcar para remoção)
+void _removerFotoExistente(int index) {
+  setState(() {
+    if (_mainImageId != null && index == 0) {
+      // Remove foto principal
+      fotosParaRemover.add({
+        "id": _mainImageId!,
+        "link": _mainImage
+      });
+      _mainImage = null;
+      _mainImageId = null;
+    } else {
+      // Remove foto adicional
+      int fotoIndex = _mainImage != null ? index - 1 : index;
+      if (fotoIndex < maisFotosIds.length) {
+        fotosParaRemover.add({
+          "id": maisFotosIds[fotoIndex],
+          "link": maisFotosLinks[fotoIndex]
+        });
+        maisFotosIds.removeAt(fotoIndex);
+        maisFotosLinks.removeAt(fotoIndex);
       }
-    } catch (e) {
-      print("❌ Erro ao enviar PUT: $e");
+    }
+  });
+}
+
+// 🔹 Para remover foto NOVA (que ainda não foi enviada)
+void _removerFotoNova(int index) {
+  setState(() {
+    novasFotos.removeAt(index);
+  });
+}
+
+  Future<void> _salvarDoacao() async {
+  // 🔹 Limpa erros antes de validar
+  setState(() {
+    nomeErro = null;
+    categoriaErro = null;
+    imagemErro = null;
+  });
+
+  // 🔹 Validações
+  final nome = nomeController.text.trim();
+  if (nome.isEmpty) {
+    setState(() => nomeErro = "O nome não pode estar vazio");
+    return;
+  }
+
+  if (categoriaSelecionada == null) {
+    setState(() => categoriaErro = "Selecione uma categoria");
+    return;
+  }
+
+  if (_mainImage == null && novasFotos.isEmpty) {
+    setState(() => imagemErro = "Adicione pelo menos uma imagem");
+    return;
+  }
+
+  try {
+    // 🔹 Cria requisição MULTIPART (não JSON)
+    var request = http.MultipartRequest(
+      'PUT', 
+      Uri.parse('$baseUrl/doacoes/${widget.doacaoId}')
+    );
+
+    // 🔹 Adiciona campos de texto
+    request.fields['nome'] = nome;
+    request.fields['usuarioId'] = usuarioId.toString();
+    request.fields['ongId'] = ongSelecionada["id"].toString();
+    request.fields['enderecoOngId'] = enderecoOngSelecionado["id"].toString();
+    request.fields['categoriaDoacaoId'] = categoriaSelecionada!["id"].toString();
+
+    // 🔹 Adiciona IDs das fotos para remover
+    for (var foto in fotosParaRemover) {
+      request.fields['idsFotosRemover'] = foto["id"].toString();
+    }
+
+    // 🔹 Adiciona NOVAS FOTOS como arquivos
+    for (var novaFoto in novasFotos) {
+      if (novaFoto is XFile) {
+        var multipartFile = await http.MultipartFile.fromPath(
+          'novasFotos',
+          novaFoto.path,
+          filename: 'foto_${DateTime.now().millisecondsSinceEpoch}.jpg',
+        );
+        request.files.add(multipartFile);
+      }
+    }
+
+    print("🔹 Enviando PUT para: $baseUrl/doacoes/${widget.doacaoId}");
+    print("🔹 Campos: ${request.fields}");
+    print("🔹 Fotos para remover: ${fotosParaRemover.map((f) => f["id"])}");
+    print("🔹 Novas fotos: ${novasFotos.length}");
+
+    // 🔹 Envia a requisição
+    var response = await request.send();
+    var responseBody = await response.stream.bytesToString();
+
+    print("🔹 Status code: ${response.statusCode}");
+    print("🔹 Resposta do backend: $responseBody");
+
+    if (response.statusCode == 200) {
+      // ✅ sucesso
       showDialog(
         context: context,
-        builder:
-            (_) => CustomPopup(
-              title: "Erro!",
-              message: "Não foi possível salvar a doação.",
-              type: PopupType.error,
-              onConfirm: () => Navigator.of(context).pop(),
-            ),
+        barrierDismissible: false,
+        builder: (_) => CustomPopup(
+          title: "Sucesso!",
+          message: "Alterações salvas com sucesso!",
+          type: PopupType.success,
+          onConfirm: () {
+            Navigator.of(context).pop();
+            Navigator.pushNamedAndRemoveUntil(
+              context,
+              '/minhasdoacoes',
+              (route) => false,
+            );
+          },
+        ),
+      );
+    } else {
+      // ❌ erro do backend
+      showDialog(
+        context: context,
+        builder: (_) => CustomPopup(
+          title: "Erro!",
+          message: "Não foi possível salvar a doação. Código: ${response.statusCode}",
+          type: PopupType.error,
+          onConfirm: () => Navigator.of(context).pop(),
+        ),
       );
     }
+  } catch (e) {
+    print("❌ Erro ao enviar PUT: $e");
+    showDialog(
+      context: context,
+      builder: (_) => CustomPopup(
+        title: "Erro!",
+        message: "Não foi possível salvar a doação: $e",
+        type: PopupType.error,
+        onConfirm: () => Navigator.of(context).pop(),
+      ),
+    );
   }
+}
 
   Future<String?> _uploadImagem(XFile file) async {
     try {
@@ -346,31 +405,35 @@ class _EditarDoacaoState extends State<EditarDoacao> {
   final ImagePicker _picker = ImagePicker();
 
   Future<void> _selecionarImagemPrincipal() async {
-    XFile? pickedFile = await _picker.pickImage(source: ImageSource.gallery);
+  XFile? pickedFile = await _picker.pickImage(source: ImageSource.gallery);
 
-    if (pickedFile != null) {
-      final uploadedUrl = await _uploadImagem(pickedFile);
-      if (uploadedUrl != null) {
-        setState(() {
-          _mainImage = uploadedUrl; // Agora é um link válido!
+  if (pickedFile != null) {
+    setState(() {
+      // Se já tinha uma imagem principal, marca para remoção
+      if (_mainImageId != null) {
+        fotosParaRemover.add({
+          "id": _mainImageId!,
+          "link": _mainImage
         });
       }
-    }
+      
+      // Adiciona a nova imagem como XFile (será enviada como novaFoto)
+      novasFotos.add(pickedFile);
+      _mainImage = pickedFile.path; // Preview local
+      _mainImageId = null; // Não tem ID ainda (é nova)
+    });
   }
+}
 
   Future<void> _adicionarMaisFotos(StateSetter dialogSetState) async {
-    final List<XFile> pickedFiles = await _picker.pickMultiImage();
-    if (pickedFiles.isNotEmpty) {
-      for (var file in pickedFiles) {
-        final uploadedUrl = await _uploadImagem(file);
-        if (uploadedUrl != null) {
-          dialogSetState(() {
-            maisFotosLinks.add(uploadedUrl); // salva a URL pública
-          });
-        }
-      }
-    }
+  final List<XFile> pickedFiles = await _picker.pickMultiImage();
+  if (pickedFiles.isNotEmpty) {
+    // Use setState normal, não dialogSetState, pois estamos alterando estado da tela
+    setState(() {
+      novasFotos.addAll(pickedFiles);
+    });
   }
+}
 
   void _removerFotoNaLista(StateSetter dialogSetState, int index) {
     dialogSetState(() {
@@ -392,6 +455,17 @@ class _EditarDoacaoState extends State<EditarDoacao> {
       }
     }
   }
+
+  Future<void> _trocarFotoNova(int index, StateSetter dialogSetState) async {
+  final XFile? pickedFile = await _picker.pickImage(
+    source: ImageSource.gallery,
+  );
+  if (pickedFile != null) {
+    dialogSetState(() {
+      novasFotos[index] = pickedFile;
+    });
+  }
+}
 
   void _mostrarMaisFotosEditar(BuildContext context) {
     showDialog(
@@ -670,11 +744,7 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                                         top: screenWidth * 0.01,
                                         right: screenWidth * 0.01,
                                         child: GestureDetector(
-                                          onTap:
-                                              () => _trocarFotoNaLista(
-                                                dialogSetState,
-                                                fotoIndex,
-                                              ),
+                                          onTap: () => _trocarFotoNaLista(dialogSetState, index),
                                           child: Container(
                                             decoration: BoxDecoration(
                                               color: Colors.white.withOpacity(
@@ -705,13 +775,17 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                                         left: screenWidth * 0.01,
                                         child: GestureDetector(
                                           onTap: () {
-                                            dialogSetState(() {
-                                              setState(() {
-                                                maisFotosLinks.removeAt(
-                                                  fotoIndex,
-                                                );
-                                              });
-                                            });
+  dialogSetState(() {
+    setState(() {
+      // Marca a foto existente para remoção
+      fotosParaRemover.add({
+        "id": maisFotosIds[fotoIndex],
+        "link": maisFotosLinks[fotoIndex]
+      });
+      maisFotosLinks.removeAt(fotoIndex);
+      maisFotosIds.removeAt(fotoIndex);
+    });
+  });
                                           },
                                           child: Container(
                                             decoration: BoxDecoration(
