@@ -288,39 +288,19 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
     }
   }
 
-  Future<void> _validarCpf() async {
+  void _validarCpf() {
     String cpf = _cpfController.text.replaceAll(RegExp(r'\D'), '');
     if (cpf.isEmpty) {
-      setState(() => _cpfErro = "Campo obrigatório.");
+      _cpfErro = "Campo obrigatório.";
       return;
     }
     
     if (!_validarCpfLocal(cpf)) {
-      setState(() => _cpfErro = "CPF inválido");
+      _cpfErro = "CPF inválido";
       return;
     }
     
-    // Verifica se CPF já existe no backend (exceto o próprio usuário)
-    try {
-      final userId = await AuthService.getUserId();
-      final response = await http.get(
-        Uri.parse('$baseUrl/usuarios/cpf/$cpf'),
-      );
-      
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        // Se encontrou um usuário com esse CPF e não é o usuário atual
-        if (data['id'].toString() != userId.toString()) {
-          setState(() => _cpfErro = 'CPF já cadastrado');
-        } else {
-          setState(() => _cpfErro = null);
-        }
-      } else {
-        setState(() => _cpfErro = null);
-      }
-    } catch (e) {
-      setState(() => _cpfErro = null);
-    }
+    _cpfErro = null;
   }
 
   bool _validarCpfLocal(String cpf) {
@@ -385,8 +365,10 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
 
     _validarTelefone();
     _validarCep();
-    await _validarCpf();
+    _validarCpf();
     _validarCamposObrigatorios();
+
+
 
     if (_nomeErro != null ||
         _emailErro != null ||
@@ -463,16 +445,27 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
           ),
         );
       } else {
-        await showDialog<void>(
-          context: context,
-          barrierDismissible: false,
-          builder: (_) => CustomPopup(
-            title: "Erro!",
-            message: "Erro ao atualizar perfil. Tente novamente.",
-            type: PopupType.error,
-            onConfirm: () => Navigator.of(context).pop(),
-          ),
-        );
+        // Verifica se é erro de CPF duplicado
+        final cpfAtual = _cpfController.text.replaceAll(RegExp(r'\D'), '');
+        final cpfOriginal = widget.cpf.replaceAll(RegExp(r'\D'), '');
+        
+        if (cpfAtual != cpfOriginal && response.statusCode == 500) {
+          // Provavelmente é CPF duplicado
+          setState(() {
+            _cpfErro = 'CPF em uso';
+          });
+        } else {
+          await showDialog<void>(
+            context: context,
+            barrierDismissible: false,
+            builder: (_) => CustomPopup(
+              title: "Erro!",
+              message: "Erro ao atualizar perfil. Tente novamente.",
+              type: PopupType.error,
+              onConfirm: () => Navigator.of(context).pop(),
+            ),
+          );
+        }
       }
     } catch (e) {
       setState(() => _isLoading = false);
