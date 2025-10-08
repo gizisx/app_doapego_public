@@ -149,6 +149,8 @@ class _MeuPerfilState extends State<MeuPerfil> {
         final decodedBody = utf8.decode(response.bodyBytes);
         final data = json.decode(decodedBody);
         print('DEBUG: Dados decodificados = $data');
+        print('DEBUG: Campo senha no JSON: ${data['senha']}');
+        print('DEBUG: Senha existe no JSON? ${data.containsKey('senha')}');
         setState(() {
           _usuario = Usuario.fromJson(data);
           _isLoading = false;

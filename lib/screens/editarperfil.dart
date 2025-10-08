@@ -215,13 +215,14 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
     print('Nome: ${widget.nome}');
     print('Email: ${widget.email}');
     print('Senha: ${widget.senha}');
-    print('Senha length: ${widget.senha.length}');
+    print('Senha é null? ${widget.senha == null}');
+    print('Senha é empty? ${widget.senha?.isEmpty ?? true}');
+    print('Senha type: ${widget.senha.runtimeType}');
+    print('Senha length: ${widget.senha?.length ?? 0}');
     
     _nomeController.text = widget.nome;
     _emailController.text = widget.email;
-    // Simula senha para teste - remover depois
-    String senhaSimulada = widget.senha.isNotEmpty ? widget.senha : 'minhasenha123';
-    _senhaController.text = '*' * senhaSimulada.length;
+    _senhaController.text = '';
     _telefoneController.text = TelefoneInputFormatter()
     .formatEditUpdate(TextEditingValue.empty, TextEditingValue(text: widget.telefone))
     .text;
@@ -410,7 +411,7 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
       
       request.fields['nome'] = _nomeController.text.trim();
       request.fields['email'] = _emailController.text.trim();
-      if (!_senhaController.text.startsWith('*')) {
+      if (_senhaController.text.trim().isNotEmpty) {
         request.fields['senha'] = _senhaController.text.trim();
       }
       request.fields['telefone'] = _telefoneController.text.replaceAll(RegExp(r'\D'), '');
@@ -629,21 +630,18 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
   }
 
   Widget buildCampoSenha() {
-    print('🔍 DEBUG buildCampoSenha - Senha controller: ${_senhaController.text}');
-    print('🔍 DEBUG buildCampoSenha - Senha visível: $_senhaVisivel');
     return TextField(
       controller: _senhaController,
       cursorColor: AppColors.verdeEscuro1,
       obscureText: !_senhaVisivel,
-      onTap: () {
-        if (_senhaController.text.startsWith('*')) {
-          setState(() {
-            _senhaController.clear();
-          });
-        }
-      },
       decoration: InputDecoration(
         labelText: "Senha",
+        hintText: "Deixe em branco para manter",
+        hintStyle: TextStyle(
+          fontFamily: 'Poppins',
+          fontSize: 14,
+          color: Colors.grey.shade500,
+        ),
         labelStyle: const TextStyle(
           fontFamily: 'Poppins',
           fontSize: 14,
