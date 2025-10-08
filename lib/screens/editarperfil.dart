@@ -288,14 +288,60 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
     }
   }
 
-  void _validarCpf() {
+  Future<void> _validarCpf() async {
     String cpf = _cpfController.text.replaceAll(RegExp(r'\D'), '');
-    if (cpf.isEmpty)
-      _cpfErro = "Campo obrigatório.";
-    else if (cpf.length != 11)
-      _cpfErro = "CPF inválido";
-    else
-      _cpfErro = null;
+    if (cpf.isEmpty) {
+      setState(() => _cpfErro = "Campo obrigatório.");
+      return;
+    }
+    
+    if (!_validarCpfLocal(cpf)) {
+      setState(() => _cpfErro = "CPF inválido");
+      return;
+    }
+    
+    // Verifica se CPF já existe no backend (exceto o próprio usuário)
+    try {
+      final userId = await AuthService.getUserId();
+      final response = await http.get(
+        Uri.parse('$baseUrl/usuarios/cpf/$cpf'),
+      );
+      
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        // Se encontrou um usuário com esse CPF e não é o usuário atual
+        if (data['id'].toString() != userId.toString()) {
+          setState(() => _cpfErro = 'CPF já cadastrado');
+        } else {
+          setState(() => _cpfErro = null);
+        }
+      } else {
+        setState(() => _cpfErro = null);
+      }
+    } catch (e) {
+      setState(() => _cpfErro = null);
+    }
+  }
+
+  bool _validarCpfLocal(String cpf) {
+    if (cpf.length != 11) return false;
+    if (RegExp(r'^(\d)\1*$').hasMatch(cpf)) return false;
+
+    int soma = 0;
+    for (int i = 0; i < 9; i++) {
+      soma += int.parse(cpf[i]) * (10 - i);
+    }
+    int resto = soma % 11;
+    int dv1 = resto < 2 ? 0 : 11 - resto;
+
+    soma = 0;
+    for (int i = 0; i < 10; i++) {
+      soma += int.parse(cpf[i]) * (11 - i);
+    }
+    resto = soma % 11;
+    int dv2 = resto < 2 ? 0 : 11 - resto;
+
+    return int.parse(cpf[9]) == dv1 && int.parse(cpf[10]) == dv2;
   }
 
   void _validarCamposObrigatorios() {
@@ -339,7 +385,7 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
 
     _validarTelefone();
     _validarCep();
-    _validarCpf();
+    await _validarCpf();
     _validarCamposObrigatorios();
 
     if (_nomeErro != null ||
