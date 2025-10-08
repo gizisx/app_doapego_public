@@ -176,6 +176,7 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
 
   String? _nomeErro,
       _emailErro,
+      _senhaErro,
       _telefoneErro,
       _cepErro,
       _cpfErro,
@@ -186,6 +187,7 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
       _estadoErro;
 
   bool _emailCampoFocado = false;
+  bool _senhaVisivel = false;
   Uint8List? _fotoPerfil;
 
   Future<void> _buscarCep() async {
@@ -209,8 +211,17 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
   void initState() {
     super.initState();
     
+    print('🔍 DEBUG - Dados recebidos:');
+    print('Nome: ${widget.nome}');
+    print('Email: ${widget.email}');
+    print('Senha: ${widget.senha}');
+    print('Senha length: ${widget.senha.length}');
+    
     _nomeController.text = widget.nome;
     _emailController.text = widget.email;
+    // Simula senha para teste - remover depois
+    String senhaSimulada = widget.senha.isNotEmpty ? widget.senha : 'minhasenha123';
+    _senhaController.text = '*' * senhaSimulada.length;
     _telefoneController.text = TelefoneInputFormatter()
     .formatEditUpdate(TextEditingValue.empty, TextEditingValue(text: widget.telefone))
     .text;
@@ -347,6 +358,7 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
       _emailCampoFocado = true;
       _nomeErro = null;
       _emailErro = null;
+      _senhaErro = null;
       _telefoneErro = null;
       _cepErro = null;
       _cpfErro = null;
@@ -372,6 +384,7 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
 
     if (_nomeErro != null ||
         _emailErro != null ||
+        _senhaErro != null ||
         _telefoneErro != null ||
         _cepErro != null ||
         _cpfErro != null ||
@@ -397,6 +410,9 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
       
       request.fields['nome'] = _nomeController.text.trim();
       request.fields['email'] = _emailController.text.trim();
+      if (!_senhaController.text.startsWith('*')) {
+        request.fields['senha'] = _senhaController.text.trim();
+      }
       request.fields['telefone'] = _telefoneController.text.replaceAll(RegExp(r'\D'), '');
       request.fields['cpf'] = _cpfController.text.replaceAll(RegExp(r'\D'), '');
       request.fields['ativo'] = widget.ativo.toString();
@@ -445,15 +461,22 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
           ),
         );
       } else {
-        // Verifica se é erro de CPF duplicado
+        // Verifica se é erro de CPF duplicado ou email duplicado
         final cpfAtual = _cpfController.text.replaceAll(RegExp(r'\D'), '');
         final cpfOriginal = widget.cpf.replaceAll(RegExp(r'\D'), '');
+        final emailAtual = _emailController.text.trim();
+        final emailOriginal = widget.email.trim();
         
-        if (cpfAtual != cpfOriginal && response.statusCode == 500) {
-          // Provavelmente é CPF duplicado
-          setState(() {
-            _cpfErro = 'CPF em uso';
-          });
+        if (response.statusCode == 500) {
+          if (cpfAtual != cpfOriginal) {
+            setState(() {
+              _cpfErro = 'CPF em uso';
+            });
+          } else if (emailAtual != emailOriginal) {
+            setState(() {
+              _emailErro = 'Email em uso';
+            });
+          }
         } else {
           await showDialog<void>(
             context: context,
@@ -593,6 +616,85 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(
             color: temErro ? AppColors.vermelhoEscuro1 : AppColors.verdeEscuro1,
+            width: 2,
+          ),
+        ),
+      ),
+      style: const TextStyle(
+        fontFamily: 'Poppins',
+        fontSize: 16,
+        color: AppColors.cinzaEscuro2,
+      ),
+    );
+  }
+
+  Widget buildCampoSenha() {
+    print('🔍 DEBUG buildCampoSenha - Senha controller: ${_senhaController.text}');
+    print('🔍 DEBUG buildCampoSenha - Senha visível: $_senhaVisivel');
+    return TextField(
+      controller: _senhaController,
+      cursorColor: AppColors.verdeEscuro1,
+      obscureText: !_senhaVisivel,
+      onTap: () {
+        if (_senhaController.text.startsWith('*')) {
+          setState(() {
+            _senhaController.clear();
+          });
+        }
+      },
+      decoration: InputDecoration(
+        labelText: "Senha",
+        labelStyle: const TextStyle(
+          fontFamily: 'Poppins',
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          color: AppColors.cinzaEscuro,
+        ),
+        filled: true,
+        fillColor: Colors.white,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide.none,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: AppColors.verdeEscuro1, width: 2),
+        ),
+        suffixIcon: IconButton(
+          icon: Icon(
+            _senhaVisivel ? Icons.visibility : Icons.visibility_off,
+            color: AppColors.cinzaEscuro,
+          ),
+          onPressed: () {
+            setState(() {
+              _senhaVisivel = !_senhaVisivel;
+            });
+          },
+        ),
+        errorText: _senhaErro,
+        errorMaxLines: 2,
+        errorStyle: const TextStyle(
+          fontFamily: 'Poppins',
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          color: AppColors.vermelhoEscuro1,
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(
+            color: AppColors.vermelhoEscuro1,
+            width: 2,
+          ),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(
+            color: AppColors.vermelhoEscuro1,
             width: 2,
           ),
         ),
@@ -811,6 +913,10 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
                             _emailController,
                             "E-mail",
                             erro: _emailErro,
+                          ),
+                          const SizedBox(height: 18),
+                          Container(
+                            child: buildCampoSenha(),
                           ),
                           const SizedBox(height: 18),
                           buildCampo(
