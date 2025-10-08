@@ -157,7 +157,7 @@ class _RecuperacaoSenhaPageState extends State<RecuperacaoSenhaPage> {
                   autovalidateMode: AutovalidateMode.onUserInteraction,
                   validator: _validarEmail,
                   decoration: InputDecoration(
-                    hintText: 'exemple@email.com',
+                    hintText: 'Insira seu e-mail',
                     hintStyle: const TextStyle(
                       color: AppColors.cinzaClaro,
                       fontFamily: 'Poppins',

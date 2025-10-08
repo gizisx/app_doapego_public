@@ -238,6 +238,7 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
               TextField(
                 controller: _senhaController,
                 obscureText: !_senhaVisivel,
+                maxLength: 20,
                 cursorColor: AppColors.cinzaEscuro,
                 style: const TextStyle(
                   fontFamily: 'Poppins',
@@ -256,6 +257,11 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
                     fontFamily: 'Poppins',
                     fontWeight: FontWeight.w600,
                     fontSize: 14,
+                  ),
+                  counterStyle: const TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 12,
+                    color: AppColors.cinzaClaro,
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
@@ -302,6 +308,7 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
               TextField(
                 controller: _confirmarSenhaController,
                 obscureText: !_confirmarSenhaVisivel,
+                maxLength: 20,
                 cursorColor: AppColors.cinzaEscuro,
                 style: const TextStyle(
                   fontFamily: 'Poppins',
@@ -320,6 +327,11 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
                     fontFamily: 'Poppins',
                     fontWeight: FontWeight.w600,
                     fontSize: 14,
+                  ),
+                  counterStyle: const TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 12,
+                    color: AppColors.cinzaClaro,
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),

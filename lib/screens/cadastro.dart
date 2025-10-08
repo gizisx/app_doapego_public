@@ -83,6 +83,7 @@ class _SenhaFormFieldState extends State<SenhaFormField> {
     return TextField(
       controller: widget.controller,
       obscureText: !_visivel,
+      maxLength: 20,
       cursorColor: AppColors.cinzaEscuro,
       style: const TextStyle(
         fontFamily: 'Poppins',
@@ -102,6 +103,11 @@ class _SenhaFormFieldState extends State<SenhaFormField> {
           fontFamily: 'Poppins',
           fontSize: 14,
           fontWeight: FontWeight.w600,
+        ),
+        counterStyle: const TextStyle(
+          fontFamily: 'Poppins',
+          fontSize: 12,
+          color: AppColors.cinzaClaro,
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
@@ -158,6 +164,7 @@ class _CadastroState extends State<Cadastro> {
   String? _logradouroErro;
   String? _numeroErro;
   bool _carregando = false; // Controla o estado de loading do botão
+  bool _cepValido = false; // Controla se o CEP foi validado com sucesso
 
   bool isEmailValid(String email) {
     return RegExp(r"^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$").hasMatch(email);
@@ -167,6 +174,14 @@ class _CadastroState extends State<Cadastro> {
     if (cpfController.text.isEmpty) return;
     
     final cpfLimpo = cpfController.text.replaceAll(RegExp(r'[^0-9]'), '');
+    
+    // Verifica se tem pelo menos 11 dígitos
+    if (cpfLimpo.length < 11) {
+      setState(() {
+        _cpfErro = 'CPF deve ter 11 dígitos';
+      });
+      return;
+    }
     
     // Primeiro valida o formato do CPF
     final valido = _validarCpfLocal(cpfLimpo);
@@ -274,6 +289,16 @@ class _CadastroState extends State<Cadastro> {
 
   Future<void> _buscarCep() async {
     final cepTexto = cepController.text.replaceAll(RegExp(r'[^0-9]'), '');
+    
+    // Verifica se tem pelo menos 8 dígitos
+    if (cepTexto.length < 8) {
+      setState(() {
+        _cepErro = 'CEP deve ter 8 dígitos';
+        _cepValido = false;
+      });
+      return;
+    }
+    
     if (cepTexto.length != 8) return;
 
     try {
@@ -285,12 +310,19 @@ class _CadastroState extends State<Cadastro> {
           bairroController.text = endereco['bairro']!;
           logradouroController.text = endereco['logradouro']!;
           _cepErro = null;
+          _cepValido = true;
         });
       } else {
-        setState(() => _cepErro = 'CEP não encontrado');
+        setState(() {
+          _cepErro = 'CEP inválido ';
+          _cepValido = false;
+        });
       }
     } catch (e) {
-      setState(() => _cepErro = 'Erro ao buscar CEP');
+      setState(() {
+        _cepErro = 'Erro ao buscar CEP';
+        _cepValido = false;
+      });
     }
   }
 
@@ -355,7 +387,16 @@ class _CadastroState extends State<Cadastro> {
               : (!isEmailValid(emailController.text)
                   ? 'E-mail inválido'
                   : null);
-      _cpfErro = cpfController.text.isEmpty ? 'Informe o CPF' : _cpfErro;
+      // Validação de CPF
+      if (cpfController.text.isEmpty) {
+        _cpfErro = 'Informe o CPF';
+      } else {
+        final cpfLimpo = cpfController.text.replaceAll(RegExp(r'[^0-9]'), '');
+        if (cpfLimpo.length < 11) {
+          _cpfErro = 'CPF deve ter 11 dígitos';
+        }
+      }
+      
       _senhaErro =
           senhaController.text.isEmpty
               ? 'Informe a senha'
@@ -363,7 +404,18 @@ class _CadastroState extends State<Cadastro> {
                       senhaController.text.length > 20
                   ? 'Senha deve ter entre 6 e 20 caracteres'
                   : null);
-      _cepErro = cepController.text.isEmpty ? 'Informe o CEP' : _cepErro;
+      
+      // Validação de CEP
+      if (cepController.text.isEmpty) {
+        _cepErro = 'Informe o CEP';
+      } else {
+        final cepLimpo = cepController.text.replaceAll(RegExp(r'[^0-9]'), '');
+        if (cepLimpo.length < 8) {
+          _cepErro = 'CEP deve ter 8 dígitos';
+        } else if (!_cepValido) {
+          _cepErro = 'CEP inválido ou não encontrado';
+        }
+      }
       _estadoErro = estadoController.text.isEmpty ? 'Informe o Estado' : null;
       _cidadeErro = cidadeController.text.isEmpty ? 'Informe a Cidade' : null;
       _bairroErro = bairroController.text.isEmpty ? 'Informe o Bairro' : null;
@@ -560,8 +612,11 @@ class _CadastroState extends State<Cadastro> {
                           keyboardType: TextInputType.number,
                           inputFormatters: [CpfInputFormatter()],
                           onChanged: (value) {
-                            if (value.length == 14) {
+                            final cpfLimpo = value.replaceAll(RegExp(r'[^0-9]'), '');
+                            if (cpfLimpo.length >= 11) {
                               _validarCpf();
+                            } else if (cpfLimpo.isNotEmpty) {
+                              setState(() => _cpfErro = 'CPF deve ter 11 dígitos');
                             } else {
                               setState(() => _cpfErro = null);
                             }
@@ -650,10 +705,18 @@ class _CadastroState extends State<Cadastro> {
                           inputFormatters: [CepInputFormatter()],
                           onChanged: (value) {
                             final cepLimpo = value.replaceAll(RegExp(r'[^0-9]'), '');
-                            if (cepLimpo.length == 8) {
+                            if (cepLimpo.length >= 8) {
                               _buscarCep();
+                            } else if (cepLimpo.isNotEmpty) {
+                              setState(() {
+                                _cepErro = 'CEP deve ter 8 dígitos';
+                                _cepValido = false;
+                              });
                             } else {
-                              setState(() => _cepErro = null);
+                              setState(() {
+                                _cepErro = null;
+                                _cepValido = false;
+                              });
                             }
                           },
                           decoration: fieldDecoration(
