@@ -639,7 +639,7 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
         hintText: "Deixe em branco para manter",
         hintStyle: TextStyle(
           fontFamily: 'Poppins',
-          fontSize: 14,
+          fontSize: 16,
           color: Colors.grey.shade500,
         ),
         labelStyle: const TextStyle(
@@ -648,6 +648,7 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
           fontWeight: FontWeight.w600,
           color: AppColors.cinzaEscuro,
         ),
+        floatingLabelBehavior: FloatingLabelBehavior.always,
         filled: true,
         fillColor: Colors.white,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
