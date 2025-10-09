@@ -800,6 +800,7 @@ class _CadastroState extends State<Cadastro> {
                           controller: numeroController,
                           style: inputStyle,
                           keyboardType: TextInputType.number,
+                          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                           decoration: fieldDecoration(
                             'Digite o número',
                             erro: _numeroErro,

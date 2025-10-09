@@ -214,7 +214,7 @@ class _DetalhesOngState extends State<DetalhesOng> {
                                           child: Center(
                                             child: Icon(
                                               Icons.broken_image,
-                                              color: Colors.grey.shade600,
+                                              color: Colors.grey.shade200,
                                               size: 48,
                                             ),
                                           ),
@@ -400,7 +400,20 @@ class _DetalhesOngState extends State<DetalhesOng> {
 
   List<Widget> _buildDescription(String description, bool isSmallScreen) {
     return [
-      SizedBox(height: isSmallScreen ? 16 : 24),
+      SizedBox(height: isSmallScreen ? 12 : 16),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: Text(
+          'Informações:',
+          style: TextStyle(
+            fontSize: isSmallScreen ? 14 : 16,
+            fontWeight: FontWeight.w600,
+            fontFamily: 'Poppins',
+            color: AppColors.cinzaEscuro,
+          ),
+        ),
+      ),
+      const SizedBox(height: 4),
       Align(
         alignment: Alignment.centerLeft,
         child: Text(
@@ -408,7 +421,7 @@ class _DetalhesOngState extends State<DetalhesOng> {
           style: TextStyle(
             fontSize: isSmallScreen ? 14 : 16,
             fontFamily: 'Poppins',
-            color: AppColors.cinzaEscuro,
+            color: AppColors.cinzaEscuro3,
             height: 1.5,
           ),
         ),
