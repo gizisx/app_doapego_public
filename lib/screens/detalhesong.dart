@@ -319,6 +319,9 @@ class _DetalhesOngState extends State<DetalhesOng> {
         ),
       ),
       SizedBox(height: isSmallScreen ? 16 : 24),
+      if (_ongData!['descricao'] != null &&
+          _ongData!['descricao'].toString().trim().isNotEmpty)
+        ..._buildDescription(_ongData!['descricao'], isSmallScreen),
       ..._buildField('Email:', _getValue(_ongData!['email']), isSmallScreen),
       ..._buildField(
         'Telefone:',
@@ -336,9 +339,6 @@ class _DetalhesOngState extends State<DetalhesOng> {
         isSmallScreen,
       ),
       ..._buildEndereco(isSmallScreen),
-      if (_ongData!['descricao'] != null &&
-          _ongData!['descricao'].toString().trim().isNotEmpty)
-        ..._buildDescription(_ongData!['descricao'], isSmallScreen),
       ..._buildField(
         'Status:',
         _getValue(_ongData!['statusOng']),
@@ -401,19 +401,6 @@ class _DetalhesOngState extends State<DetalhesOng> {
   List<Widget> _buildDescription(String description, bool isSmallScreen) {
     return [
       SizedBox(height: isSmallScreen ? 12 : 16),
-      Align(
-        alignment: Alignment.centerLeft,
-        child: Text(
-          'Informações:',
-          style: TextStyle(
-            fontSize: isSmallScreen ? 14 : 16,
-            fontWeight: FontWeight.w600,
-            fontFamily: 'Poppins',
-            color: AppColors.cinzaEscuro,
-          ),
-        ),
-      ),
-      const SizedBox(height: 4),
       Align(
         alignment: Alignment.centerLeft,
         child: Text(

@@ -132,13 +132,59 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
 
     return Scaffold(
       backgroundColor: Colors.white,
+      
+      // AppBar com sombra sutil
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(100),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.0),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            toolbarHeight: 100,
+            leadingWidth: 72,
+            automaticallyImplyLeading: false,
+            leading: IconButton(
+              icon: const Icon(
+                Icons.arrow_back_ios_new,
+                color: AppColors.cinzaEscuro3,
+                size: 24,
+              ),
+              onPressed: () {
+                Navigator.pushReplacementNamed(context, '/meuperfil');
+              },
+            ),
+            titleSpacing: 0,
+            title: const Text(
+              'DOAPEGO',
+              style: TextStyle(
+                fontFamily: 'Nunito',
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: AppColors.amareloClaro,
+              ),
+            ),
+            centerTitle: true,
+          ),
+        ),
+      ),
+      
       body: SafeArea(
         // Usar SingleChildScrollView para garantir que o conteúdo seja rolável em telas pequenas.
         child: SingleChildScrollView(
           child: ConstrainedBox(
             constraints: BoxConstraints(
               // Use o mínimo da altura para preencher a tela.
-              minHeight: screenHeight - 76, // 76 é a altura do BottomNavBar
+              minHeight: screenHeight - 176, // Ajustado para considerar AppBar
             ),
             child: IntrinsicHeight(
               child: Column(
@@ -147,7 +193,7 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
                   Container(
                     padding: EdgeInsets.symmetric(
                       horizontal: 16,
-                      vertical: isSmallScreen ? 16 : 24,
+                      vertical: isSmallScreen ? 8 : 16,
                     ),
                     child: Center(
                       child: Text(
