@@ -52,6 +52,13 @@ class _EditarDoacaoState extends State<EditarDoacao> {
   int? _ongId;
 int? _enderecoOngId;
 bool _isSaving = false;
+bool _isLocalImage(String? imagePath) {
+  if (imagePath == null) return false;
+  return imagePath.startsWith('blob:') || 
+         imagePath.startsWith('/') || 
+         imagePath.contains('file://') ||
+         !imagePath.startsWith('http');
+}
 
   // Fotos
   List<dynamic> novasFotos = [];
@@ -347,13 +354,23 @@ Future<void> _adicionarFotosExtras() async {
       _debugFotos();
     });
     
-    // 🔹 FORÇA ATUALIZAÇÃO COMPLETA DO MODAL
+    // 🔹 FORÇA ATUALIZAÇÃO DO MODAL
     _atualizarModal(context);
   }
 }
 
+void _atualizarModal(BuildContext context) {
+  // Fecha e reabre o modal para forçar atualização completa
+  Navigator.of(context).pop();
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    _mostrarMaisFotosEditar(context);
+  });
+}
+
 void _removerFotoPrincipal() {
   setState(() {
+    print("🔹 Iniciando remoção da foto principal...");
+    
     // 🔹 MARCA A FOTO PRINCIPAL ATUAL PARA REMOÇÃO
     if (_mainImageId != null) {
       fotosParaRemover.add({
@@ -363,28 +380,31 @@ void _removerFotoPrincipal() {
       print("🗑️ Marcando foto principal para remoção: $_mainImageId");
     }
     
-    // 🔹 PROMOVE A PRÓXIMA FOTO COMO PRINCIPAL (se existir)
+    // 🔹 PROMOVE A PRÓXIMA FOTO COMO PRINCIPAL
+    bool promovida = false;
+    
+    // 1. Tenta promover das fotos existentes
     if (maisFotosLinks.isNotEmpty) {
-      // Pega a primeira foto adicional e torna principal
       _mainImage = maisFotosLinks.first;
       _mainImageId = maisFotosIds.first;
-      
-      // Remove das listas de adicionais
       maisFotosLinks.removeAt(0);
       maisFotosIds.removeAt(0);
-      
-      print("👑 Promovida próxima foto como principal: $_mainImageId");
-    } else if (novasFotos.isNotEmpty) {
-      // Se não há fotos existentes, pega a primeira nova foto
+      promovida = true;
+      print("👑 Promovida primeira foto existente como principal: $_mainImageId");
+    } 
+    // 2. Tenta promover das novas fotos
+    else if (novasFotos.isNotEmpty) {
       _mainImage = (novasFotos.first as XFile).path;
-      _mainImageId = null; // Ainda não tem ID
-      
+      _mainImageId = null;
+      novasFotos.removeAt(0);
+      promovida = true;
       print("👑 Promovida primeira nova foto como principal");
-    } else {
-      // Não há mais fotos
+    } 
+    // 3. Não há mais fotos
+    else {
       _mainImage = null;
       _mainImageId = null;
-      print("📭 Nenhuma foto restante");
+      print("📭 Nenhuma foto restante após remoção da principal");
     }
     
     _debugFotos();
@@ -425,7 +445,7 @@ void _removerFotoNova(int index) {
 }
 
   Future<void> _salvarDoacao() async {
-      _debugFotos();
+  _debugFotos();
   // 🔹 Limpa erros antes de validar
   setState(() {
     nomeErro = null;
@@ -453,9 +473,8 @@ void _removerFotoNova(int index) {
       Uri.parse('$baseUrl/doacoes/${widget.doacaoId}')
     );
 
-    // 🔹 SOLUÇÃO SIMPLES: Use ongIdOriginal que sabemos que existe
-    final ongId = ongIdOriginal ?? 1; // Fallback para 1 se necessário
-    final enderecoOngId = _enderecoOngId ?? 1; // Fallback para 1 se necessário
+    final ongId = ongIdOriginal ?? 1;
+    final enderecoOngId = _enderecoOngId ?? 1;
 
     print("🎯 Dados para envio:");
     print("Nome: $nome");
@@ -478,29 +497,49 @@ void _removerFotoNova(int index) {
       }
     }
 
-    // 🔹 Novas fotos
-    // 🔹 Novas fotos - CORREÇÃO PARA WEB/MOBILE
-for (var novaFoto in novasFotos) {
-  if (novaFoto is XFile) {
-    try {
-      // Lê os bytes do arquivo (funciona na web e mobile)
-      final bytes = await novaFoto.readAsBytes();
-      
-      var multipartFile = http.MultipartFile.fromBytes(
-        'novasFotos',
-        bytes,
-        filename: 'foto_${DateTime.now().millisecondsSinceEpoch}.jpg',
-      );
-      request.files.add(multipartFile);
-      
-      print("📸 Adicionada nova foto: ${novaFoto.name}");
-    } catch (e) {
-      print("❌ Erro ao processar foto ${novaFoto.name}: $e");
+    // 🔹 🔥 **SUBSTITUA A PARTE DAS FOTOS POR ESTA VERSÃO:** 🔥
+    print("📸 Processando fotos na ordem correta...");
+
+    // Lista para controlar a ordem
+    List<XFile> fotosParaEnviar = [];
+
+    // 1. PRIMEIRO: Adiciona a imagem principal (se foi trocada)
+    if (_mainImageId == null && _mainImage != null) {
+      print("🔄 Adicionando imagem principal como PRIMEIRA...");
+      try {
+        final xFilePrincipal = XFile(_mainImage!);
+        fotosParaEnviar.insert(0, xFilePrincipal); // 🔹 INSERE NO INÍCIO
+        print("✅ Imagem principal definida como primeira da lista");
+      } catch (e) {
+        print("❌ Erro ao processar imagem principal: $e");
+      }
     }
-  }
-}
+
+    // 2. DEPOIS: Adiciona as fotos extras
+    fotosParaEnviar.addAll(novasFotos.whereType<XFile>());
+
+    // 🔹 DEBUG DA ORDEM
+    _debugOrdemFotos(fotosParaEnviar);
+
+    // 3. ENVIA TODAS NA ORDEM CORRETA
+    for (int i = 0; i < fotosParaEnviar.length; i++) {
+      try {
+        final bytes = await fotosParaEnviar[i].readAsBytes();
+        var multipartFile = http.MultipartFile.fromBytes(
+          'novasFotos',
+          bytes,
+          filename: i == 0 ? 'principal_${DateTime.now().millisecondsSinceEpoch}.jpg' : 'extra_${DateTime.now().millisecondsSinceEpoch}_$i.jpg',
+        );
+        request.files.add(multipartFile);
+        print("✅ ${i == 0 ? 'IMAGEM PRINCIPAL' : 'Foto extra $i'} adicionada: ${fotosParaEnviar[i].name}");
+      } catch (e) {
+        print("❌ Erro na foto ${fotosParaEnviar[i].name}: $e");
+      }
+    }
+    // 🔹 🔥 **FIM DA SUBSTITUIÇÃO** 🔥
 
     print("🚀 Enviando PUT para: $baseUrl/doacoes/${widget.doacaoId}");
+    print("📦 Total de arquivos: ${request.files.length}");
 
     var response = await request.send();
     var responseBody = await response.stream.bytesToString();
@@ -589,23 +628,32 @@ for (var novaFoto in novasFotos) {
   }
 }
 
+void _debugOrdemFotos(List<XFile> fotosParaEnviar) {
+  print("=== 🔄 DEBUG ORDEM DE ENVIO ===");
+  for (int i = 0; i < fotosParaEnviar.length; i++) {
+    print("   $i. ${fotosParaEnviar[i].name} ${i == 0 ? '← PRINCIPAL' : ''}");
+  }
+  print("================================");
+}
+
 void _debugFotos() {
   print("=== 🎯 DEBUG FOTOS DETALHADO ===");
   print("📸 IMAGEM PRINCIPAL:");
   print("   - _mainImage: ${_mainImage?.substring(0, 50)}...");
   print("   - _mainImageId: $_mainImageId");
+  print("   - É local?: ${_isLocalImage(_mainImage)}");
   
   print("📸 FOTOS EXISTENTES: ${maisFotosLinks.length}");
   for (int i = 0; i < maisFotosLinks.length; i++) {
     print("   - Existente $i: ${maisFotosLinks[i].substring(0, 50)}... (ID: ${maisFotosIds[i]})");
   }
   
-  print("📸 NOVAS FOTOS: ${novasFotos.length}");
+  print("📸 NOVAS FOTOS EXTRAS: ${novasFotos.length}");
   for (int i = 0; i < novasFotos.length; i++) {
     if (novasFotos[i] is XFile) {
-      print("   - Nova $i: ${(novasFotos[i] as XFile).name}");
+      print("   - Nova extra $i: ${(novasFotos[i] as XFile).name}");
     } else {
-      print("   - Nova $i: ${novasFotos[i]}");
+      print("   - Nova extra $i: ${novasFotos[i]}");
     }
   }
   
@@ -615,14 +663,6 @@ void _debugFotos() {
   }
   
   print("=================================");
-}
-
-void _atualizarModal(BuildContext context) {
-  // Fecha e reabre o modal para forçar atualização completa
-  Navigator.of(context).pop();
-  WidgetsBinding.instance.addPostFrameCallback((_) {
-    _mostrarMaisFotosEditar(context);
-  });
 }
 
   void _removerFotoNaLista(StateSetter dialogSetState, int index) {
@@ -652,10 +692,77 @@ void _atualizarModal(BuildContext context) {
   );
   if (pickedFile != null) {
     dialogSetState(() {
-      novasFotos[index] = pickedFile;
+      setState(() {
+        novasFotos[index] = pickedFile;
+      });
     });
   }
 }
+
+Future<void> _trocarFotoExistente(int index, StateSetter dialogSetState) async {
+  final XFile? pickedFile = await _picker.pickImage(
+    source: ImageSource.gallery,
+  );
+  if (pickedFile != null) {
+    dialogSetState(() {
+      setState(() {
+        // Marca a foto existente para remoção
+        fotosParaRemover.add({
+          "id": maisFotosIds[index],
+          "link": maisFotosLinks[index]
+        });
+        // Adiciona a nova foto
+        novasFotos.add(pickedFile);
+        // Remove a foto antiga
+        maisFotosLinks.removeAt(index);
+        maisFotosIds.removeAt(index);
+      });
+    });
+  }
+}
+
+Future<void> _trocarImagemPrincipal() async {
+  final XFile? nova = await _picker.pickImage(
+    source: ImageSource.gallery,
+  );
+  if (nova != null) {
+    // Fecha o modal primeiro
+    if (context.mounted) {
+      Navigator.of(context).pop();
+    }
+    
+    // Atualiza o estado
+    setState(() {
+      // 🔹 MARCA A FOTO PRINCIPAL ATUAL PARA REMOÇÃO (se tiver ID)
+      if (_mainImageId != null) {
+        fotosParaRemover.add({
+          "id": _mainImageId!,
+          "link": _mainImage
+        });
+        print("🗑️ Marcando foto principal atual para remoção: $_mainImageId");
+      }
+      
+      // 🔹 **CORREÇÃO: LIMPA a lista de novasFotos para evitar duplicação**
+      // Se já existia uma imagem principal temporária, remove da lista
+      novasFotos.removeWhere((foto) => foto is XFile && foto.path == _mainImage);
+      
+      // 🔹 SUBSTITUI DIRETAMENTE A IMAGEM PRINCIPAL
+      _mainImage = nova.path;
+      _mainImageId = null;
+      
+      print("✅ Imagem principal substituída: ${nova.name}");
+      _debugFotos();
+    });
+    
+    // Reabre o modal
+    if (context.mounted) {
+      Future.delayed(const Duration(milliseconds: 300), () {
+        _mostrarMaisFotosEditar(context);
+      });
+    }
+  }
+}
+
 
   void _mostrarMaisFotosEditar(BuildContext context) {
     showDialog(
@@ -670,9 +777,11 @@ void _atualizarModal(BuildContext context) {
           insetPadding: EdgeInsets.all(screenWidth * 0.04),
           child: StatefulBuilder(
             builder: (BuildContext context, StateSetter dialogSetState) {
-              // Quantidade total de fotos (main + adicionais)
-              final int totalFotos =
-                  (_mainImage != null ? 1 : 0) + maisFotosLinks.length;
+              // Quantidade total de fotos (main + existentes + novas)
+final int totalFotos =
+    (_mainImage != null ? 1 : 0) + 
+    maisFotosLinks.length + 
+    novasFotos.length;
 
               return Stack(
   children: [
@@ -733,9 +842,10 @@ void _atualizarModal(BuildContext context) {
                   child: GridView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    itemCount: (_mainImage != null ? 1 : 0) +
-                        maisFotosLinks.length +
-                        1,
+                    itemCount: (_mainImage != null ? 1 : 0) + 
+           maisFotosLinks.length + 
+           novasFotos.length + 
+           1,
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 2,
                       crossAxisSpacing: screenWidth * 0.02,
@@ -743,111 +853,83 @@ void _atualizarModal(BuildContext context) {
                       childAspectRatio: 1,
                     ),
                     itemBuilder: (context, index) {
-                      // Botão adicionar fotos no final
-                      if (index == ((_mainImage != null ? 1 : 0) + maisFotosLinks.length)) {
-                        return GestureDetector(
-                          onTap: () => _adicionarFotosExtras(),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: Colors.grey[200],
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: AppColors.cinzaClaro,
-                                width: 1,
-                              ),
-                            ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.add_a_photo,
-                                  size: screenWidth * 0.1,
-                                  color: AppColors.cinzaClaro,
-                                ),
-                                Text(
-                                  'Adicionar',
-                                  style: TextStyle(
-                                    fontSize: screenWidth * 0.035,
-                                    color: AppColors.cinzaClaro,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      }
+  // 🔹 CALCULA O TOTAL DE ITENS REAIS (sem o botão adicionar)
+  final totalItensReais = (_mainImage != null ? 1 : 0) + 
+                         maisFotosLinks.length + 
+                         novasFotos.length;
+  
+  // 🔹 BOTÃO ADICIONAR FOTOS NO FINAL
+  if (index == totalItensReais) {
+    return GestureDetector(
+      onTap: () => _adicionarFotosExtras(),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.grey[200],
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: AppColors.cinzaClaro,
+            width: 1,
+          ),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.add_a_photo,
+              size: screenWidth * 0.1,
+              color: AppColors.cinzaClaro,
+            ),
+            Text(
+              'Adicionar',
+              style: TextStyle(
+                fontSize: screenWidth * 0.035,
+                color: AppColors.cinzaClaro,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
-                                  // Se tiver mainImage, o índice 0 é ela
-                                  if (_mainImage != null && index == 0) {
-                                    return Stack(
-                                      children: [
-                                        ClipRRect(
-                                          borderRadius: BorderRadius.circular(
-                                            8,
-                                          ),
-                                          child: _buildImage(
-                                            _mainImage!,
-                                            double.infinity,
-                                          ),
-                                        ),
-                                        // Botão "Principal"
-                                        Positioned(
-                                          bottom: screenWidth * 0.01,
-                                          right: screenWidth * 0.01,
-                                          child: Container(
-                                            padding: EdgeInsets.symmetric(
-                                              horizontal: screenWidth * 0.025,
-                                              vertical: screenWidth * 0.005,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: Colors.black.withOpacity(
-                                                0.8,
-                                              ),
-                                              borderRadius:
-                                                  BorderRadius.circular(6),
-                                            ),
-                                            child: Text(
-                                              'Principal',
-                                              style: TextStyle(
-                                                fontFamily: 'Poppins',
-                                                fontSize: screenWidth * 0.035,
-                                                color: Colors.white,
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                        // Botão editar mainImage
+  // 🔹 SE TIVER MAINIMAGE, O ÍNDICE 0 É ELA
+  if (_mainImage != null && index == 0) {
+    return Stack(
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: _buildImage(_mainImage!, double.infinity),
+        ),
+        // Botão "Principal"
+        Positioned(
+          bottom: screenWidth * 0.01,
+          right: screenWidth * 0.01,
+          child: Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: screenWidth * 0.025,
+              vertical: screenWidth * 0.005,
+            ),
+            decoration: BoxDecoration(
+              color: Colors.black.withOpacity(0.8),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Text(
+              'Principal',
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: screenWidth * 0.035,
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ),
+        // Botão editar mainImage - VERSÃO CORRIGIDA
 Positioned(
   top: screenWidth * 0.01,
   right: screenWidth * 0.01,
   child: GestureDetector(
-    onTap: () async {
-      final XFile? nova = await _picker.pickImage(
-        source: ImageSource.gallery,
-      );
-      if (nova != null) {
-        dialogSetState(() {
-          setState(() {
-            // 🔹 MARCA A FOTO ATUAL PARA REMOÇÃO
-            if (_mainImageId != null) {
-              fotosParaRemover.add({
-                "id": _mainImageId!,
-                "link": _mainImage
-              });
-              print("🗑️ Marcando foto principal para remoção: $_mainImageId");
-            }
-            
-            // 🔹 ADICIONA A NOVA FOTO
-            novasFotos.add(nova);
-            _mainImage = nova.path;
-            _mainImageId = null;
-            
-            print("✅ Nova foto principal adicionada: ${nova.name}");
-          });
-        });
-      }
-    },
+    onTap: _trocarImagemPrincipal, // 🔹 USA O MÉTODO CORRETO
     child: Container(
       decoration: BoxDecoration(
         color: Colors.white.withOpacity(0.8),
@@ -862,123 +944,190 @@ Positioned(
     ),
   ),
 ),
-                                        // Botão deletar mainImage - VERSÃO CORRIGIDA
-Positioned(
-  bottom: screenWidth * 0.01,
-  left: screenWidth * 0.01,
-  child: GestureDetector(
-    onTap: () {
-      dialogSetState(() {
-        _removerFotoPrincipal(); // 🔹 USA O MÉTODO CORRETO
-      });
-    },
-    child: Container(
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.8),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      padding: EdgeInsets.all(screenWidth * 0.015),
-      child: Icon(
-        Icons.delete,
-        size: screenWidth * 0.05,
-        color: const Color.fromARGB(255, 223, 55, 55),
-      ),
-    ),
-  ),
-),
-                                      ],
-                                    );
-                                  }
+        // Botão deletar mainImage
+        Positioned(
+          bottom: screenWidth * 0.01,
+          left: screenWidth * 0.01,
+          child: GestureDetector(
+            onTap: () {
+              dialogSetState(() {
+                _removerFotoPrincipal();
+              });
+            },
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.8),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              padding: EdgeInsets.all(screenWidth * 0.015),
+              child: Icon(
+                Icons.delete,
+                size: screenWidth * 0.05,
+                color: const Color.fromARGB(255, 223, 55, 55),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 
-                                  // Outras fotos adicionais
-                                  final fotoIndex =
-                                      _mainImage != null ? index - 1 : index;
-                                  final foto = maisFotosLinks[fotoIndex];
+  // 🔹 AJUSTA O ÍNDICE PARA PULAR A MAINIMAGE SE EXISTIR
+  final adjustedIndex = _mainImage != null ? index - 1 : index;
 
-                                  return Stack(
-                                    children: [
-                                      ClipRRect(
-                                        borderRadius: BorderRadius.circular(8),
-                                        child: _buildImage(
-                                          foto,
-                                          double.infinity,
-                                        ),
-                                      ),
-                                      // Botão editar
-                                      Positioned(
-                                        top: screenWidth * 0.01,
-                                        right: screenWidth * 0.01,
-                                        child: GestureDetector(
-                                          onTap: () => _trocarFotoNaLista(dialogSetState, index),
-                                          child: Container(
-                                            decoration: BoxDecoration(
-                                              color: Colors.white.withOpacity(
-                                                0.8,
-                                              ),
-                                              borderRadius:
-                                                  BorderRadius.circular(8),
-                                            ),
-                                            padding: EdgeInsets.all(
-                                              screenWidth * 0.015,
-                                            ),
-                                            child: Icon(
-                                              Icons.edit,
-                                              size: screenWidth * 0.05,
-                                              color: const Color.fromARGB(
-                                                255,
-                                                46,
-                                                46,
-                                                46,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                      // Botão deletar
-                                      Positioned(
-                                        bottom: screenWidth * 0.01,
-                                        left: screenWidth * 0.01,
-                                        child: GestureDetector(
-                                          onTap: () {
-  dialogSetState(() {
-    setState(() {
-      // Marca a foto existente para remoção
-      fotosParaRemover.add({
-        "id": maisFotosIds[fotoIndex],
-        "link": maisFotosLinks[fotoIndex]
-      });
-      maisFotosLinks.removeAt(fotoIndex);
-      maisFotosIds.removeAt(fotoIndex);
-    });
-  });
-                                          },
-                                          child: Container(
-                                            decoration: BoxDecoration(
-                                              color: Colors.white.withOpacity(
-                                                0.8,
-                                              ),
-                                              borderRadius:
-                                                  BorderRadius.circular(8),
-                                            ),
-                                            padding: EdgeInsets.all(
-                                              screenWidth * 0.015,
-                                            ),
-                                            child: Icon(
-                                              Icons.delete,
-                                              size: screenWidth * 0.05,
-                                              color: const Color.fromARGB(
-                                                255,
-                                                223,
-                                                55,
-                                                55,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  );
-                                },
+  // 🔹 FOTOS EXISTENTES (maisFotosLinks)
+  if (adjustedIndex < maisFotosLinks.length) {
+    final fotoIndex = adjustedIndex;
+    final foto = maisFotosLinks[fotoIndex];
+
+    return Stack(
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: _buildImage(foto, double.infinity),
+        ),
+        // Botão editar
+        Positioned(
+          top: screenWidth * 0.01,
+          right: screenWidth * 0.01,
+          child: GestureDetector(
+            onTap: () => _trocarFotoExistente(fotoIndex, dialogSetState), // ✅ CORRIGIDO
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.8),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              padding: EdgeInsets.all(screenWidth * 0.015),
+              child: Icon(
+                Icons.edit,
+                size: screenWidth * 0.05,
+                color: const Color.fromARGB(255, 46, 46, 46),
+              ),
+            ),
+          ),
+        ),
+        // Botão deletar
+        Positioned(
+          bottom: screenWidth * 0.01,
+          left: screenWidth * 0.01,
+          child: GestureDetector(
+            onTap: () {
+              dialogSetState(() {
+                setState(() {
+                  fotosParaRemover.add({
+                    "id": maisFotosIds[fotoIndex],
+                    "link": maisFotosLinks[fotoIndex]
+                  });
+                  maisFotosLinks.removeAt(fotoIndex);
+                  maisFotosIds.removeAt(fotoIndex);
+                });
+              });
+            },
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.8),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              padding: EdgeInsets.all(screenWidth * 0.015),
+              child: Icon(
+                Icons.delete,
+                size: screenWidth * 0.05,
+                color: const Color.fromARGB(255, 223, 55, 55),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // 🔹 NOVAS FOTOS (novasFotos)
+  final novaFotoIndex = adjustedIndex - maisFotosLinks.length;
+  if (novaFotoIndex < novasFotos.length) {
+    final foto = novasFotos[novaFotoIndex];
+
+    return Stack(
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: _buildImage(foto, double.infinity),
+        ),
+        // Indicador "NOVA"
+        Positioned(
+          top: screenWidth * 0.01,
+          left: screenWidth * 0.01,
+          child: Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: screenWidth * 0.02,
+              vertical: screenWidth * 0.005,
+            ),
+            decoration: BoxDecoration(
+              color: Colors.green,
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Text(
+              'NOVA',
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: screenWidth * 0.025,
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ),
+        // Botão editar
+        Positioned(
+          top: screenWidth * 0.01,
+          right: screenWidth * 0.01,
+          child: GestureDetector(
+            onTap: () => _trocarFotoNova(novaFotoIndex, dialogSetState), // ✅ CORRIGIDO
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.8),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              padding: EdgeInsets.all(screenWidth * 0.015),
+              child: Icon(
+                Icons.edit,
+                size: screenWidth * 0.05,
+                color: const Color.fromARGB(255, 46, 46, 46),
+              ),
+            ),
+          ),
+        ),
+        // Botão deletar
+        Positioned(
+          bottom: screenWidth * 0.01,
+          left: screenWidth * 0.01,
+          child: GestureDetector(
+            onTap: () {
+              dialogSetState(() {
+                setState(() {
+                  novasFotos.removeAt(novaFotoIndex);
+                });
+              });
+            },
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.8),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              padding: EdgeInsets.all(screenWidth * 0.015),
+              child: Icon(
+                Icons.delete,
+                size: screenWidth * 0.05,
+                color: const Color.fromARGB(255, 223, 55, 55),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  return Container(); // Fallback
+},
                               ),
                             ),
 
