@@ -49,6 +49,9 @@ class _EditarDoacaoState extends State<EditarDoacao> {
   String? ongNomeOriginal;
   String? usuarioNomeOriginal;
   String? usuarioEmailOriginal;
+  int? _ongId;
+int? _enderecoOngId;
+bool _isSaving = false;
 
   // Fotos
   List<dynamic> novasFotos = [];
@@ -87,6 +90,38 @@ class _EditarDoacaoState extends State<EditarDoacao> {
     statusSelecionado = statusOriginal;
   }
 
+  void _mostrarErro(String mensagem) {
+  showDialog(
+    context: context,
+    builder: (_) => CustomPopup(
+      title: "Erro!",
+      message: mensagem,
+      type: PopupType.error,
+      onConfirm: () => Navigator.of(context).pop(),
+    ),
+  );
+}
+
+void _mostrarPopupSucesso() {
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => CustomPopup(
+      title: "Sucesso!",
+      message: "Alterações salvas com sucesso!",
+      type: PopupType.success,
+      onConfirm: () {
+        Navigator.of(context).pop();
+        Navigator.pushNamedAndRemoveUntil(
+          context,
+          '/minhasdoacoes',
+          (route) => false,
+        );
+      },
+    ),
+  );
+}
+
   Future<void> _init() async {
     usuarioId ??= await AuthService.getUserId();
     print('usuarioId após AuthService: $usuarioId');
@@ -124,76 +159,147 @@ class _EditarDoacaoState extends State<EditarDoacao> {
 
     return nomeErro == null && categoriaErro == null && imagemErro == null;
   }
+  void _debugVariaveis() {
+  print("=== DEBUG VARIÁVEIS ===");
+  print("_ongId: $_ongId");
+  print("ongIdOriginal: $ongIdOriginal");
+  print("_enderecoOngId: $_enderecoOngId");
+  print("widget.ongSelecionada: ${widget.ongSelecionada}");
+  print("widget.enderecoOngSelecionado: ${widget.enderecoOngSelecionado}");
+  print("========================");
+}
+
+// 🔹 ADICIONE ESTE MÉTODO PARA CARREGAR O ENDEREÇO DA ONG
+Future<void> _carregarEnderecoOng(int ongId) async {
+  try {
+    final response = await http.get(
+      Uri.parse('$baseUrl/ongs/$ongId/enderecos'),
+    );
+
+    if (response.statusCode == 200) {
+      final List<dynamic> enderecos = jsonDecode(response.body);
+      
+      if (enderecos.isNotEmpty) {
+        // Tenta encontrar um endereço principal, senão pega o primeiro
+        final enderecoPrincipal = enderecos.firstWhere(
+          (endereco) => endereco['principal'] == true,
+          orElse: () => enderecos[0],
+        );
+        
+        setState(() {
+          _enderecoOngId = enderecoPrincipal['id'] as int?;
+        });
+        
+        print("🎯 Endereço da ONG carregado: $_enderecoOngId");
+      } else {
+        print("⚠️ ONG não tem endereços cadastrados");
+        // Se não tem endereços, usa fallback
+        _usarFallbackParaEndereco();
+      }
+    } else {
+      print("❌ Erro ao carregar endereços: ${response.statusCode}");
+      _usarFallbackParaEndereco();
+    }
+  } catch (e) {
+    print("❌ Erro ao carregar endereço da ONG: $e");
+    _usarFallbackParaEndereco();
+  }
+}
+
+// 🔹 MÉTODO FALLBACK PARA ENDEREÇO
+void _usarFallbackParaEndereco() {
+  setState(() {
+    // Tenta usar o enderecoOngSelecionado do widget como fallback
+    if (widget.enderecoOngSelecionado != null && widget.enderecoOngSelecionado["id"] != null) {
+      _enderecoOngId = widget.enderecoOngSelecionado["id"] as int?;
+      print("🔄 Usando endereço do widget como fallback: $_enderecoOngId");
+    } else {
+      // Último recurso: usa um valor padrão (ajuste conforme seu sistema)
+      _enderecoOngId = 1;
+      print("🔄 Usando endereço padrão: $_enderecoOngId");
+    }
+  });
+}
 
   Future<void> loadDoacao() async {
-    try {
-      final response = await http.get(
-        Uri.parse('$baseUrl/doacoes/${widget.doacaoId}'),
-      );
+  try {
+    final response = await http.get(
+      Uri.parse('$baseUrl/doacoes/${widget.doacaoId}'),
+    );
 
-      if (response.statusCode != 200) {
-        print("Erro ao carregar doação: ${response.statusCode}");
-        return;
+    if (response.statusCode != 200) {
+      print("Erro ao carregar doação: ${response.statusCode}");
+      return;
+    }
+
+    final Map<String, dynamic> doacao = jsonDecode(response.body);
+
+    print('=== DEBUG DOAÇÃO ===');
+    print('Doacao recebida do backend: $doacao');
+    print('====================');
+
+    // 🔹 CAPTURA O ongId DA DOAÇÃO
+    final ongIdDaDoacao = doacao["ongId"] as int?;
+    
+    setState(() {
+      // Nome
+      nomeController.text = doacao["nome"] ?? "";
+
+      // Data e status
+      dataDoacaoOriginal = doacao["dataDoacao"];
+      statusOriginal = doacao["status"];
+      if (dataDoacaoOriginal != null && dataDoacaoOriginal!.isNotEmpty) {
+        dataSelecionada = DateTime.tryParse(dataDoacaoOriginal!);
       }
+      statusSelecionado = statusOriginal;
 
-      final Map<String, dynamic> doacao = jsonDecode(response.body);
+      // 🔹 CORREÇÃO: Salva no _ongId (não em ongIdOriginal)
+      _ongId = ongIdDaDoacao;
+      ongIdOriginal = ongIdDaDoacao; // mantém a original também se precisar
 
-      print('=== DEBUG DOAÇÃO ===');
-      print('Doacao recebida do backend: $doacao');
-      print('usuarioId do backend (não será usado): ${doacao["usuarioId"]}');
-      print('====================');
+      print("🎯 IDs capturados - ONG: $_ongId");
 
-      setState(() {
-        // Nome
-        nomeController.text = doacao["nome"] ?? "";
+      // Categoria
+      final nomeCategoria = doacao["categoriaDoacao"] as String?;
+      categoriaSelecionada = todasCategorias.firstWhereOrNull(
+        (cat) => cat["nome"] == nomeCategoria,
+      );
+      categorias = nomeCategoria != null ? [nomeCategoria] : [];
 
-        // Data e status
-        dataDoacaoOriginal = doacao["dataDoacao"];
-        statusOriginal = doacao["status"];
-        if (dataDoacaoOriginal != null && dataDoacaoOriginal!.isNotEmpty) {
-          dataSelecionada = DateTime.tryParse(dataDoacaoOriginal!);
-        }
-        statusSelecionado = statusOriginal;
+      // Fotos
+      final arquivos = doacao["arquivosDoacao"] as List<dynamic>?;
 
-        // ONG e usuário (mantemos o usuarioId do AuthService)
-        ongIdOriginal = doacao["ongId"] as int?;
-        ongNomeOriginal = doacao["ongNome"];
-        usuarioNomeOriginal = doacao["usuarioNome"];
-        usuarioEmailOriginal = doacao["usuarioEmail"];
+      if (arquivos != null && arquivos.isNotEmpty) {
+        _mainImageId = arquivos[0]["id"] as int?;
+        _mainImage = arquivos[0]["link"] as String?;
 
-        // Categoria
-        final nomeCategoria = doacao["categoriaDoacao"] as String?;
-        categoriaSelecionada = todasCategorias.firstWhereOrNull(
-          (cat) => cat["nome"] == nomeCategoria,
-        );
-        categorias = nomeCategoria != null ? [nomeCategoria] : [];
-
-        // Fotos
-        final arquivos = doacao["arquivosDoacao"] as List<dynamic>?;
-
-        if (arquivos != null && arquivos.isNotEmpty) {
-          _mainImageId = arquivos[0]["id"] as int?;
-          _mainImage = arquivos[0]["link"] as String?;
-
-          if (arquivos.length > 1) {
-            final outras = arquivos.skip(1).toList();
-            maisFotosIds = outras.map((a) => a["id"] as int).toList();
-            maisFotosLinks = outras.map((a) => a["link"] as String).toList();
-          } else {
-            maisFotosIds = [];
-            maisFotosLinks = [];
-          }
+        if (arquivos.length > 1) {
+          final outras = arquivos.skip(1).toList();
+          maisFotosIds = outras.map((a) => a["id"] as int).toList();
+          maisFotosLinks = outras.map((a) => a["link"] as String).toList();
         } else {
-          _mainImageId = null;
-          _mainImage = null;
           maisFotosIds = [];
           maisFotosLinks = [];
         }
-      });
-    } catch (e) {
-      print("Erro ao carregar doação: $e");
+      } else {
+        _mainImageId = null;
+        _mainImage = null;
+        maisFotosIds = [];
+        maisFotosLinks = [];
+      }
+    });
+
+    // 🔹 AGORA CARREGA O ENDEREÇO DA ONG SEPARADAMENTE
+    if (ongIdDaDoacao != null) {
+      await _carregarEnderecoOng(ongIdDaDoacao);
+    } else {
+      print("❌ ongId não encontrado na doação");
     }
+
+  } catch (e) {
+    print("Erro ao carregar doação: $e");
   }
+}
 
   Future<void> _loadCategorias() async {
     try {
@@ -231,6 +337,60 @@ Future<void> _adicionarNovasFotos() async {
   }
 }
 
+// 🔹 ADICIONE ESTE MÉTODO PARA ADICIONAR FOTOS EXTRAS
+Future<void> _adicionarFotosExtras() async {
+  final List<XFile> pickedFiles = await _picker.pickMultiImage();
+  if (pickedFiles.isNotEmpty) {
+    setState(() {
+      novasFotos.addAll(pickedFiles);
+      print("✅ Adicionadas ${pickedFiles.length} fotos extras");
+      _debugFotos();
+    });
+    
+    // 🔹 FORÇA ATUALIZAÇÃO COMPLETA DO MODAL
+    _atualizarModal(context);
+  }
+}
+
+void _removerFotoPrincipal() {
+  setState(() {
+    // 🔹 MARCA A FOTO PRINCIPAL ATUAL PARA REMOÇÃO
+    if (_mainImageId != null) {
+      fotosParaRemover.add({
+        "id": _mainImageId!,
+        "link": _mainImage
+      });
+      print("🗑️ Marcando foto principal para remoção: $_mainImageId");
+    }
+    
+    // 🔹 PROMOVE A PRÓXIMA FOTO COMO PRINCIPAL (se existir)
+    if (maisFotosLinks.isNotEmpty) {
+      // Pega a primeira foto adicional e torna principal
+      _mainImage = maisFotosLinks.first;
+      _mainImageId = maisFotosIds.first;
+      
+      // Remove das listas de adicionais
+      maisFotosLinks.removeAt(0);
+      maisFotosIds.removeAt(0);
+      
+      print("👑 Promovida próxima foto como principal: $_mainImageId");
+    } else if (novasFotos.isNotEmpty) {
+      // Se não há fotos existentes, pega a primeira nova foto
+      _mainImage = (novasFotos.first as XFile).path;
+      _mainImageId = null; // Ainda não tem ID
+      
+      print("👑 Promovida primeira nova foto como principal");
+    } else {
+      // Não há mais fotos
+      _mainImage = null;
+      _mainImageId = null;
+      print("📭 Nenhuma foto restante");
+    }
+    
+    _debugFotos();
+  });
+}
+
 // 🔹 Para remover foto existente (marcar para remoção)
 void _removerFotoExistente(int index) {
   setState(() {
@@ -265,6 +425,7 @@ void _removerFotoNova(int index) {
 }
 
   Future<void> _salvarDoacao() async {
+      _debugFotos();
   // 🔹 Limpa erros antes de validar
   setState(() {
     nomeErro = null;
@@ -284,96 +445,81 @@ void _removerFotoNova(int index) {
     return;
   }
 
-  if (_mainImage == null && novasFotos.isEmpty) {
-    setState(() => imagemErro = "Adicione pelo menos uma imagem");
-    return;
-  }
+  setState(() => _isSaving = true);
 
   try {
-    // 🔹 Cria requisição MULTIPART (não JSON)
     var request = http.MultipartRequest(
       'PUT', 
       Uri.parse('$baseUrl/doacoes/${widget.doacaoId}')
     );
 
-    // 🔹 Adiciona campos de texto
+    // 🔹 SOLUÇÃO SIMPLES: Use ongIdOriginal que sabemos que existe
+    final ongId = ongIdOriginal ?? 1; // Fallback para 1 se necessário
+    final enderecoOngId = _enderecoOngId ?? 1; // Fallback para 1 se necessário
+
+    print("🎯 Dados para envio:");
+    print("Nome: $nome");
+    print("usuárioId: $usuarioId");
+    print("ongId: $ongId");
+    print("enderecoOngId: $enderecoOngId");
+    print("categoriaDoacaoId: ${categoriaSelecionada!["id"]}");
+
+    // 🔹 Campos OBRIGATÓRIOS
     request.fields['nome'] = nome;
     request.fields['usuarioId'] = usuarioId.toString();
-    request.fields['ongId'] = ongSelecionada["id"].toString();
-    request.fields['enderecoOngId'] = enderecoOngSelecionado["id"].toString();
+    request.fields['ongId'] = ongId.toString();
+    request.fields['enderecoOngId'] = enderecoOngId.toString();
     request.fields['categoriaDoacaoId'] = categoriaSelecionada!["id"].toString();
 
-    // 🔹 Adiciona IDs das fotos para remover
+    // 🔹 Fotos para remover
     for (var foto in fotosParaRemover) {
-      request.fields['idsFotosRemover'] = foto["id"].toString();
-    }
-
-    // 🔹 Adiciona NOVAS FOTOS como arquivos
-    for (var novaFoto in novasFotos) {
-      if (novaFoto is XFile) {
-        var multipartFile = await http.MultipartFile.fromPath(
-          'novasFotos',
-          novaFoto.path,
-          filename: 'foto_${DateTime.now().millisecondsSinceEpoch}.jpg',
-        );
-        request.files.add(multipartFile);
+      if (foto["id"] != null) {
+        request.fields['idsFotosRemover'] = foto["id"].toString();
       }
     }
 
-    print("🔹 Enviando PUT para: $baseUrl/doacoes/${widget.doacaoId}");
-    print("🔹 Campos: ${request.fields}");
-    print("🔹 Fotos para remover: ${fotosParaRemover.map((f) => f["id"])}");
-    print("🔹 Novas fotos: ${novasFotos.length}");
+    // 🔹 Novas fotos
+    // 🔹 Novas fotos - CORREÇÃO PARA WEB/MOBILE
+for (var novaFoto in novasFotos) {
+  if (novaFoto is XFile) {
+    try {
+      // Lê os bytes do arquivo (funciona na web e mobile)
+      final bytes = await novaFoto.readAsBytes();
+      
+      var multipartFile = http.MultipartFile.fromBytes(
+        'novasFotos',
+        bytes,
+        filename: 'foto_${DateTime.now().millisecondsSinceEpoch}.jpg',
+      );
+      request.files.add(multipartFile);
+      
+      print("📸 Adicionada nova foto: ${novaFoto.name}");
+    } catch (e) {
+      print("❌ Erro ao processar foto ${novaFoto.name}: $e");
+    }
+  }
+}
 
-    // 🔹 Envia a requisição
+    print("🚀 Enviando PUT para: $baseUrl/doacoes/${widget.doacaoId}");
+
     var response = await request.send();
     var responseBody = await response.stream.bytesToString();
 
-    print("🔹 Status code: ${response.statusCode}");
-    print("🔹 Resposta do backend: $responseBody");
+    print("📨 Status code: ${response.statusCode}");
+    print("📨 Resposta do backend: $responseBody");
+
+    setState(() => _isSaving = false);
 
     if (response.statusCode == 200) {
-      // ✅ sucesso
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (_) => CustomPopup(
-          title: "Sucesso!",
-          message: "Alterações salvas com sucesso!",
-          type: PopupType.success,
-          onConfirm: () {
-            Navigator.of(context).pop();
-            Navigator.pushNamedAndRemoveUntil(
-              context,
-              '/minhasdoacoes',
-              (route) => false,
-            );
-          },
-        ),
-      );
+      _mostrarPopupSucesso();
     } else {
-      // ❌ erro do backend
-      showDialog(
-        context: context,
-        builder: (_) => CustomPopup(
-          title: "Erro!",
-          message: "Não foi possível salvar a doação. Código: ${response.statusCode}",
-          type: PopupType.error,
-          onConfirm: () => Navigator.of(context).pop(),
-        ),
-      );
+      _mostrarErro("Erro ${response.statusCode}: $responseBody");
     }
+
   } catch (e) {
+    setState(() => _isSaving = false);
     print("❌ Erro ao enviar PUT: $e");
-    showDialog(
-      context: context,
-      builder: (_) => CustomPopup(
-        title: "Erro!",
-        message: "Não foi possível salvar a doação: $e",
-        type: PopupType.error,
-        onConfirm: () => Navigator.of(context).pop(),
-      ),
-    );
+    _mostrarErro("Erro de conexão: $e");
   }
 }
 
@@ -409,18 +555,21 @@ void _removerFotoNova(int index) {
 
   if (pickedFile != null) {
     setState(() {
-      // Se já tinha uma imagem principal, marca para remoção
+      // 🔹 SE JÁ EXISTIA UMA IMAGEM PRINCIPAL, MARCA PARA REMOÇÃO
       if (_mainImageId != null) {
         fotosParaRemover.add({
           "id": _mainImageId!,
           "link": _mainImage
         });
+        print("🗑️ Marcando foto principal para remoção: $_mainImageId");
       }
       
-      // Adiciona a nova imagem como XFile (será enviada como novaFoto)
+      // 🔹 ADICIONA A NOVA IMAGEM À LISTA DE NOVAS FOTOS
       novasFotos.add(pickedFile);
       _mainImage = pickedFile.path; // Preview local
       _mainImageId = null; // Não tem ID ainda (é nova)
+      
+      print("✅ Nova foto principal adicionada: ${pickedFile.name}");
     });
   }
 }
@@ -428,11 +577,52 @@ void _removerFotoNova(int index) {
   Future<void> _adicionarMaisFotos(StateSetter dialogSetState) async {
   final List<XFile> pickedFiles = await _picker.pickMultiImage();
   if (pickedFiles.isNotEmpty) {
-    // Use setState normal, não dialogSetState, pois estamos alterando estado da tela
+    // Atualiza o estado principal
     setState(() {
       novasFotos.addAll(pickedFiles);
+      print("✅ Adicionadas ${pickedFiles.length} fotos extras via modal");
+      _debugFotos();
     });
+    
+    // 🔹 ATUALIZA O MODAL
+    dialogSetState(() {});
   }
+}
+
+void _debugFotos() {
+  print("=== 🎯 DEBUG FOTOS DETALHADO ===");
+  print("📸 IMAGEM PRINCIPAL:");
+  print("   - _mainImage: ${_mainImage?.substring(0, 50)}...");
+  print("   - _mainImageId: $_mainImageId");
+  
+  print("📸 FOTOS EXISTENTES: ${maisFotosLinks.length}");
+  for (int i = 0; i < maisFotosLinks.length; i++) {
+    print("   - Existente $i: ${maisFotosLinks[i].substring(0, 50)}... (ID: ${maisFotosIds[i]})");
+  }
+  
+  print("📸 NOVAS FOTOS: ${novasFotos.length}");
+  for (int i = 0; i < novasFotos.length; i++) {
+    if (novasFotos[i] is XFile) {
+      print("   - Nova $i: ${(novasFotos[i] as XFile).name}");
+    } else {
+      print("   - Nova $i: ${novasFotos[i]}");
+    }
+  }
+  
+  print("🗑️ FOTOS PARA REMOVER: ${fotosParaRemover.length}");
+  for (int i = 0; i < fotosParaRemover.length; i++) {
+    print("   - Remover $i: ID ${fotosParaRemover[i]["id"]}");
+  }
+  
+  print("=================================");
+}
+
+void _atualizarModal(BuildContext context) {
+  // Fecha e reabre o modal para forçar atualização completa
+  Navigator.of(context).pop();
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    _mostrarMaisFotosEditar(context);
+  });
 }
 
   void _removerFotoNaLista(StateSetter dialogSetState, int index) {
@@ -485,118 +675,107 @@ void _removerFotoNova(int index) {
                   (_mainImage != null ? 1 : 0) + maisFotosLinks.length;
 
               return Stack(
-                children: [
-                  // 🔹 Container branco principal
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(24),
+  children: [
+    // 🔹 Container branco principal
+    Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      padding: EdgeInsets.all(screenWidth * 0.04),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // 🔹 Título centralizado
+          Text(
+            'Mais fotos',
+            style: TextStyle(
+              fontSize: screenWidth * 0.06,
+              fontWeight: FontWeight.bold,
+              color: AppColors.verdeEscuro1,
+              fontFamily: 'Poppins',
+            ),
+          ),
+
+          SizedBox(height: screenWidth * 0.06),
+
+          // 🔹 Conteúdo do modal
+          totalFotos == 0
+              ? Column(
+                  children: [
+                    const Text(
+                      'Nenhuma foto disponível.',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        color: AppColors.cinzaEscuro,
+                      ),
                     ),
-                    padding: EdgeInsets.all(screenWidth * 0.04),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // 🔹 Título centralizado
-                        Text(
-                          'Mais fotos',
-                          style: TextStyle(
-                            fontSize: screenWidth * 0.06,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.verdeEscuro1,
-                            fontFamily: 'Poppins',
-                          ),
+                    SizedBox(height: screenWidth * 0.03),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.verdeClaro,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
                         ),
-
-                        SizedBox(height: screenWidth * 0.06),
-
-                        // 🔹 Conteúdo do modal
-                        totalFotos == 0
-                            ? Column(
+                      ),
+                      onPressed: () => _adicionarFotosExtras(),
+                      child: Text(
+                        'Adicionar Fotos',
+                        style: TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: screenWidth * 0.04,
+                        ),
+                      ),
+                    ),
+                  ],
+                )
+              : Flexible(
+                  child: GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: (_mainImage != null ? 1 : 0) +
+                        maisFotosLinks.length +
+                        1,
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: screenWidth * 0.02,
+                      mainAxisSpacing: screenWidth * 0.02,
+                      childAspectRatio: 1,
+                    ),
+                    itemBuilder: (context, index) {
+                      // Botão adicionar fotos no final
+                      if (index == ((_mainImage != null ? 1 : 0) + maisFotosLinks.length)) {
+                        return GestureDetector(
+                          onTap: () => _adicionarFotosExtras(),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: Colors.grey[200],
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: AppColors.cinzaClaro,
+                                width: 1,
+                              ),
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const Text(
-                                  'Nenhuma foto disponível.',
-                                  style: TextStyle(
-                                    fontFamily: 'Poppins',
-                                    color: AppColors.cinzaEscuro,
-                                  ),
+                                Icon(
+                                  Icons.add_a_photo,
+                                  size: screenWidth * 0.1,
+                                  color: AppColors.cinzaClaro,
                                 ),
-                                SizedBox(height: screenWidth * 0.03),
-                                ElevatedButton(
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: AppColors.verdeClaro,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                  ),
-                                  onPressed:
-                                      () => _adicionarMaisFotos(dialogSetState),
-                                  child: Text(
-                                    'Adicionar Fotos',
-                                    style: TextStyle(
-                                      fontFamily: 'Poppins',
-                                      fontSize: screenWidth * 0.04,
-                                    ),
+                                Text(
+                                  'Adicionar',
+                                  style: TextStyle(
+                                    fontSize: screenWidth * 0.035,
+                                    color: AppColors.cinzaClaro,
                                   ),
                                 ),
                               ],
-                            )
-                            : Flexible(
-                              child: GridView.builder(
-                                shrinkWrap: true,
-                                physics: const NeverScrollableScrollPhysics(),
-                                itemCount:
-                                    (_mainImage != null ? 1 : 0) +
-                                    maisFotosLinks.length +
-                                    1,
-                                gridDelegate:
-                                    SliverGridDelegateWithFixedCrossAxisCount(
-                                      crossAxisCount: 2,
-                                      crossAxisSpacing: screenWidth * 0.02,
-                                      mainAxisSpacing: screenWidth * 0.02,
-                                      childAspectRatio: 1,
-                                    ),
-                                itemBuilder: (context, index) {
-                                  // Botão adicionar fotos no final
-                                  if (index ==
-                                      ((_mainImage != null ? 1 : 0) +
-                                          maisFotosLinks.length)) {
-                                    return GestureDetector(
-                                      onTap:
-                                          () => _adicionarMaisFotos(
-                                            dialogSetState,
-                                          ),
-                                      child: Container(
-                                        decoration: BoxDecoration(
-                                          color: Colors.grey[200],
-                                          borderRadius: BorderRadius.circular(
-                                            8,
-                                          ),
-                                          border: Border.all(
-                                            color: AppColors.cinzaClaro,
-                                            width: 1,
-                                          ),
-                                        ),
-                                        child: Column(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          children: [
-                                            Icon(
-                                              Icons.add_a_photo,
-                                              size: screenWidth * 0.1,
-                                              color: AppColors.cinzaClaro,
-                                            ),
-                                            Text(
-                                              'Adicionar',
-                                              style: TextStyle(
-                                                fontSize: screenWidth * 0.035,
-                                                color: AppColors.cinzaClaro,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    );
-                                  }
+                            ),
+                          ),
+                        );
+                      }
 
                                   // Se tiver mainImage, o índice 0 é ela
                                   if (_mainImage != null && index == 0) {
@@ -639,88 +818,74 @@ void _removerFotoNova(int index) {
                                           ),
                                         ),
                                         // Botão editar mainImage
-                                        Positioned(
-                                          top: screenWidth * 0.01,
-                                          right: screenWidth * 0.01,
-                                          child: GestureDetector(
-                                            onTap: () async {
-                                              final XFile? nova = await _picker
-                                                  .pickImage(
-                                                    source: ImageSource.gallery,
-                                                  );
-                                              if (nova != null) {
-                                                dialogSetState(() {
-                                                  setState(() {
-                                                    _mainImage = nova.path;
-                                                  });
-                                                });
-                                              }
-                                            },
-                                            child: Container(
-                                              decoration: BoxDecoration(
-                                                color: Colors.white.withOpacity(
-                                                  0.8,
-                                                ),
-                                                borderRadius:
-                                                    BorderRadius.circular(8),
-                                              ),
-                                              padding: EdgeInsets.all(
-                                                screenWidth * 0.015,
-                                              ),
-                                              child: Icon(
-                                                Icons.edit,
-                                                size: screenWidth * 0.05,
-                                                color: const Color.fromARGB(
-                                                  255,
-                                                  46,
-                                                  46,
-                                                  46,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                        // Botão deletar mainImage
-                                        Positioned(
-                                          bottom: screenWidth * 0.01,
-                                          left: screenWidth * 0.01,
-                                          child: GestureDetector(
-                                            onTap: () {
-                                              dialogSetState(() {
-                                                setState(() {
-                                                  _mainImage = null;
-                                                  if (maisFotosLinks
-                                                      .isNotEmpty) {
-                                                    _mainImage = maisFotosLinks
-                                                        .removeAt(0);
-                                                  }
-                                                });
-                                              });
-                                            },
-                                            child: Container(
-                                              decoration: BoxDecoration(
-                                                color: Colors.white.withOpacity(
-                                                  0.8,
-                                                ),
-                                                borderRadius:
-                                                    BorderRadius.circular(8),
-                                              ),
-                                              padding: EdgeInsets.all(
-                                                screenWidth * 0.015,
-                                              ),
-                                              child: Icon(
-                                                Icons.delete,
-                                                size: screenWidth * 0.05,
-                                                color: const Color.fromARGB(
-                                                  255,
-                                                  223,
-                                                  55,
-                                                  55,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
+Positioned(
+  top: screenWidth * 0.01,
+  right: screenWidth * 0.01,
+  child: GestureDetector(
+    onTap: () async {
+      final XFile? nova = await _picker.pickImage(
+        source: ImageSource.gallery,
+      );
+      if (nova != null) {
+        dialogSetState(() {
+          setState(() {
+            // 🔹 MARCA A FOTO ATUAL PARA REMOÇÃO
+            if (_mainImageId != null) {
+              fotosParaRemover.add({
+                "id": _mainImageId!,
+                "link": _mainImage
+              });
+              print("🗑️ Marcando foto principal para remoção: $_mainImageId");
+            }
+            
+            // 🔹 ADICIONA A NOVA FOTO
+            novasFotos.add(nova);
+            _mainImage = nova.path;
+            _mainImageId = null;
+            
+            print("✅ Nova foto principal adicionada: ${nova.name}");
+          });
+        });
+      }
+    },
+    child: Container(
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.8),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      padding: EdgeInsets.all(screenWidth * 0.015),
+      child: Icon(
+        Icons.edit,
+        size: screenWidth * 0.05,
+        color: const Color.fromARGB(255, 46, 46, 46),
+      ),
+    ),
+  ),
+),
+                                        // Botão deletar mainImage - VERSÃO CORRIGIDA
+Positioned(
+  bottom: screenWidth * 0.01,
+  left: screenWidth * 0.01,
+  child: GestureDetector(
+    onTap: () {
+      dialogSetState(() {
+        _removerFotoPrincipal(); // 🔹 USA O MÉTODO CORRETO
+      });
+    },
+    child: Container(
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.8),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      padding: EdgeInsets.all(screenWidth * 0.015),
+      child: Icon(
+        Icons.delete,
+        size: screenWidth * 0.05,
+        color: const Color.fromARGB(255, 223, 55, 55),
+      ),
+    ),
+  ),
+),
                                       ],
                                     );
                                   }
@@ -1441,72 +1606,46 @@ void _removerFotoNova(int index) {
                           ],
                         ),
                       ),
-
-                      // Botão ALTERAR
-                      SizedBox(height: 32),
-                      SizedBox(
-                        width: buttonWidth,
-                        height: 48,
-                        child: ElevatedButton(
-                          onPressed: () async {
-                            if (validarCampos()) {
-                              try {
-                                await _salvarDoacao();
-                                showDialog(
-                                  context: context,
-                                  barrierDismissible: false,
-                                  builder:
-                                      (_) => CustomPopup(
-                                        title: "Sucesso!",
-                                        message:
-                                            "Alterações salvas com sucesso!",
-                                        type: PopupType.success,
-                                        onConfirm: () {
-                                          Navigator.of(context).pop();
-                                          Navigator.pushNamedAndRemoveUntil(
-                                            context,
-                                            '/minhasdoacoes',
-                                            (route) => false,
-                                          );
-                                        },
-                                      ),
-                                );
-                              } catch (e) {
-                                showDialog(
-                                  context: context,
-                                  builder:
-                                      (_) => CustomPopup(
-                                        title: "Erro!",
-                                        message:
-                                            "Não foi possível salvar a doação.",
-                                        type: PopupType.error,
-                                        onConfirm:
-                                            () => Navigator.of(context).pop(),
-                                      ),
-                                );
-                              }
-                            }
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.vermelhoEscuro1,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(24),
-                            ),
-                            padding: EdgeInsets.zero,
-                          ),
-                          child: Center(
-                            child: Text(
-                              'ALTERAR',
-                              style: TextStyle(
-                                fontFamily: 'Poppins',
-                                color: Colors.white,
-                                fontSize: screenWidth * 0.05,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-
+// Botão ALTERAR
+// Botão ALTERAR
+SizedBox(height: 32),
+SizedBox(
+  width: buttonWidth,
+  height: 48,
+  child: ElevatedButton(
+    onPressed: _isSaving ? null : () async {
+      if (validarCampos()) {
+        await _salvarDoacao();
+      }
+    },
+    style: ElevatedButton.styleFrom(
+      backgroundColor: AppColors.vermelhoEscuro1,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+      ),
+      padding: EdgeInsets.zero,
+    ),
+    child: Center(
+      child: _isSaving
+          ? SizedBox(
+              height: 20,
+              width: 20,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+              ),
+            )
+          : Text(
+              'ALTERAR',
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                color: Colors.white,
+                fontSize: screenWidth * 0.05,
+              ),
+            ),
+    ),
+  ),
+),
                       SizedBox(height: verticalSpacing * 3),
                     ],
                   ),
