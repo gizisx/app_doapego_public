@@ -41,12 +41,17 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
 
   Future<List<DonationData>> _carregarDoacoes() async {
     try {
-      // 1. Pegar token
+      // 1. Pegar userId e token do usuário logado
+      final userId = await AuthService.getUserId();
       final token = await AuthService.getToken();
+      
+      if (userId == null || token == null) {
+        throw Exception("Usuário não logado");
+      }
 
-      // 2. Pegar dados do usuário logado
+      // 2. Buscar todas as doações
       final response = await http.get(
-        Uri.parse('$baseUrl/doacoes'), // endpoint correto
+        Uri.parse('$baseUrl/doacoes'),
         headers: {'Authorization': 'Bearer $token'},
       );
 
@@ -54,14 +59,30 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
         throw Exception("Erro ao buscar doações");
       }
 
-      // 3. Decodificar com UTF-8 para evitar caracteres estranhos
       final data = jsonDecode(utf8.decode(response.bodyBytes));
-
-      // 4. Pegar a lista dentro de "items"
       final List<dynamic> items = data["items"];
 
-      // 5. Transformar cada item em DonationData
-      return items
+      // 3. Buscar dados do usuário para pegar o email
+      final userResponse = await http.get(
+        Uri.parse('$baseUrl/usuarios/$userId'),
+        headers: {'Authorization': 'Bearer $token'},
+      );
+      
+      if (userResponse.statusCode != 200) {
+        throw Exception("Erro ao buscar dados do usuário");
+      }
+      
+      final userData = jsonDecode(utf8.decode(userResponse.bodyBytes));
+      final userEmail = userData['email'] as String;
+
+      // 4. Filtrar apenas as doações do usuário logado
+      final doacoesDoUsuario = items.where((item) {
+        final itemUserEmail = item['usuarioEmail'] as String?;
+        return itemUserEmail == userEmail;
+      }).toList();
+
+      // 5. Transformar em DonationData
+      return doacoesDoUsuario
           .map<DonationData>((json) => DonationData.fromJson(json))
           .toList();
     } catch (e) {

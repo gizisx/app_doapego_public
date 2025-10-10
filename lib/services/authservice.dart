@@ -62,6 +62,18 @@ class AuthService {
     return prefs.getInt('userId');
   }
 
+  static Future<String?> getUserEmail() async {
+    final token = await getToken();
+    if (token == null) return null;
+    
+    try {
+      final decoded = JwtDecoder.decode(token);
+      return decoded['email'] as String?;
+    } catch (e) {
+      return null;
+    }
+  }
+
   static Future<bool> isLoggedIn() async {
     final token = await getToken();
     final userId = await getUserId();
