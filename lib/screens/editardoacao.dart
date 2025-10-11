@@ -330,10 +330,17 @@ class _EditarDoacaoState extends State<EditarDoacao> {
     final List<XFile> pickedFiles = await _picker.pickMultiImage();
     if (pickedFiles.isNotEmpty) {
       setState(() {
-        // 🔹 **CORREÇÃO: ADICIONA APENAS COMO EXTRAS, NUNCA SUBSTITUI A PRINCIPAL**
-        novasFotos.addAll(pickedFiles);
+        // 🔹 VERIFICAÇÃO PARA EVITAR QUE A FOTO PRINCIPAL SEJA ADICIONADA COMO EXTRA
+        for (var novaFoto in pickedFiles) {
+          if (_mainImage != null && novaFoto.path == _mainImage) {
+            print("⚠️ Esta foto já é a principal. Ignorando duplicação...");
+            continue;
+          }
+          novasFotos.add(novaFoto);
+        }
+
         print(
-          "✅ Adicionadas ${pickedFiles.length} fotos EXTRAS (não principais)",
+          "✅ Adicionadas ${pickedFiles.length} fotos EXTRAS (verificação de duplicação)",
         );
         _debugFotos();
       });
@@ -351,7 +358,7 @@ class _EditarDoacaoState extends State<EditarDoacao> {
 
   void _removerFotoPrincipal() {
     setState(() {
-      print("🔹 Iniciando remoção da foto principal...");
+      print("🔹 REMOVENDO FOTO PRINCIPAL COMPLETAMENTE");
 
       // 🔹 MARCA A FOTO PRINCIPAL ATUAL PARA REMOÇÃO
       if (_mainImageId != null) {
@@ -359,33 +366,22 @@ class _EditarDoacaoState extends State<EditarDoacao> {
         print("🗑️ Marcando foto principal para remoção: $_mainImageId");
       }
 
-      // 🔹 **LÓGICA: SEGUNDA FOTO VIRA PRIMEIRA (PRINCIPAL) AUTOMATICAMENTE**
-      bool promovida = false;
-
-      // 1. Tenta promover das fotos existentes (maisFotosLinks)
+      // 🔹 **PROMOVE A PRÓXIMA FOTO COMO PRINCIPAL**
       if (maisFotosLinks.isNotEmpty) {
         _mainImage = maisFotosLinks.first;
         _mainImageId = maisFotosIds.first;
         maisFotosLinks.removeAt(0);
         maisFotosIds.removeAt(0);
-        promovida = true;
-        print(
-          "👑 Promovida primeira foto existente como principal: $_mainImageId",
-        );
-      }
-      // 2. Tenta promover das novas fotos extras
-      else if (novasFotos.isNotEmpty) {
+        print("👑 Primeira foto extra agora é a principal: $_mainImageId");
+      } else if (novasFotos.isNotEmpty) {
         _mainImage = (novasFotos.first as XFile).path;
         _mainImageId = null;
         novasFotos.removeAt(0);
-        promovida = true;
-        print("👑 Promovida primeira nova foto como principal");
-      }
-      // 3. Não há mais fotos
-      else {
+        print("👑 Primeira nova foto agora é a principal");
+      } else {
         _mainImage = null;
         _mainImageId = null;
-        print("📭 Nenhuma foto restante após remoção da principal");
+        print("📭 Nenhuma foto restante");
       }
 
       _debugFotos();
@@ -480,14 +476,12 @@ class _EditarDoacaoState extends State<EditarDoacao> {
   Future<void> _trocarImagemPrincipal() async {
     final XFile? nova = await _picker.pickImage(source: ImageSource.gallery);
     if (nova != null) {
-      // Fecha o modal primeiro
       if (context.mounted) {
         Navigator.of(context).pop();
       }
 
-      // Atualiza o estado
       setState(() {
-        // 🔹 MARCA A FOTO PRINCIPAL ATUAL PARA REMOÇÃO (se tiver ID)
+        // 🔹 MARCA A FOTO PRINCIPAL ATUAL PARA REMOÇÃO
         if (_mainImageId != null) {
           fotosParaRemover.add({"id": _mainImageId!, "link": _mainImage});
           print(
@@ -495,16 +489,14 @@ class _EditarDoacaoState extends State<EditarDoacao> {
           );
         }
 
-        // 🔹 **CORREÇÃO CRÍTICA: SUBSTITUI DIRETAMENTE A PRIMEIRA FOTO**
-        // A nova foto se torna a PRIMEIRA (principal) imediatamente
+        // 🔹 **DEFINE A NOVA FOTO COMO PRINCIPAL**
         _mainImage = nova.path;
-        _mainImageId = null; // É nova, não tem ID ainda
+        _mainImageId = null; // Nova foto não tem ID
 
-        print("✅ NOVA FOTO PRINCIPAL definida: ${nova.name}");
+        print("✅ NOVA FOTO PRINCIPAL DEFINIDA: ${nova.name}");
         _debugFotos();
       });
 
-      // Reabre o modal
       if (context.mounted) {
         Future.delayed(const Duration(milliseconds: 300), () {
           _mostrarMaisFotosEditar(context);
@@ -561,24 +553,27 @@ class _EditarDoacaoState extends State<EditarDoacao> {
       request.fields['categoriaDoacaoId'] =
           categoriaSelecionada!["id"].toString();
 
-      // 🔹 Fotos para remover
+      // 🔹 **LÓGICA RADICAL: APENAS REMOVE E ENVIA O QUE PRECISA**
       List<String> idsParaRemover = [];
+
+      // 1. Adiciona fotos marcadas para remoção manual
       for (var foto in fotosParaRemover) {
         if (foto["id"] != null) {
           idsParaRemover.add(foto["id"].toString());
         }
       }
+
       if (idsParaRemover.isNotEmpty) {
         request.fields['idsFotosRemover'] = idsParaRemover.join(',');
         print("🗑️ IDs para remover: ${idsParaRemover.join(',')}");
       }
 
-      // 🔹 **LÓGICA DE ENVIO CORRIGIDA - PRIMEIRA SEMPRE É PRINCIPAL**
-      print("📸 ENVIO DE FOTOS - PRIMEIRA SEMPRE PRINCIPAL");
+      // 🔹 **ENVIO SIMPLIFICADO: APENAS FOTOS NOVAS**
+      print("📸 ENVIO SIMPLIFICADO - APENAS FOTOS NOVAS");
 
-      // 1. 🔥 PRIMEIRO: Envia a NOVA IMAGEM PRINCIPAL (se foi trocada)
+      // 🔥 PRIMEIRO E MAIS IMPORTANTE: A NOVA FOTO PRINCIPAL
       if (_mainImage != null && _mainImageId == null) {
-        print("🎯 ENVIANDO NOVA FOTO PRINCIPAL...");
+        print("🎯 ENVIANDO NOVA FOTO PRINCIPAL");
 
         try {
           final xFilePrincipal = XFile(_mainImage!);
@@ -590,19 +585,20 @@ class _EditarDoacaoState extends State<EditarDoacao> {
             filename: 'principal_${DateTime.now().millisecondsSinceEpoch}.jpg',
           );
           request.files.add(multipartFile);
-          print(
-            "✅ FOTO PRINCIPAL enviada como PRIMEIRA: ${xFilePrincipal.name}",
-          );
+          print("✅ FOTO PRINCIPAL enviada: ${xFilePrincipal.name}");
         } catch (e) {
           print("❌ Erro ao enviar nova foto principal: $e");
         }
       }
 
-      // 2. FOTOS EXTRAS EXISTENTES (já estão no backend, não precisam ser reenviadas)
-      // Apenas mantemos a ordem: principal primeiro, depois extras
-
-      // 3. FOTOS EXTRAS NOVAS
+      // 🔥 FOTOS EXTRAS NOVAS (apenas as que não são a principal)
       for (var novaFoto in novasFotos.whereType<XFile>()) {
+        // Verificação para evitar duplicação com a principal
+        if (_mainImage != null && novaFoto.path == _mainImage) {
+          print("⏭️ Pulando foto que já é principal: ${novaFoto.name}");
+          continue;
+        }
+
         try {
           final bytes = await novaFoto.readAsBytes();
           var multipartFile = http.MultipartFile.fromBytes(
@@ -624,7 +620,7 @@ class _EditarDoacaoState extends State<EditarDoacao> {
       print("🚀 Enviando PUT para: $baseUrl/doacoes/${widget.doacaoId}");
       print("📦 Total de arquivos: ${request.files.length}");
 
-      // 🔹 ENVIO COM TRATAMENTO DE ERRO
+      // 🔹 ENVIO
       try {
         var response = await request.send();
         var responseBody = await response.stream.bytesToString();
@@ -679,10 +675,17 @@ class _EditarDoacaoState extends State<EditarDoacao> {
           );
         }
 
-        // 🔹 **DEFINE DIRETAMENTE COMO PRIMEIRA FOTO (PRINCIPAL)**
-        // NÃO adiciona às fotos extras
+        // 🔹 DEFINE DIRETAMENTE COMO PRINCIPAL SEM ADICIONAR ÀS EXTRAS
         _mainImage = pickedFile.path;
         _mainImageId = null;
+
+        // 🔹 REMOVE DA LISTA DE EXTRAS SE EXISTIR
+        novasFotos.removeWhere((foto) {
+          if (foto is XFile) {
+            return foto.path == pickedFile.path;
+          }
+          return false;
+        });
 
         print("✅ Nova foto PRINCIPAL definida: ${pickedFile.name}");
         _debugFotos();
@@ -699,11 +702,11 @@ class _EditarDoacaoState extends State<EditarDoacao> {
   }
 
   void _debugFotos() {
-    print("=== 🎯 DEBUG FOTOS - PRIMEIRA É PRINCIPAL ===");
-    print("📸 FOTO PRINCIPAL (PRIMEIRA):");
+    print("=== 🎯 DEBUG FOTOS - SUBSTITUIÇÃO COMPLETA ===");
+    print("📸 FOTO PRINCIPAL:");
     print("   - _mainImage: ${_mainImage?.substring(0, 50)}...");
     print("   - _mainImageId: $_mainImageId");
-    print("   - É local?: ${_isLocalImage(_mainImage)}");
+    print("   - Status: ${_mainImageId == null ? 'NOVA' : 'EXISTENTE'}");
 
     print("📸 FOTOS EXISTENTES EXTRAS: ${maisFotosLinks.length}");
     for (int i = 0; i < maisFotosLinks.length; i++) {
@@ -716,8 +719,6 @@ class _EditarDoacaoState extends State<EditarDoacao> {
     for (int i = 0; i < novasFotos.length; i++) {
       if (novasFotos[i] is XFile) {
         print("   - Nova extra $i: ${(novasFotos[i] as XFile).name}");
-      } else {
-        print("   - Nova extra $i: ${novasFotos[i]}");
       }
     }
 
@@ -726,7 +727,7 @@ class _EditarDoacaoState extends State<EditarDoacao> {
       print("   - Remover $i: ID ${fotosParaRemover[i]["id"]}");
     }
 
-    print("=============================================");
+    print("==============================================");
   }
 
   // ========== MODAL DE FOTOS ==========

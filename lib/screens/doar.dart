@@ -919,7 +919,7 @@ class _CriarDoacaoPageState extends State<Doar> {
 
                       const SizedBox(height: 16),
 
-                      // Categoria do brinquedo
+                      // Categoria do brinquedo - VERSÃO CORRIGIDA
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -945,67 +945,66 @@ class _CriarDoacaoPageState extends State<Doar> {
                             ),
                             child: Row(
                               children: [
-                                // chip mostrando a categoria escolhida
-                                Expanded(
-                                  child:
-                                      categoriaSelecionada != null
-                                          ? Container(
-                                            margin: EdgeInsets.only(
-                                              right: screenWidth * 0.02,
+                                // Chip da categoria selecionada - CORRIGIDO
+                                if (categoriaSelecionada != null) ...[
+                                  Expanded(
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: screenWidth * 0.03,
+                                        vertical: screenWidth * 0.015,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(10),
+                                        border: Border.all(
+                                          color: AppColors.laranjaClaro,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              categoriaSelecionada!['nome'] ??
+                                                  'Sem nome',
+                                              style: TextStyle(
+                                                fontFamily: 'Poppins',
+                                                color: AppColors.laranjaClaro,
+                                                fontSize: screenWidth * 0.035,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                              maxLines: 1,
                                             ),
-                                            padding: EdgeInsets.symmetric(
-                                              horizontal: screenWidth * 0.03,
-                                              vertical: screenWidth * 0.015,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: Colors.white,
-                                              borderRadius:
-                                                  BorderRadius.circular(10),
-                                              border: Border.all(
+                                          ),
+                                          SizedBox(width: screenWidth * 0.01),
+                                          GestureDetector(
+                                            onTap: () {
+                                              setState(() {
+                                                categoriaSelecionada = null;
+                                              });
+                                            },
+                                            child: Container(
+                                              padding: EdgeInsets.all(4),
+                                              child: Icon(
+                                                Icons.close,
+                                                size: screenWidth * 0.04,
                                                 color: AppColors.laranjaClaro,
                                               ),
                                             ),
-                                            child: Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                Text(
-                                                  categoriaSelecionada!['nome'] ??
-                                                      'Sem nome',
-                                                  style: TextStyle(
-                                                    fontFamily: 'Poppins',
-                                                    color:
-                                                        AppColors.laranjaClaro,
-                                                    fontSize:
-                                                        screenWidth * 0.035,
-                                                  ),
-                                                ),
-                                                SizedBox(
-                                                  width: screenWidth * 0.01,
-                                                ),
-                                                GestureDetector(
-                                                  onTap: () {
-                                                    setState(() {
-                                                      categoriaSelecionada =
-                                                          null;
-                                                    });
-                                                  },
-                                                  child: Icon(
-                                                    Icons.close,
-                                                    size: screenWidth * 0.04,
-                                                    color:
-                                                        AppColors.laranjaClaro,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          )
-                                          : SizedBox(), // se não tiver categoria, não mostra nada
-                                ),
-                                SizedBox(width: screenWidth * 0.02),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(width: screenWidth * 0.02),
+                                ] else
+                                  Expanded(
+                                    child: SizedBox(),
+                                  ), // Espaço vazio expansível quando não há chip
+                                // DropdownButton sempre à direita
                                 DropdownButtonHideUnderline(
                                   child: DropdownButton<Map<String, dynamic>>(
-                                    value:
-                                        null, // sempre null -> dropdown só serve pra escolher
+                                    value: null,
                                     icon: Icon(
                                       Icons.arrow_drop_down,
                                       color: AppColors.cinzaClaro,
@@ -1015,8 +1014,7 @@ class _CriarDoacaoPageState extends State<Doar> {
                                       if (categoria != null) {
                                         if (categoriaSelecionada == null) {
                                           setState(() {
-                                            categoriaSelecionada =
-                                                categoria; // salva o map inteiro
+                                            categoriaSelecionada = categoria;
                                             _showCategoriaError = false;
                                           });
                                         } else {
