@@ -11,6 +11,53 @@ import 'package:app_doapego/services/donationservice.dart';
 import 'package:app_doapego/services/authservice.dart';
 import 'package:intl/intl.dart';
 
+// 🔹 ADICIONE ESTA CLASSE NO SEU ARQUIVO minhasdoacoes.dart
+class DonationData {
+  final int id;
+  final String nome;
+  final String dataDoacao;
+  final String status;
+  final String categoriaDoacao;
+  final int ongId;
+  final String ongNome;
+  final String usuarioNome;
+  final String usuarioEmail;
+  final List<String> imageUrls;
+
+  DonationData({
+    required this.id,
+    required this.nome,
+    required this.dataDoacao,
+    required this.status,
+    required this.categoriaDoacao,
+    required this.ongId,
+    required this.ongNome,
+    required this.usuarioNome,
+    required this.usuarioEmail,
+    required this.imageUrls,
+  });
+
+  factory DonationData.fromJson(Map<String, dynamic> json) {
+    // 🔹 GARANTIR QUE PEGAMOS AS FOTOS NA ORDEM CORRETA
+    List<dynamic> arquivos = json['arquivosDoacao'] ?? [];
+    List<String> imageUrls =
+        arquivos.map((file) => file['link'] as String).toList();
+
+    return DonationData(
+      id: json['id'],
+      nome: json['nome'],
+      dataDoacao: json['dataDoacao'] ?? '',
+      status: json['status'],
+      categoriaDoacao: json['categoriaDoacao'],
+      ongId: json['ongId'],
+      ongNome: json['ongNome'],
+      usuarioNome: json['usuarioNome'],
+      usuarioEmail: json['usuarioEmail'],
+      imageUrls: imageUrls,
+    );
+  }
+}
+
 class MinhasDoacoes extends StatefulWidget {
   const MinhasDoacoes({super.key});
 
@@ -44,7 +91,7 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
       // 1. Pegar userId e token do usuário logado
       final userId = await AuthService.getUserId();
       final token = await AuthService.getToken();
-      
+
       if (userId == null || token == null) {
         throw Exception("Usuário não logado");
       }
@@ -67,19 +114,20 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
         Uri.parse('$baseUrl/usuarios/$userId'),
         headers: {'Authorization': 'Bearer $token'},
       );
-      
+
       if (userResponse.statusCode != 200) {
         throw Exception("Erro ao buscar dados do usuário");
       }
-      
+
       final userData = jsonDecode(utf8.decode(userResponse.bodyBytes));
       final userEmail = userData['email'] as String;
 
       // 4. Filtrar apenas as doações do usuário logado
-      final doacoesDoUsuario = items.where((item) {
-        final itemUserEmail = item['usuarioEmail'] as String?;
-        return itemUserEmail == userEmail;
-      }).toList();
+      final doacoesDoUsuario =
+          items.where((item) {
+            final itemUserEmail = item['usuarioEmail'] as String?;
+            return itemUserEmail == userEmail;
+          }).toList();
 
       // 5. Transformar em DonationData
       return doacoesDoUsuario
@@ -216,10 +264,17 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
                         itemBuilder: (context, index) {
                           final doacao = doacoes[index];
 
+                          // 🔹 DEBUG: Verificar ordem das fotos
+                          print("=== 🔍 MINHAS DOAÇÕES - ${doacao.nome} ===");
+                          for (int i = 0; i < doacao.imageUrls.length; i++) {
+                            print(
+                              "$i. ${doacao.imageUrls[i]} ${i == 0 ? '← PRINCIPAL' : ''}",
+                            );
+                          }
+
                           String dataFormatada = DateFormat(
                             'dd/MM/yyyy',
                           ).format(DateTime.parse(doacao.dataDoacao));
-
                           return GestureDetector(
                             onTap: () {
                               Navigator.push(

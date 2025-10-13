@@ -65,6 +65,9 @@ class _VerDoacaoPageState extends State<VerDoacao> {
   int _selectedIndex = 1;
   late Future<DonationData> _donationData;
 
+  String? _fotoPrincipal;
+  List<String> _fotosExtras = [];
+
   @override
   void initState() {
     super.initState();
@@ -73,7 +76,23 @@ class _VerDoacaoPageState extends State<VerDoacao> {
 
   Future<DonationData> _loadDonation() async {
     final json = await DonationService.getDonationById(widget.donationId);
-    return DonationData.fromJson(json);
+    final doacao = DonationData.fromJson(json);
+
+    // 🔹 SEPARA FOTO PRINCIPAL DAS EXTRAS
+    setState(() {
+      if (doacao.imageUrls.isNotEmpty) {
+        _fotoPrincipal = doacao.imageUrls[0];
+        _fotosExtras = doacao.imageUrls.skip(1).toList();
+      }
+    });
+
+    // 🔹 DEBUG: Verificar ordem
+    print("=== 🔍 VER DOAÇÃO - ${doacao.nome} ===");
+    for (int i = 0; i < doacao.imageUrls.length; i++) {
+      print("$i. ${doacao.imageUrls[i]} ${i == 0 ? '← PRINCIPAL' : ''}");
+    }
+
+    return doacao;
   }
 
   void _onItemTapped(int index) {
@@ -456,6 +475,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                     Stack(
                                       clipBehavior: Clip.none,
                                       children: [
+                                        // 🔹 IMAGEM PRINCIPAL (ATUALIZADA)
                                         Align(
                                           alignment: Alignment.topCenter,
                                           child: GestureDetector(
@@ -468,7 +488,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                             child: Container(
                                               margin: const EdgeInsets.only(
                                                 bottom: 16.0,
-                                              ), // Ajuste o valor aqui
+                                              ),
                                               width: screenWidth * 0.4,
                                               height: screenWidth * 0.4,
                                               decoration: BoxDecoration(
@@ -490,32 +510,123 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                               child: ClipRRect(
                                                 borderRadius:
                                                     BorderRadius.circular(8),
-                                                child: Image.network(
-                                                  donation.imageUrls[0],
-                                                  fit: BoxFit.cover,
-                                                  errorBuilder: (
-                                                    context,
-                                                    error,
-                                                    stackTrace,
-                                                  ) {
-                                                    return Container(
-                                                      color: Colors.grey[200],
-                                                      child: Center(
-                                                        child: Icon(
-                                                          Icons.broken_image,
+                                                child:
+                                                    _fotoPrincipal != null
+                                                        ? Image.network(
+                                                          _fotoPrincipal!,
+                                                          fit: BoxFit.cover,
+                                                          errorBuilder: (
+                                                            context,
+                                                            error,
+                                                            stackTrace,
+                                                          ) {
+                                                            return Container(
+                                                              color:
+                                                                  Colors
+                                                                      .grey[200],
+                                                              child: Center(
+                                                                child: Icon(
+                                                                  Icons
+                                                                      .broken_image,
+                                                                  color:
+                                                                      AppColors
+                                                                          .cinzaClaro,
+                                                                  size: 40,
+                                                                ),
+                                                              ),
+                                                            );
+                                                          },
+                                                        )
+                                                        : Container(
                                                           color:
-                                                              AppColors
-                                                                  .cinzaClaro,
-                                                          size: 40,
+                                                              Colors.grey[200],
+                                                          child: Center(
+                                                            child: Icon(
+                                                              Icons.image,
+                                                              color:
+                                                                  AppColors
+                                                                      .cinzaClaro,
+                                                              size: 40,
+                                                            ),
+                                                          ),
                                                         ),
-                                                      ),
-                                                    );
-                                                  },
-                                                ),
                                               ),
                                             ),
                                           ),
                                         ),
+
+                                        // 🔹 FOTOS EXTRAS (NOVA SEÇÃO - adicione isso depois da imagem principal)
+                                        if (_fotosExtras.isNotEmpty) ...[
+                                          SizedBox(
+                                            height: verticalSpacingMedium,
+                                          ),
+
+                                          SizedBox(height: 8),
+
+                                          Container(
+                                            height: 80,
+                                            child: ListView.builder(
+                                              scrollDirection: Axis.horizontal,
+                                              itemCount: _fotosExtras.length,
+                                              itemBuilder: (context, index) {
+                                                return GestureDetector(
+                                                  onTap:
+                                                      () => _mostrarMaisFotos(
+                                                        context,
+                                                        donation.imageUrls,
+                                                      ),
+                                                  child: Container(
+                                                    width: 80,
+                                                    margin: EdgeInsets.only(
+                                                      right: 8,
+                                                    ),
+                                                    decoration: BoxDecoration(
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            8,
+                                                          ),
+                                                      boxShadow: [
+                                                        BoxShadow(
+                                                          color: Colors.grey
+                                                              .withOpacity(0.3),
+                                                          blurRadius: 4,
+                                                          offset: Offset(2, 2),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                    child: ClipRRect(
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            8,
+                                                          ),
+                                                      child: Image.network(
+                                                        _fotosExtras[index],
+                                                        fit: BoxFit.cover,
+                                                        errorBuilder: (
+                                                          context,
+                                                          error,
+                                                          stackTrace,
+                                                        ) {
+                                                          return Container(
+                                                            color:
+                                                                Colors
+                                                                    .grey[200],
+                                                            child: Center(
+                                                              child: Icon(
+                                                                Icons
+                                                                    .broken_image,
+                                                              ),
+                                                            ),
+                                                          );
+                                                        },
+                                                      ),
+                                                    ),
+                                                  ),
+                                                );
+                                              },
+                                            ),
+                                          ),
+                                        ],
 
                                         // Botões no canto superior direito do quadrado
                                         Positioned(
@@ -639,7 +750,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                           ),
                                         ),
 
-                                        // Botão de "+fotos" no canto inferior esquerdo da imagem
+                                        // Botão de "+fotos" - ATUALIZADO
                                         Positioned(
                                           top: screenWidth * 0.4 - 32,
                                           left:
@@ -666,6 +777,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                     BorderRadius.circular(6),
                                               ),
                                               child: Text(
+                                                // 🔹 MOSTRA O NÚMERO TOTAL DE FOTOS (principal + extras)
                                                 '${donation.imageUrls.length} ${donation.imageUrls.length == 1 ? 'foto' : 'fotos'}',
                                                 style: const TextStyle(
                                                   color: Colors.white,
