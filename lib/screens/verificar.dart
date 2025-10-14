@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:app_doapego/utils/colors.dart';
-import 'package:app_doapego/widgets/custom_popup.dart'; // Import necessário
+import 'package:app_doapego/widgets/custom_popup.dart';
+import 'package:app_doapego/services/authservice.dart';
 
 class VerificacaoEmailPage extends StatefulWidget {
   const VerificacaoEmailPage({super.key});
@@ -24,27 +25,20 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
     }
   }
 
-  void _continuar() {
+  void _continuar() async {
     if (_formKey.currentState?.validate() == true) {
-      if (_codigoController.text.trim() == "123456") {
-        showDialog(
-          context: context,
-          barrierDismissible: false,
-          builder: (_) => CustomPopup(
-            title: "Sucesso!",
-            message: "Seu e-mail foi verificado com sucesso!",
-            type: PopupType.success,
-            onConfirm: () {
-              Navigator.of(context).pop(); // fecha o popup
-              Navigator.pushNamedAndRemoveUntil(
-                context,
-                '/novasenha', // rota da próxima tela
-                (route) => false,
-              );
-            },
-          ),
-        );
-      }
+      String codigo = _codigoController.text.trim();
+      String email = _emailRecebido ?? "";
+      
+      // Navegar para nova senha para o usuário digitar a senha
+      final result = await Navigator.pushNamed(
+        context,
+        '/novasenha',
+        arguments: {
+          'email': email,
+          'token': codigo,
+        },
+      );
     }
   }
 
@@ -225,7 +219,6 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) return 'Por favor, insira o código.';
                           if (value.trim().length != 6) return 'O código deve conter 6 caracteres.';
-                          if (value.trim() != "123456") return 'Código inválido, tente novamente.';
                           return null;
                         },
                       ),

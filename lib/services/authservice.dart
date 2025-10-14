@@ -86,6 +86,73 @@ class AuthService {
     await prefs.remove('userId');
   }
 
+  // Solicitar redefinição de senha
+  static Future<String?> solicitarRedefinicaoSenha(String email) async {
+    try {
+      debugPrint('=== REDEFINIÇÃO SENHA DEBUG ===');
+      debugPrint('URL: $baseUrl/redefinir-senha/solicitar');
+      debugPrint('Email: $email');
+      debugPrint('Body: ${jsonEncode({'email': email, 'tipoUsuario': 'USUARIO'})}');
+      debugPrint('Headers: Content-Type: application/json');
+      
+      final response = await http.post(
+        Uri.parse('$baseUrl/redefinir-senha/solicitar'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'email': email,
+          'tipoUsuario': 'USUARIO'
+        }),
+      );
+
+      debugPrint('Status Code: ${response.statusCode}');
+      debugPrint('Response Body: ${response.body}');
+      debugPrint('=== FIM DEBUG ===');
+
+      if (response.statusCode == 200) {
+        return null; // Sucesso
+      } else if (response.statusCode == 404) {
+        return 'E-mail não encontrado.';
+      } else if (response.statusCode == 500) {
+        try {
+          final errorData = jsonDecode(response.body);
+          final detail = errorData['detail'] ?? 'Erro interno do servidor.';
+          return detail;
+        } catch (e) {
+          return 'Erro interno do servidor. Tente novamente.';
+        }
+      } else {
+        return 'Erro ao solicitar redefinição de senha.';
+      }
+    } catch (e) {
+      debugPrint('Erro na requisição: $e');
+      return 'Não foi possível conectar ao servidor.';
+    }
+  }
+
+  // Confirmar redefinição de senha
+  static Future<String?> confirmarRedefinicaoSenha(String email, String token, String novaSenha) async {
+    try {
+      final response = await http.post(
+        Uri.parse('$baseUrl/redefinir-senha/confirmar'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'email': email,
+          'token': token,
+          'novaSenha': novaSenha,
+          'tipoUsuario': 'USUARIO'
+        }),
+      );
+
+      if (response.statusCode == 200) {
+        return null; // Sucesso
+      } else {
+        return 'Token inválido ou expirado.';
+      }
+    } catch (e) {
+      return 'Não foi possível conectar ao servidor.';
+    }
+  }
+
   // Cadastrar usuário - DESFORMATAR dados antes de enviar
   static Future<String?> registerUser(Map<String, dynamic> userData) async {
     try {

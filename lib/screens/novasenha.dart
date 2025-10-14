@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:app_doapego/utils/colors.dart';
 import 'package:app_doapego/services/authservice.dart';
-import 'package:app_doapego/widgets/custom_popup.dart'; // Import do CustomPopup
-import 'dart:convert';
-import '../config.dart';
-import 'package:http/http.dart' as http;
+import 'package:app_doapego/widgets/custom_popup.dart';
 
 class NovaSenhaPage extends StatefulWidget {
   const NovaSenhaPage({super.key});
@@ -24,39 +21,38 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
 
   String? _senhaErro;
   String? _confirmarSenhaErro;
+  String? _email;
+  String? _token;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final args = ModalRoute.of(context)?.settings.arguments;
+    if (args is Map<String, dynamic>) {
+      _email = args['email'];
+      _token = args['token'];
+    }
+  }
 
   Future<void> _redefinirSenha() async {
     setState(() => _isLoading = true);
 
     final novaSenha = _senhaController.text.trim();
-    final userId = await AuthService.getUserId();
-    final token = await AuthService.getToken();
-
-    if (userId == null || token == null) {
-      _mostrarSnackBar('Usuário não logado', Colors.red);
+    
+    if (_email == null || _token == null) {
+      _mostrarErroDialogo('Dados de verificação não encontrados.');
       setState(() => _isLoading = false);
       return;
     }
 
-    try {
-      final response = await http.patch(
-        Uri.parse('$baseUrl/usuarios/$userId'),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode({'senha': novaSenha}),
-      );
-
-      if (response.statusCode == 200) {
-        _mostrarSucessoDialogo();
-      } else {
-        _mostrarSnackBar('Erro ao redefinir senha', Colors.red);
-      }
-    } catch (e) {
-      _mostrarSnackBar('Erro de conexão: $e', Colors.red);
-    } finally {
-      setState(() => _isLoading = false);
+    final erro = await AuthService.confirmarRedefinicaoSenha(_email!, _token!, novaSenha);
+    
+    setState(() => _isLoading = false);
+    
+    if (erro == null) {
+      _mostrarSucessoDialogo();
+    } else {
+      _mostrarErroDialogo(erro);
     }
   }
 
@@ -92,23 +88,15 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
     _redefinirSenha();
   }
 
-  void _mostrarSnackBar(String mensagem, Color cor) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          mensagem,
-          style: const TextStyle(
-            fontFamily: 'Poppins',
-            fontWeight: FontWeight.w600,
-            color: Colors.white,
-          ),
-        ),
-        backgroundColor: cor,
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        duration: const Duration(seconds: 3),
-        elevation: 10,
+  void _mostrarErroDialogo(String mensagem) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => CustomPopup(
+        title: "Erro!",
+        message: mensagem,
+        type: PopupType.error,
+        onConfirm: () => Navigator.of(context).pop(),
       ),
     );
   }

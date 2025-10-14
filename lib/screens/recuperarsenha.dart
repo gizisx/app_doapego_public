@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:app_doapego/utils/colors.dart';
+import 'package:app_doapego/services/authservice.dart';
+import 'package:app_doapego/widgets/custom_popup.dart';
 
 class RecuperacaoSenhaPage extends StatefulWidget {
   const RecuperacaoSenhaPage({super.key});
@@ -36,14 +38,30 @@ class _RecuperacaoSenhaPageState extends State<RecuperacaoSenhaPage> {
     return null;
   }
 
-  void _enviarCodigo() {
+  void _enviarCodigo() async {
     setState(() {
-      _validarCampoVazio = true; // ativa a validação do campo vazio
+      _validarCampoVazio = true;
     });
 
     if (_formKey.currentState!.validate()) {
       String email = _emailController.text.trim();
-      Navigator.pushNamed(context, '/verificar', arguments: email);
+      
+      final erro = await AuthService.solicitarRedefinicaoSenha(email);
+      
+      if (erro == null) {
+        Navigator.pushNamed(context, '/verificar', arguments: email);
+      } else {
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (_) => CustomPopup(
+            title: "Erro!",
+            message: erro,
+            type: PopupType.error,
+            onConfirm: () => Navigator.of(context).pop(),
+          ),
+        );
+      }
     }
   }
 
