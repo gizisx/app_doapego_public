@@ -100,9 +100,88 @@ class _VerDoacaoPageState extends State<VerDoacao> {
         return 'Pendente';
       case 'CANCELADA':
         return 'Cancelada';
+      case 'APROVADA':
+        return 'Aprovada'; // 🔽 CORRIGIDO: mudou de 'Aprovada' para 'Aprovada'
       default:
         return status; // caso venha algo inesperado
     }
+  }
+
+  // 🔽 NOVO MÉTODO: Verificar se a doação pode ser editada
+  bool _podeEditarDoacao(String status) {
+    return status == 'ANALISE';
+  }
+
+  // 🔽 NOVO MÉTODO: Mostrar popup quando não pode editar
+  void _mostrarPopupNaoPodeEditar(String status) {
+    String mensagem = '';
+    String titulo = '';
+
+    switch (status) {
+      case 'COLETADA':
+        titulo = 'Doação concluída!';
+        mensagem = 'Esta doação foi coletada e não pode mais ser editada.';
+        break;
+      case 'APROVADA':
+        titulo = 'Doação concluída!';
+        mensagem = 'Esta doação foi aprovada e não pode mais ser editada.';
+        break;
+      case 'RECUSADA':
+        titulo = 'Doação recusada!';
+        mensagem = 'Esta doação foi recusada e não pode mais ser editada.';
+        break;
+      case 'PENDENTE':
+        titulo = 'Doação pendente!';
+        mensagem = 'Esta doação está pendente e não pode mais ser editada.';
+        break;
+      case 'CANCELADA':
+        titulo = 'Doação cancelada!';
+        mensagem = 'Esta doação foi cancelada e não pode mais ser editada.';
+        break;
+      default:
+        titulo = 'Edição não disponível!';
+        mensagem = 'Esta doação não pode ser editada no momento.';
+    }
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder:
+          (_) => CustomPopup(
+            title: titulo,
+            message: mensagem,
+            type: status == 'COLETADA' ? PopupType.success : PopupType.error,
+            onConfirm: () => Navigator.of(context).pop(),
+          ),
+    );
+  }
+
+  // 🔽 MÉTODO ATUALIZADO: Agora verifica se pode editar antes de navegar
+  Future<void> _navegarParaEdicao(DonationData donation) async {
+    if (!_podeEditarDoacao(donation.status)) {
+      _mostrarPopupNaoPodeEditar(donation.status);
+      return;
+    }
+
+    int? usuarioId = await AuthService.getUserId();
+
+    if (usuarioId == null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Usuário não logado!')));
+      return;
+    }
+
+    Navigator.pushNamed(
+      context,
+      '/editarDoacao',
+      arguments: {
+        'doacaoId': donation.id,
+        'usuarioId': usuarioId,
+        'ongSelecionada': {'id': donation.ongId, 'nome': donation.ongNome},
+        'enderecoOngSelecionado': null,
+      },
+    );
   }
 
   void _mostrarMaisFotos(BuildContext context, List<String> images) {
@@ -217,7 +296,28 @@ class _VerDoacaoPageState extends State<VerDoacao> {
 
   bool _doacaoRemovida = false;
 
-  Future<void> _cancelarDoacao(BuildContext context, String doacaoId) async {
+  Future<void> _cancelarDoacao(
+    BuildContext context,
+    String doacaoId,
+    String statusAtual,
+  ) async {
+    // 🔽 VERIFICA SE PODE CANCELAR (apenas análises e pendentes)
+    if (statusAtual != 'ANALISE') {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder:
+            (_) => CustomPopup(
+              title: "Cancelamento não permitido!",
+              message:
+                  "Esta doação não pode ser cancelada no seu status atual.",
+              type: PopupType.error,
+              onConfirm: () => Navigator.of(context).pop(),
+            ),
+      );
+      return;
+    }
+
     bool confirmed =
         await showDialog<bool>(
           context: context,
@@ -301,10 +401,6 @@ class _VerDoacaoPageState extends State<VerDoacao> {
       8.0,
     ); // Bem compacto
 
-    // Removido imageSize e clampedImageSize daqui para um ajuste mais dinâmico com FittedBox
-    // final imageSize = screenWidth * 0.5;
-    // final clampedImageSize = imageSize.clamp(150.0, 300.0);
-
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -357,7 +453,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     return Center(
                       child: CircularProgressIndicator(
-                        color: AppColors.laranjaClaro,
+                        color: AppColors.cinzaClaro,
                       ),
                     );
                   } else if (snapshot.hasError) {
@@ -422,6 +518,10 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                     String dataFormatada = DateFormat(
                       'dd/MM/yyyy',
                     ).format(data);
+
+                    // 🔽 VERIFICA SE PODE EDITAR
+                    final podeEditar = _podeEditarDoacao(donation.status);
+
                     return SingleChildScrollView(
                       padding: EdgeInsets.symmetric(
                         horizontal: horizontalPadding,
@@ -448,7 +548,6 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                   ],
                                 ),
                                 child: Column(
-                                  // Alterado de Stack para Column para melhor fluxo
                                   mainAxisSize: MainAxisSize.min,
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   crossAxisAlignment: CrossAxisAlignment.center,
@@ -456,7 +555,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                     Stack(
                                       clipBehavior: Clip.none,
                                       children: [
-                                        // 🔹 IMAGEM PRINCIPAL (ATUALIZADA)
+                                        // 🔹 IMAGEM PRINCIPAL
                                         Align(
                                           alignment: Alignment.topCenter,
                                           child: GestureDetector(
@@ -518,7 +617,6 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                           ),
                                         ),
 
-
                                         // Botões no canto superior direito do quadrado
                                         Positioned(
                                           top: 0,
@@ -527,6 +625,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                             crossAxisAlignment:
                                                 CrossAxisAlignment.end,
                                             children: [
+                                              // 🔽 BOTÃO EDITAR - ATUALIZADO
                                               Container(
                                                 width: 42,
                                                 height: 42,
@@ -535,7 +634,12 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                   right: 4,
                                                 ),
                                                 decoration: BoxDecoration(
-                                                  color: AppColors.laranjaClaro,
+                                                  color:
+                                                      podeEditar
+                                                          ? AppColors
+                                                              .laranjaClaro
+                                                          : AppColors
+                                                              .cinzaClaro,
                                                   borderRadius:
                                                       BorderRadius.circular(8),
                                                   boxShadow: [
@@ -551,7 +655,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                   ],
                                                 ),
                                                 child: IconButton(
-                                                  icon: const Icon(
+                                                  icon: Icon(
                                                     Icons.edit,
                                                     color: Colors.white,
                                                     size: 18,
@@ -559,44 +663,14 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                   padding: EdgeInsets.zero,
                                                   constraints:
                                                       const BoxConstraints(),
-                                                  onPressed: () async {
-                                                    int? usuarioId =
-                                                        await AuthService.getUserId();
-
-                                                    if (usuarioId == null) {
-                                                      // Usuário não logado, pode mostrar alerta ou redirecionar
-                                                      ScaffoldMessenger.of(
-                                                        context,
-                                                      ).showSnackBar(
-                                                        const SnackBar(
-                                                          content: Text(
-                                                            'Usuário não logado!',
-                                                          ),
-                                                        ),
-                                                      );
-                                                      return;
-                                                    }
-
-                                                    Navigator.pushNamed(
-                                                      context,
-                                                      '/editarDoacao',
-                                                      arguments: {
-                                                        'doacaoId': donation.id,
-                                                        'usuarioId':
-                                                            usuarioId, // usa o que já está no state
-                                                        'ongSelecionada': {
-                                                          'id': donation.ongId,
-                                                          'nome':
-                                                              donation.ongNome,
-                                                        },
-                                                        'enderecoOngSelecionado':
-                                                            null, // se não tiver endereço
-                                                      },
-                                                    );
-                                                  },
+                                                  onPressed:
+                                                      () => _navegarParaEdicao(
+                                                        donation,
+                                                      ),
                                                 ),
                                               ),
                                               const SizedBox(height: 10),
+                                              // 🔽 BOTÃO CANCELAR - ATUALIZADO
                                               Container(
                                                 width: 42,
                                                 height: 42,
@@ -620,9 +694,14 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                   ],
                                                 ),
                                                 child: IconButton(
-                                                  icon: const Icon(
+                                                  icon: Icon(
                                                     Icons.delete,
-                                                    color: Colors.red,
+                                                    color:
+                                                        (donation.status ==
+                                                                'ANALISE')
+                                                            ? Colors.red
+                                                            : AppColors
+                                                                .cinzaClaro,
                                                     size: 18,
                                                   ),
                                                   padding: EdgeInsets.zero,
@@ -631,8 +710,8 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                   onPressed: () {
                                                     _cancelarDoacao(
                                                       context,
-                                                      donation.id
-                                                          .toString(), // usa o id real do backend
+                                                      donation.id.toString(),
+                                                      donation.status,
                                                     );
                                                   },
                                                 ),
@@ -641,7 +720,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                           ),
                                         ),
 
-                                        // Botão de "+fotos" - ATUALIZADO
+                                        // Botão de "+fotos"
                                         Positioned(
                                           top: screenWidth * 0.4 - 32,
                                           left:
@@ -668,7 +747,6 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                     BorderRadius.circular(6),
                                               ),
                                               child: Text(
-                                                // 🔹 MOSTRA O NÚMERO TOTAL DE FOTOS (principal + extras)
                                                 '${donation.imageUrls.length} ${donation.imageUrls.length == 1 ? 'foto' : 'fotos'}',
                                                 style: const TextStyle(
                                                   color: Colors.white,
@@ -682,7 +760,6 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                       ],
                                     ),
 
-                                    // ESPAÇAMENTO AJUSTADO AQUI
                                     SizedBox(height: verticalSpacingMedium + 2),
 
                                     Text(
@@ -696,7 +773,6 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                       ),
                                     ),
 
-                                    // ESPAÇAMENTO AJUSTADO AQUI
                                     SizedBox(height: verticalSpacingMedium),
 
                                     Wrap(
@@ -704,13 +780,10 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                       spacing: 8,
                                       runSpacing: 8,
                                       children: [
-                                        categoriaChip(
-                                          donation.categoriaDoacao,
-                                        ), // apenas uma String
+                                        categoriaChip(donation.categoriaDoacao),
                                       ],
                                     ),
 
-                                    // ESPAÇAMENTO AJUSTADO AQUI
                                     SizedBox(height: verticalSpacingMedium + 8),
 
                                     Row(
@@ -791,7 +864,6 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                 ),
                                               );
                                             },
-
                                             padding: EdgeInsets.zero,
                                             constraints: const BoxConstraints(),
                                           ),
@@ -799,7 +871,6 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                       ],
                                     ),
 
-                                    // ESPAÇAMENTO AJUSTADO AQUI (entre ONG e Status)
                                     SizedBox(height: verticalSpacingSmall / 9),
 
                                     Row(
@@ -832,7 +903,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                                 TextSpan(
                                                   text: traduzirStatus(
                                                     donation.status,
-                                                  ), // 👈 aqui faz a tradução
+                                                  ),
                                                 ),
                                               ],
                                             ),
@@ -841,7 +912,6 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                                       ],
                                     ),
 
-                                    // ESPAÇAMENTO AJUSTADO AQUI
                                     SizedBox(height: verticalSpacingMedium),
 
                                     Text(

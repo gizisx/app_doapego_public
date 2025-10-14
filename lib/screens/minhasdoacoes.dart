@@ -104,6 +104,8 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
         return 'Pendente';
       case 'CANCELADA':
         return 'Cancelada';
+      case 'APROVADA':
+        return 'Aprovada'; // 🔽 CORRIGIDO: mudou de 'Aprovada' para 'Aprovada'
       default:
         return status; // caso venha algo inesperado
     }
@@ -157,7 +159,13 @@ class _MinhasDoacoesState extends State<MinhasDoacoes> {
                       _doacoesFuture, // aqui está o Future que carrega do backend
                   builder: (context, snapshot) {
                     if (snapshot.connectionState == ConnectionState.waiting) {
-                      return const Center(child: CircularProgressIndicator());
+                      return const Center(
+                        child: CircularProgressIndicator(
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            AppColors.cinzaClaro,
+                          ),
+                        ),
+                      );
                     }
 
                     if (!snapshot.hasData || snapshot.data!.isEmpty) {
