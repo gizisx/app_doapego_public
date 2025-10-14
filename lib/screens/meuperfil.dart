@@ -312,14 +312,14 @@ class _MeuPerfilState extends State<MeuPerfil> {
             },
             errorBuilder: (context, error, stackTrace) {
               return Icon(
-                Icons.broken_image,
+                Icons.person,
                 size: 80,
                 color: Colors.grey.shade600,
               );
             },
           )
         : Icon(
-            Icons.broken_image,
+            Icons.person,
             size: 80,
             color: Colors.grey.shade600,
           ),

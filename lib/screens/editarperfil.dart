@@ -188,6 +188,7 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
 
   bool _emailCampoFocado = false;
   bool _senhaVisivel = false;
+  bool _removerFoto = false;
   Uint8List? _fotoPerfil;
 
   Future<void> _buscarCep() async {
@@ -424,6 +425,19 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
       request.fields['numero'] = _numeroController.text.trim();
       request.fields['logradouro'] = _enderecoController.text.trim();
       request.fields['complemento'] = _complementoController.text.trim();
+      request.fields['removerFoto'] = _removerFoto.toString();
+
+
+    if (_fotoPerfil != null) {
+  request.files.add(http.MultipartFile.fromBytes(
+    'fotoPerfil',
+    _fotoPerfil!,
+    filename: 'profile.jpg',
+  ));
+}
+
+request.fields['removerFoto'] = _removerFoto.toString();
+
       
       if (_fotoPerfil != null) {
         print('📸 Enviando foto de ${_fotoPerfil!.length} bytes');
@@ -841,66 +855,456 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          Stack(
-                            alignment: Alignment.bottomRight,
+                        Stack(
+  children: [
+    GestureDetector(
+      onTap: () {
+        showModalBottomSheet(
+          context: context,
+          backgroundColor: Colors.transparent,
+          builder: (context) {
+            return Container(
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+              ),
+              child: SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: Colors.grey.shade300,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      Text(
+                        "Foto do Perfil",
+                        style: TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.cinzaEscuro,
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      InkWell(
+                        onTap: () {
+                          Navigator.pop(context);
+                          _selecionarFotoPerfil();
+                          setState(() => _removerFoto = false);
+                        },
+                        borderRadius: BorderRadius.circular(12),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: Colors.grey.shade200),
+                          ),
+                          child: Row(
                             children: [
-                              CircleAvatar(
-                                radius: 60,
-                                backgroundColor: Colors.grey.shade300,
-                                child: ClipOval(
-                                  child: _fotoPerfil != null
-                                      ? Image.memory(
-                                          _fotoPerfil!,
-                                          width: 160,
-                                          height: 160,
-                                          fit: BoxFit.cover,
-                                        )
-                                      : widget.fotoPerfil.isNotEmpty
-                                          ? Image.network(
-                                              widget.fotoPerfil,
-                                              width: 160,
-                                              height: 160,
-                                              fit: BoxFit.cover,
-                                              headers: {
-                                                'User-Agent':
-                                                    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-                                              },
-                                              errorBuilder: (context, error, stackTrace) {
-                                                return Icon(
-                                                  Icons.broken_image,
-                                                  size: 80,
-                                                  color: Colors.grey.shade600,
-                                                );
-                                              },
-                                            )
-                                          : Icon(
-                                              Icons.broken_image,
-                                              size: 80,
-                                              color: Colors.grey.shade600,
-                                            ),
+                              Container(
+                                width: 40,
+                                height: 40,
+                                decoration: BoxDecoration(
+                                  color: AppColors.verdeEscuro1.withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Icon(
+                                  Icons.photo_library_outlined,
+                                  color: AppColors.verdeEscuro1,
+                                  size: 20,
                                 ),
                               ),
-                              GestureDetector(
-                                onTap: _selecionarFotoPerfil,
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    color: AppColors.verdeEscuro1,
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: Colors.white,
-                                      width: 2,
-                                    ),
-                                  ),
-                                  padding: const EdgeInsets.all(6),
-                                  child: const Icon(
-                                    Icons.edit,
-                                    size: 20,
-                                    color: Colors.white,
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: Text(
+                                  "Escolher nova foto",
+                                  style: TextStyle(
+                                    fontFamily: 'Poppins',
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w500,
+                                    color: AppColors.cinzaEscuro,
                                   ),
                                 ),
+                              ),
+                              Icon(
+                                Icons.arrow_forward_ios,
+                                color: Colors.grey.shade400,
+                                size: 16,
                               ),
                             ],
                           ),
+                        ),
+                      ),
+                      if (_fotoPerfil != null || widget.fotoPerfil.isNotEmpty) ...{
+                        const SizedBox(height: 12),
+                        InkWell(
+                          onTap: () {
+                            Navigator.pop(context);
+                            showDialog(
+                              context: context,
+                              builder: (BuildContext dialogContext) => CustomPopup(
+                                title: "Confirmar remoção",
+                                message: "Tem certeza que deseja remover a foto do perfil?",
+                                type: PopupType.warning,
+                                onConfirm: () {
+                                  Navigator.of(dialogContext).pop();
+                                  setState(() {
+                                    _fotoPerfil = null;
+                                    _removerFoto = true;
+                                  });
+                                },
+                                onCancel: () => Navigator.of(dialogContext).pop(),
+                              ),
+                            );
+                          },
+                          borderRadius: BorderRadius.circular(12),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: Colors.grey.shade200),
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 40,
+                                  height: 40,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.vermelhoEscuro1.withOpacity(0.1),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Icon(
+                                    Icons.delete_outline,
+                                    color: AppColors.vermelhoEscuro1,
+                                    size: 20,
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Text(
+                                    "Remover foto atual",
+                                    style: TextStyle(
+                                      fontFamily: 'Poppins',
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w500,
+                                      color: AppColors.vermelhoEscuro1,
+                                    ),
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.arrow_forward_ios,
+                                  color: Colors.grey.shade400,
+                                  size: 16,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      },
+                      const SizedBox(height: 12),
+                      InkWell(
+                        onTap: () => Navigator.pop(context),
+                        borderRadius: BorderRadius.circular(12),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: Colors.grey.shade200),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 40,
+                                height: 40,
+                                decoration: BoxDecoration(
+                                  color: Colors.grey.shade100,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Icon(
+                                  Icons.close,
+                                  color: Colors.grey.shade600,
+                                  size: 20,
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: Text(
+                                  "Cancelar",
+                                  style: TextStyle(
+                                    fontFamily: 'Poppins',
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w500,
+                                    color: Colors.grey.shade600,
+                                  ),
+                                ),
+                              ),
+                              Icon(
+                                Icons.arrow_forward_ios,
+                                color: Colors.grey.shade400,
+                                size: 16,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+      child: CircleAvatar(
+        radius: 60,
+        backgroundColor: Colors.grey.shade300,
+        backgroundImage: _fotoPerfil != null
+            ? MemoryImage(_fotoPerfil!)
+            : (widget.fotoPerfil.isNotEmpty && !_removerFoto)
+                ? NetworkImage(widget.fotoPerfil) as ImageProvider
+                : null,
+        child: (_fotoPerfil == null &&
+                (widget.fotoPerfil.isEmpty || _removerFoto))
+            ? const Icon(Icons.person, size: 60, color: Colors.grey)
+            : null,
+      ),
+    ),
+    Positioned(
+      bottom: 0,
+      right: 0,
+      child: GestureDetector(
+        onTap: () {
+          showModalBottomSheet(
+            context: context,
+            backgroundColor: Colors.transparent,
+            builder: (context) {
+              return Container(
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                ),
+                child: SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: Colors.grey.shade300,
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        Text(
+                          "Foto do Perfil",
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.cinzaEscuro,
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        InkWell(
+                          onTap: () {
+                            Navigator.pop(context);
+                            _selecionarFotoPerfil();
+                            setState(() => _removerFoto = false);
+                          },
+                          borderRadius: BorderRadius.circular(12),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: Colors.grey.shade200),
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 40,
+                                  height: 40,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.verdeEscuro1.withOpacity(0.1),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Icon(
+                                    Icons.photo_library_outlined,
+                                    color: AppColors.verdeEscuro1,
+                                    size: 20,
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Text(
+                                    "Escolher nova foto",
+                                    style: TextStyle(
+                                      fontFamily: 'Poppins',
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w500,
+                                      color: AppColors.cinzaEscuro,
+                                    ),
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.arrow_forward_ios,
+                                  color: Colors.grey.shade400,
+                                  size: 16,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        if (_fotoPerfil != null || widget.fotoPerfil.isNotEmpty) ...{
+                          const SizedBox(height: 12),
+                          InkWell(
+                            onTap: () {
+                              Navigator.pop(context);
+                              showDialog(
+                                context: context,
+                                builder: (BuildContext dialogContext) => CustomPopup(
+                                  title: "Confirmar remoção",
+                                  message: "Tem certeza que deseja remover a foto do perfil?",
+                                  type: PopupType.warning,
+                                  onConfirm: () {
+                                    Navigator.of(dialogContext).pop();
+                                    setState(() {
+                                      _fotoPerfil = null;
+                                      _removerFoto = true;
+                                    });
+                                  },
+                                  onCancel: () => Navigator.of(dialogContext).pop(),
+                                ),
+                              );
+                            },
+                            borderRadius: BorderRadius.circular(12),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: Colors.grey.shade200),
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: 40,
+                                    height: 40,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.vermelhoEscuro1.withOpacity(0.1),
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: Icon(
+                                      Icons.delete_outline,
+                                      color: AppColors.vermelhoEscuro1,
+                                      size: 20,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 16),
+                                  Expanded(
+                                    child: Text(
+                                      "Remover foto atual",
+                                      style: TextStyle(
+                                        fontFamily: 'Poppins',
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppColors.vermelhoEscuro1,
+                                      ),
+                                    ),
+                                  ),
+                                  Icon(
+                                    Icons.arrow_forward_ios,
+                                    color: Colors.grey.shade400,
+                                    size: 16,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        },
+                        const SizedBox(height: 12),
+                        InkWell(
+                          onTap: () => Navigator.pop(context),
+                          borderRadius: BorderRadius.circular(12),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: Colors.grey.shade200),
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 40,
+                                  height: 40,
+                                  decoration: BoxDecoration(
+                                    color: Colors.grey.shade100,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Icon(
+                                    Icons.close,
+                                    color: Colors.grey.shade600,
+                                    size: 20,
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Text(
+                                    "Cancelar",
+                                    style: TextStyle(
+                                      fontFamily: 'Poppins',
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w500,
+                                      color: Colors.grey.shade600,
+                                    ),
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.arrow_forward_ios,
+                                  color: Colors.grey.shade400,
+                                  size: 16,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          );
+        },
+        child: Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: AppColors.verdeEscuro1,
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white, width: 2),
+          ),
+          child: const Icon(
+            Icons.edit,
+            color: Colors.white,
+            size: 18,
+          ),
+        ),
+      ),
+    ),
+  ],
+),
+
                           const SizedBox(height: 24),
                           buildCampo(
                             _nomeController,
