@@ -11,53 +11,6 @@ import 'package:app_doapego/services/donationservice.dart';
 import 'package:app_doapego/services/authservice.dart';
 import 'package:intl/intl.dart';
 
-// 🔹 ADICIONE ESTA CLASSE NO SEU ARQUIVO minhasdoacoes.dart
-class DonationData {
-  final int id;
-  final String nome;
-  final String dataDoacao;
-  final String status;
-  final String categoriaDoacao;
-  final int ongId;
-  final String ongNome;
-  final String usuarioNome;
-  final String usuarioEmail;
-  final List<String> imageUrls;
-
-  DonationData({
-    required this.id,
-    required this.nome,
-    required this.dataDoacao,
-    required this.status,
-    required this.categoriaDoacao,
-    required this.ongId,
-    required this.ongNome,
-    required this.usuarioNome,
-    required this.usuarioEmail,
-    required this.imageUrls,
-  });
-
-  factory DonationData.fromJson(Map<String, dynamic> json) {
-    // 🔹 GARANTIR QUE PEGAMOS AS FOTOS NA ORDEM CORRETA
-    List<dynamic> arquivos = json['arquivosDoacao'] ?? [];
-    List<String> imageUrls =
-        arquivos.map((file) => file['link'] as String).toList();
-
-    return DonationData(
-      id: json['id'],
-      nome: json['nome'],
-      dataDoacao: json['dataDoacao'] ?? '',
-      status: json['status'],
-      categoriaDoacao: json['categoriaDoacao'],
-      ongId: json['ongId'],
-      ongNome: json['ongNome'],
-      usuarioNome: json['usuarioNome'],
-      usuarioEmail: json['usuarioEmail'],
-      imageUrls: imageUrls,
-    );
-  }
-}
-
 class MinhasDoacoes extends StatefulWidget {
   const MinhasDoacoes({super.key});
 
