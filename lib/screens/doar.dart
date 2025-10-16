@@ -62,6 +62,7 @@ class _CriarDoacaoPageState extends State<Doar> {
   String? _nomeOngSelecionada;
   String? _ongIdArgumento; // id que veio da tela anterior
   bool _dadosIniciados = false;
+  bool _isPageLoading = true;
 
   // 🎯 ADICIONE ESTAS 3 FUNÇÕES NO FINAL DA SUA CLASSE, ANTES DO "}"
 
@@ -254,16 +255,35 @@ class _CriarDoacaoPageState extends State<Doar> {
   void initState() {
     super.initState();
     categoriasSelecionadas = [];
-    carregarCategorias();
-    carregarUsuario();
 
-    if (widget.ongId != null) {
-      print("✅ ONG ID recebida via constructor: ${widget.ongId}");
+    // 🔽 INICIA O CARREGAMENTO
+    _inicializarDados();
+  }
+
+  // 🔽 NOVO MÉTODO PARA INICIALIZAR DADOS
+  Future<void> _inicializarDados() async {
+    try {
+      setState(() {
+        _isPageLoading = true;
+      });
+
+      await carregarCategorias();
+      await carregarUsuario();
+
+      if (widget.ongId != null) {
+        print("✅ ONG ID recebida via constructor: ${widget.ongId}");
+      }
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        carregarOngs();
+      });
+    } catch (e) {
+      print("Erro na inicialização: $e");
+    } finally {
+      setState(() {
+        _isPageLoading = false;
+      });
     }
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      carregarOngs();
-    });
   }
 
   Future<void> carregarOngs() async {
@@ -493,8 +513,30 @@ class _CriarDoacaoPageState extends State<Doar> {
 
   final supabase = Supabase.instance.client;
 
+  // 🔽 MÉTODO PARA TELA DE LOADING
+  Widget _buildLoadingScreen() {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            CircularProgressIndicator(
+              valueColor: AlwaysStoppedAnimation<Color>(AppColors.cinzaClaro),
+              strokeWidth: 4,
+            ),
+            SizedBox(height: 20),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (_isPageLoading) {
+      return _buildLoadingScreen();
+    }
     final OutlineInputBorder defaultOutlineInputBorder = OutlineInputBorder(
       borderRadius: BorderRadius.circular(8),
       borderSide: const BorderSide(color: AppColors.cinzaClaro),
@@ -738,7 +780,12 @@ class _CriarDoacaoPageState extends State<Doar> {
                                       width: 100,
                                       height: 100,
                                       child: Center(
-                                        child: CircularProgressIndicator(),
+                                        child: CircularProgressIndicator(
+                                          valueColor:
+                                              AlwaysStoppedAnimation<Color>(
+                                                AppColors.cinzaClaro,
+                                              ),
+                                        ),
                                       ),
                                     );
                                   }
@@ -814,7 +861,12 @@ class _CriarDoacaoPageState extends State<Doar> {
                                       width: 100,
                                       height: 100,
                                       child: Center(
-                                        child: CircularProgressIndicator(),
+                                        child: CircularProgressIndicator(
+                                          valueColor:
+                                              AlwaysStoppedAnimation<Color>(
+                                                AppColors.cinzaClaro,
+                                              ),
+                                        ),
                                       ),
                                     );
                                   }
@@ -1091,7 +1143,13 @@ class _CriarDoacaoPageState extends State<Doar> {
                           ),
                           SizedBox(height: verticalSpacing * 0.5),
                           carregandoOngs
-                              ? Center(child: CircularProgressIndicator())
+                              ? Center(
+                                child: CircularProgressIndicator(
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    AppColors.cinzaClaro,
+                                  ),
+                                ),
+                              )
                               : Container(
                                 padding: EdgeInsets.symmetric(
                                   horizontal: horizontalPadding * 0.75,
