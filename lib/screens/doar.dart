@@ -35,11 +35,11 @@ class Doar extends StatefulWidget {
 class _CriarDoacaoPageState extends State<Doar> {
   final _formKey = GlobalKey<FormState>();
   XFile? imagemPrincipal;
+  List<XFile> fotosExtras = []; // Inicialize como lista vazia
   int _selectedIndex = 1;
   final TextEditingController nomeController = TextEditingController();
 
   // foto principal
-  List<XFile> maisFotosLinks = []; // fotos adicionais
   String? imagemErro;
 
   // Variáveis auxiliares
@@ -105,7 +105,7 @@ class _CriarDoacaoPageState extends State<Doar> {
     nomeController.clear();
     setState(() {
       imagemPrincipal = null;
-      maisFotosLinks.clear();
+      fotosExtras.clear(); // Limpa as fotos extras
       categoriaSelecionada = null;
       enderecoOngSelecionado = null;
       _isLoading = false;
@@ -133,56 +133,35 @@ class _CriarDoacaoPageState extends State<Doar> {
 
     // 🎯 **CORREÇÃO: Verificar se já tem fotos selecionadas**
     final List<XFile> todasAsFotos = [];
-
-    // Adiciona a imagem principal se existir
     if (imagemPrincipal != null) {
       todasAsFotos.add(imagemPrincipal!);
     }
+    todasAsFotos.addAll(fotosExtras);
 
-    // Adiciona as fotos adicionais
-    todasAsFotos.addAll(maisFotosLinks);
-
-    // 🎯 **CORREÇÃO: Se não tem fotos, pede para selecionar**
     if (todasAsFotos.isEmpty) {
-      final ImagePicker picker = ImagePicker();
-      final List<XFile> imagens = await picker.pickMultiImage();
-
-      if (imagens.isEmpty) {
-        _mostrarErro("Por favor, selecione pelo menos uma foto!");
-        return;
-      }
-      todasAsFotos.addAll(imagens);
+      _mostrarErro("Por favor, selecione pelo menos uma foto!");
+      return;
     }
 
     setState(() => _isLoading = true);
 
     try {
-      // 🎯 DEBUG: Verificar TODAS as imagens que serão enviadas
-      print('🖼️ TOTAL de imagens a serem enviadas: ${todasAsFotos.length}');
-      for (var img in todasAsFotos) {
-        print('   - ${img.name} (${img.path})');
-      }
-
-      // 🔥 AGORA ENVIA TODAS AS FOTOS (as que já estavam + as novas se necessário)
       final response = await createDonationMultipart(
         nome: nomeController.text.trim(),
         usuarioId: usuarioId!,
         ongId: ongSelecionada!,
         enderecoOngId: enderecoOngSelecionado!,
         categoriaDoacaoId: categoriaSelecionada!['id'] as int,
-        fotos: todasAsFotos, // ✅ Envia TODAS as fotos
+        fotos: todasAsFotos,
       );
 
       if (response.statusCode == 201) {
-        print('✅ DOAÇÃO CADASTRADA COM SUCESSO!');
         _mostrarSucesso("Doação cadastrada com sucesso!");
         _limparFormulario();
       } else {
-        print('❌ Erro ${response.statusCode}: ${response.body}');
         _mostrarErro("Erro ao cadastrar doação: ${response.statusCode}");
       }
     } catch (e) {
-      print('❌ Erro catch: $e');
       _mostrarErro("Erro inesperado: $e");
     } finally {
       setState(() => _isLoading = false);
@@ -196,7 +175,7 @@ class _CriarDoacaoPageState extends State<Doar> {
     if (imagem != null) {
       setState(() {
         imagemPrincipal = imagem;
-        imagemErro = null; // limpa erro ao selecionar imagem
+        imagemErro = null;
       });
     }
   } // ✅ Fecha a função aqui
@@ -209,9 +188,43 @@ class _CriarDoacaoPageState extends State<Doar> {
 
     if (novaImagem != null) {
       setState(() {
-        maisFotosLinks.add(novaImagem);
+        fotosExtras.add(novaImagem);
       });
     }
+  }
+
+  void _tornarFotoPrincipal(int index) {
+    if (index < fotosExtras.length) {
+      setState(() {
+        // Se já existe uma imagem principal, coloca ela nas extras
+        if (imagemPrincipal != null) {
+          fotosExtras.insert(0, imagemPrincipal!);
+        }
+        // Torna a foto selecionada como principal
+        imagemPrincipal = fotosExtras[index];
+        // Remove a foto das extras
+        fotosExtras.removeAt(index);
+      });
+    }
+  }
+
+  void _removerImagemPrincipal() {
+    setState(() {
+      if (fotosExtras.isNotEmpty) {
+        // A primeira foto extra se torna a nova principal
+        imagemPrincipal = fotosExtras.first;
+        fotosExtras.removeAt(0);
+      } else {
+        imagemPrincipal = null;
+      }
+    });
+  }
+
+  // Função para remover foto extra
+  void _removerFotoExtra(int index) {
+    setState(() {
+      fotosExtras.removeAt(index);
+    });
   }
 
   void _onItemTapped(int index) {
@@ -532,6 +545,100 @@ class _CriarDoacaoPageState extends State<Doar> {
     );
   }
 
+  Widget _buildFotoItem(
+    XFile foto, {
+    required bool isPrincipal,
+    required VoidCallback onTap,
+    required VoidCallback onRemove,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Stack(
+        children: [
+          Container(
+            margin: const EdgeInsets.only(right: 12),
+            width: 100,
+            height: 100,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: isPrincipal ? AppColors.laranjaClaro : Colors.grey,
+                width: isPrincipal ? 3 : 1,
+              ),
+            ),
+            child: FutureBuilder<Uint8List>(
+              future: foto.readAsBytes(),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.done &&
+                    snapshot.hasData) {
+                  return ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Image.memory(snapshot.data!, fit: BoxFit.cover),
+                  );
+                } else {
+                  return const Center(
+                    child: CircularProgressIndicator(
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        AppColors.cinzaClaro,
+                      ),
+                    ),
+                  );
+                }
+              },
+            ),
+          ),
+
+          // Badge "Principal" se for a imagem principal
+          if (isPrincipal)
+            Positioned(
+              top: 4,
+              left: 4,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: AppColors.laranjaClaro,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  'Principal',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
+
+          // Botão remover
+          Positioned(
+            top: 4,
+            right: 4,
+            child: GestureDetector(
+              onTap: onRemove,
+              child: Container(
+                width: 20,
+                height: 20,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black26,
+                      blurRadius: 2,
+                      offset: Offset(0, 1),
+                    ),
+                  ],
+                ),
+                child: const Icon(Icons.close, size: 14, color: Colors.red),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_isPageLoading) {
@@ -685,196 +792,31 @@ class _CriarDoacaoPageState extends State<Doar> {
                         scrollDirection: Axis.horizontal,
                         child: Row(
                           children: [
-                            // Imagem principal
+                            // Imagem principal (se existir)
                             if (imagemPrincipal != null)
-                              FutureBuilder<Uint8List>(
-                                future: imagemPrincipal!.readAsBytes(),
-                                builder: (context, snapshot) {
-                                  if (snapshot.connectionState ==
-                                          ConnectionState.done &&
-                                      snapshot.hasData) {
-                                    return Stack(
-                                      children: [
-                                        // Imagem principal
-                                        Container(
-                                          margin: const EdgeInsets.only(
-                                            right: 12,
-                                          ),
-                                          width: 100,
-                                          height: 100,
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(
-                                              12,
-                                            ),
-                                            image: DecorationImage(
-                                              image: MemoryImage(
-                                                snapshot.data!,
-                                              ),
-                                              fit: BoxFit.cover,
-                                            ),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: Colors.grey.withOpacity(
-                                                  0.4,
-                                                ),
-                                                blurRadius: 6,
-                                                offset: const Offset(0, 2),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-
-                                        // Botão editar
-                                        Positioned(
-                                          top: 6,
-                                          left: 6,
-                                          child: Container(
-                                            width: 24,
-                                            height: 24,
-                                            decoration: const BoxDecoration(
-                                              shape: BoxShape.circle,
-                                              color: Colors.white,
-                                            ),
-                                            child: IconButton(
-                                              padding: EdgeInsets.zero,
-                                              icon: const Icon(
-                                                Icons.edit,
-                                                size: 16,
-                                                color: Colors.black,
-                                              ),
-                                              onPressed: _selecionarImagem,
-                                            ),
-                                          ),
-                                        ),
-
-                                        // Botão excluir
-                                        Positioned(
-                                          top: 6,
-                                          right: 16,
-                                          child: Container(
-                                            width: 24,
-                                            height: 24,
-                                            decoration: const BoxDecoration(
-                                              shape: BoxShape.circle,
-                                              color: Colors.white,
-                                            ),
-                                            child: IconButton(
-                                              padding: EdgeInsets.zero,
-                                              icon: const Icon(
-                                                Icons.close,
-                                                size: 16,
-                                                color: Colors.red,
-                                              ),
-                                              onPressed: () {
-                                                setState(() {
-                                                  imagemPrincipal = null;
-                                                });
-                                              },
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    );
-                                  } else {
-                                    return const SizedBox(
-                                      width: 100,
-                                      height: 100,
-                                      child: Center(
-                                        child: CircularProgressIndicator(
-                                          valueColor:
-                                              AlwaysStoppedAnimation<Color>(
-                                                AppColors.cinzaClaro,
-                                              ),
-                                        ),
-                                      ),
-                                    );
-                                  }
-                                },
+                              _buildFotoItem(
+                                imagemPrincipal!,
+                                isPrincipal: true,
+                                onTap:
+                                    () => _tornarFotoPrincipal(
+                                      0,
+                                    ), // Permite clicar na principal também se quiser
+                                onRemove: _removerImagemPrincipal,
                               ),
 
-                            // Imagens adicionais
-                            ...maisFotosLinks.map((foto) {
-                              return FutureBuilder<Uint8List>(
-                                future: foto.readAsBytes(),
-                                builder: (context, snapshot) {
-                                  if (snapshot.connectionState ==
-                                          ConnectionState.done &&
-                                      snapshot.hasData) {
-                                    return Stack(
-                                      children: [
-                                        Container(
-                                          margin: const EdgeInsets.only(
-                                            right: 12,
-                                          ),
-                                          width: 100,
-                                          height: 100,
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(
-                                              12,
-                                            ),
-                                            image: DecorationImage(
-                                              image: MemoryImage(
-                                                snapshot.data!,
-                                              ),
-                                              fit: BoxFit.cover,
-                                            ),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: Colors.grey.withOpacity(
-                                                  0.4,
-                                                ),
-                                                blurRadius: 6,
-                                                offset: const Offset(0, 2),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        Positioned(
-                                          top: 6,
-                                          right: 16,
-                                          child: Container(
-                                            width: 24,
-                                            height: 24,
-                                            decoration: const BoxDecoration(
-                                              shape: BoxShape.circle,
-                                              color: Colors.white,
-                                            ),
-                                            child: IconButton(
-                                              padding: EdgeInsets.zero,
-                                              icon: const Icon(
-                                                Icons.close,
-                                                size: 16,
-                                                color: Colors.red,
-                                              ),
-                                              onPressed: () {
-                                                setState(() {
-                                                  maisFotosLinks.remove(foto);
-                                                });
-                                              },
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    );
-                                  } else {
-                                    return const SizedBox(
-                                      width: 100,
-                                      height: 100,
-                                      child: Center(
-                                        child: CircularProgressIndicator(
-                                          valueColor:
-                                              AlwaysStoppedAnimation<Color>(
-                                                AppColors.cinzaClaro,
-                                              ),
-                                        ),
-                                      ),
-                                    );
-                                  }
-                                },
+                            // Fotos extras
+                            ...fotosExtras.asMap().entries.map((entry) {
+                              final index = entry.key;
+                              final foto = entry.value;
+                              return _buildFotoItem(
+                                foto,
+                                isPrincipal: false,
+                                onTap: () => _tornarFotoPrincipal(index),
+                                onRemove: () => _removerFotoExtra(index),
                               );
                             }),
 
-                            // Botão adicionar imagem (pequeno, quadrado, borda cinza)
+                            // Botão adicionar mais fotos
                             GestureDetector(
                               onTap: _adicionarMaisFotos,
                               child: Container(
@@ -1000,6 +942,7 @@ class _CriarDoacaoPageState extends State<Doar> {
                                 // Chip da categoria selecionada - CORRIGIDO
                                 if (categoriaSelecionada != null) ...[
                                   Expanded(
+                                    // Voltei para Expanded para ocupar TODO o espaço disponível
                                     child: Container(
                                       padding: EdgeInsets.symmetric(
                                         horizontal: screenWidth * 0.03,
@@ -1013,7 +956,6 @@ class _CriarDoacaoPageState extends State<Doar> {
                                         ),
                                       ),
                                       child: Row(
-                                        mainAxisSize: MainAxisSize.min,
                                         children: [
                                           Expanded(
                                             child: Text(
@@ -1023,8 +965,8 @@ class _CriarDoacaoPageState extends State<Doar> {
                                                 fontFamily: 'Poppins',
                                                 color: AppColors.laranjaClaro,
                                                 fontSize: screenWidth * 0.035,
-                                                overflow: TextOverflow.ellipsis,
                                               ),
+                                              overflow: TextOverflow.ellipsis,
                                               maxLines: 1,
                                             ),
                                           ),

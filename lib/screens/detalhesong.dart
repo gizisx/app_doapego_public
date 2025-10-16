@@ -191,6 +191,10 @@ class _DetalhesOngState extends State<DetalhesOng> {
                                           color: Colors.grey.shade200,
                                           child: Center(
                                             child: CircularProgressIndicator(
+                                              valueColor:
+                                                  AlwaysStoppedAnimation<Color>(
+                                                    AppColors.cinzaClaro,
+                                                  ),
                                               value:
                                                   loadingProgress
                                                               .expectedTotalBytes !=
@@ -235,7 +239,13 @@ class _DetalhesOngState extends State<DetalhesOng> {
                         ),
                       SizedBox(height: isSmallScreen ? 16 : 24),
                       if (_isLoading)
-                        const Center(child: CircularProgressIndicator())
+                        const Center(
+                          child: CircularProgressIndicator(
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              AppColors.cinzaClaro,
+                            ),
+                          ),
+                        )
                       else if (_error != null)
                         Center(
                           child: Text(

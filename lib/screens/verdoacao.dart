@@ -140,7 +140,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
         break;
       default:
         titulo = 'Edição não disponível!';
-        mensagem = 'Esta doação não pode ser editada no momento.';
+        mensagem = 'Esta doação não pode ser editada no seu status atual.';
     }
 
     showDialog(
@@ -308,7 +308,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
         barrierDismissible: false,
         builder:
             (_) => CustomPopup(
-              title: "Cancelamento não permitido!",
+              title: "Ops!",
               message:
                   "Esta doação não pode ser cancelada no seu status atual.",
               type: PopupType.error,
