@@ -30,33 +30,64 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
       String codigo = _codigoController.text.trim();
       String email = _emailRecebido ?? "";
       
-      // Navegar para nova senha para o usuário digitar a senha
-      final result = await Navigator.pushNamed(
-        context,
-        '/novasenha',
-        arguments: {
-          'email': email,
-          'token': codigo,
-        },
-      );
+      // Validar código usando endpoint de confirmação com senha temporária
+      final erro = await AuthService.confirmarRedefinicaoSenha(email, codigo, "tempPassword123");
+      
+      if (erro != null && !erro.toLowerCase().contains('senha')) {
+        // Código inválido
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (_) => CustomPopup(
+            title: "Erro!",
+            message: "Código inválido ou expirado.",
+            type: PopupType.error,
+            onConfirm: () => Navigator.of(context).pop(),
+          ),
+        );
+      } else {
+        // Código válido, navegar para nova senha
+        Navigator.pushNamed(
+          context,
+          '/novasenha',
+          arguments: {
+            'email': email,
+            'token': codigo,
+          },
+        );
+      }
     }
   }
 
-  void _reenviarCodigo() {
-    if (!_reenviarAtivo) return;
+  void _reenviarCodigo() async {
+    if (!_reenviarAtivo || _emailRecebido == null) return;
     setState(() => _reenviarAtivo = false);
 
-    // Mostrar CustomPopup ao invés de SnackBar
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => CustomPopup(
-        title: "Sucesso!",
-        message: "Código reenviado com sucesso!",
-        type: PopupType.success,
-        onConfirm: () => Navigator.of(context).pop(),
-      ),
-    );
+    final erro = await AuthService.solicitarRedefinicaoSenha(_emailRecebido!);
+    
+    if (erro == null) {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => CustomPopup(
+          title: "Sucesso!",
+          message: "Código reenviado com sucesso!",
+          type: PopupType.success,
+          onConfirm: () => Navigator.of(context).pop(),
+        ),
+      );
+    } else {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => CustomPopup(
+          title: "Erro!",
+          message: erro,
+          type: PopupType.error,
+          onConfirm: () => Navigator.of(context).pop(),
+        ),
+      );
+    }
 
     // Reabilita o botão após 30 segundos
     Future.delayed(const Duration(seconds: 30), () {

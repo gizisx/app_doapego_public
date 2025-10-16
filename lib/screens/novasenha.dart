@@ -52,7 +52,12 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
     if (erro == null) {
       _mostrarSucessoDialogo();
     } else {
-      _mostrarErroDialogo(erro);
+      // Se o erro indica token inválido, volta para verificação
+      if (erro.toLowerCase().contains('token') || erro.toLowerCase().contains('inválido') || erro.toLowerCase().contains('expirado')) {
+        _mostrarErroTokenDialogo();
+      } else {
+        _mostrarErroDialogo(erro);
+      }
     }
   }
 
@@ -97,6 +102,22 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
         message: mensagem,
         type: PopupType.error,
         onConfirm: () => Navigator.of(context).pop(),
+      ),
+    );
+  }
+
+  void _mostrarErroTokenDialogo() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => CustomPopup(
+        title: "Erro!",
+        message: "Código inválido ou expirado. Solicite um novo código.",
+        type: PopupType.error,
+        onConfirm: () {
+          Navigator.of(context).pop();
+          Navigator.pushReplacementNamed(context, '/recuperarsenha');
+        },
       ),
     );
   }

@@ -49,7 +49,19 @@ class _RecuperacaoSenhaPageState extends State<RecuperacaoSenhaPage> {
       final erro = await AuthService.solicitarRedefinicaoSenha(email);
       
       if (erro == null) {
-        Navigator.pushNamed(context, '/verificar', arguments: email);
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (_) => CustomPopup(
+            title: "Sucesso!",
+            message: "Código de verificação enviado para seu e-mail.",
+            type: PopupType.success,
+            onConfirm: () {
+              Navigator.of(context).pop();
+              Navigator.pushNamed(context, '/verificar', arguments: email);
+            },
+          ),
+        );
       } else {
         showDialog(
           context: context,
