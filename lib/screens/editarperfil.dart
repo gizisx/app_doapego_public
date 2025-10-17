@@ -281,13 +281,16 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
     if (digitos.startsWith('55') && digitos.length > 10)
       digitos = digitos.substring(2);
 
-    if (digitos.isEmpty)
-      _telefoneErro = "Campo obrigatório.";
-    else if (digitos.length < 10 || digitos.length > 11)
-      _telefoneErro = "Número inválido";
-    else
-      _telefoneErro = null;
-  }
+    if (digitos.isNotEmpty) { 
+      if (digitos.length < 10 || digitos.length > 11)
+        _telefoneErro = "Número inválido";
+      else
+        _telefoneErro = null;
+    } else {
+      _telefoneErro = null; 
+    }
+}
+
 
   void _validarCep() {
     String cep = _cepController.text.replaceAll(RegExp(r'\D'), '');
@@ -650,7 +653,7 @@ request.fields['removerFoto'] = _removerFoto.toString();
       obscureText: !_senhaVisivel,
       decoration: InputDecoration(
         labelText: "Senha",
-        hintText: "Deixe em branco para manter",
+        hintText: "Deixe vazio para manter",
         hintStyle: TextStyle(
           fontFamily: 'Poppins',
           fontSize: 16,
