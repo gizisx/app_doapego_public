@@ -188,7 +188,7 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
                   ConfiguracaoBotao(
                     screenWidth: screenWidth,
                     icone: Icons.article_outlined,
-                    texto: 'Termos e condições de uso',
+                    texto: 'Termos e Condições de Uso',
                     onPressed: () {
                       Navigator.pushNamed(context, '/termos');
                     },

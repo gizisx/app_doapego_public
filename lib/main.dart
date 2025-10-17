@@ -8,9 +8,8 @@ import 'package:app_doapego/screens/cadastro.dart';
 import 'package:app_doapego/screens/onboarding_screens.dart';
 import 'package:app_doapego/screens/login.dart';
 import 'package:app_doapego/screens/termos.dart';
-import 'package:app_doapego/screens/verificar.dart';
+import 'package:app_doapego/screens/verificar_e_nova_senha.dart';
 import 'package:app_doapego/screens/recuperarsenha.dart';
-import 'package:app_doapego/screens/novasenha.dart';
 import 'package:app_doapego/screens/ajuda.dart';
 import 'package:app_doapego/screens/home.dart';
 import 'package:app_doapego/screens/minhasdoacoes.dart';
@@ -121,14 +120,7 @@ class DoapegoApp extends StatelessWidget {
 
         if (settings.name == '/verificar') {
           return MaterialPageRoute(
-            builder: (context) => const VerificacaoEmailPage(),
-            settings: settings, // Passa os argumentos para a página
-          );
-        }
-
-        if (settings.name == '/novasenha') {
-          return MaterialPageRoute(
-            builder: (context) => const NovaSenhaPage(),
+            builder: (context) => const VerificarENovaSenhaPage(),
             settings: settings, // Passa os argumentos para a página
           );
         }

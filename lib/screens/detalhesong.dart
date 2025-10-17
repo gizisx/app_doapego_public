@@ -361,7 +361,8 @@ class _DetalhesOngState extends State<DetalhesOng> {
     if (value == null || value.toString().trim().isEmpty) {
       return 'Não informado';
     }
-    return value.toString();
+    String stringValue = value.toString().toLowerCase();
+    return stringValue[0].toUpperCase() + stringValue.substring(1);
   }
 
   String _getPhoneValue(dynamic value) {

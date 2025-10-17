@@ -45,6 +45,34 @@ class CpfInputFormatter extends TextInputFormatter {
   }
 }
 
+// Formatador de Telefone
+class TelefoneInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    var digits = newValue.text.replaceAll(RegExp(r'\D'), '');
+    if (digits.length > 11) digits = digits.substring(0, 11);
+
+    String formatted = digits;
+    if (digits.length >= 3 && digits.length <= 6) {
+      formatted = '(${digits.substring(0, 2)}) ${digits.substring(2)}';
+    } else if (digits.length > 6 && digits.length <= 10) {
+      formatted =
+          '(${digits.substring(0, 2)}) ${digits.substring(2, 6)}-${digits.substring(6)}';
+    } else if (digits.length == 11) {
+      formatted =
+          '(${digits.substring(0, 2)}) ${digits.substring(2, 7)}-${digits.substring(7)}';
+    }
+
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
+    );
+  }
+}
+
 // Formatador de CEP
 class CepInputFormatter extends TextInputFormatter {
   @override
@@ -145,6 +173,7 @@ class _CadastroState extends State<Cadastro> {
   final senhaController = TextEditingController();
   final nomeController = TextEditingController();
   final cpfController = TextEditingController();
+  final telefoneController = TextEditingController();
   final cepController = TextEditingController();
   final estadoController = TextEditingController();
   final cidadeController = TextEditingController();
@@ -157,6 +186,7 @@ class _CadastroState extends State<Cadastro> {
   String? _emailErro;
   String? _senhaErro;
   String? _cpfErro;
+  String? _telefoneErro;
   String? _cepErro;
   String? _estadoErro;
   String? _cidadeErro;
@@ -172,9 +202,9 @@ class _CadastroState extends State<Cadastro> {
 
   Future<void> _validarCpf() async {
     if (cpfController.text.isEmpty) return;
-    
+
     final cpfLimpo = cpfController.text.replaceAll(RegExp(r'[^0-9]'), '');
-    
+
     // Verifica se tem pelo menos 11 dígitos
     if (cpfLimpo.length < 11) {
       setState(() {
@@ -182,7 +212,7 @@ class _CadastroState extends State<Cadastro> {
       });
       return;
     }
-    
+
     // Primeiro valida o formato do CPF
     final valido = _validarCpfLocal(cpfLimpo);
     if (!valido) {
@@ -191,13 +221,13 @@ class _CadastroState extends State<Cadastro> {
       });
       return;
     }
-    
+
     // Se o CPF é válido, verifica se já existe no backend
     try {
       final response = await http.get(
         Uri.parse('$baseUrl/usuarios/cpf/$cpfLimpo'),
       );
-      
+
       if (response.statusCode == 200) {
         // CPF encontrado - já existe
         setState(() {
@@ -246,9 +276,9 @@ class _CadastroState extends State<Cadastro> {
 
   Future<void> _validarEmail() async {
     if (emailController.text.isEmpty) return;
-    
+
     final email = emailController.text.trim();
-    
+
     // Primeiro valida o formato do email
     if (!isEmailValid(email)) {
       setState(() {
@@ -256,13 +286,13 @@ class _CadastroState extends State<Cadastro> {
       });
       return;
     }
-    
+
     // Se o email é válido, verifica se já existe no backend
     try {
       final response = await http.get(
         Uri.parse('$baseUrl/usuarios/email/${Uri.encodeComponent(email)}'),
       );
-      
+
       if (response.statusCode == 200) {
         // Email encontrado - já existe
         setState(() {
@@ -289,7 +319,7 @@ class _CadastroState extends State<Cadastro> {
 
   Future<void> _buscarCep() async {
     final cepTexto = cepController.text.replaceAll(RegExp(r'[^0-9]'), '');
-    
+
     // Verifica se tem pelo menos 8 dígitos
     if (cepTexto.length < 8) {
       setState(() {
@@ -298,7 +328,7 @@ class _CadastroState extends State<Cadastro> {
       });
       return;
     }
-    
+
     if (cepTexto.length != 8) return;
 
     try {
@@ -387,16 +417,33 @@ class _CadastroState extends State<Cadastro> {
               : (!isEmailValid(emailController.text)
                   ? 'E-mail inválido'
                   : null);
-      // Validação de CPF
-      if (cpfController.text.isEmpty) {
-        _cpfErro = 'Informe o CPF';
-      } else {
+      // Validação de CPF (opcional)
+      if (cpfController.text.isNotEmpty) {
         final cpfLimpo = cpfController.text.replaceAll(RegExp(r'[^0-9]'), '');
         if (cpfLimpo.length < 11) {
           _cpfErro = 'CPF deve ter 11 dígitos';
+        } else {
+          _cpfErro = null;
         }
+      } else {
+        _cpfErro = null;
       }
-      
+
+      // Validação de Telefone (opcional)
+      if (telefoneController.text.isNotEmpty) {
+        final telefoneLimpo = telefoneController.text.replaceAll(
+          RegExp(r'[^0-9]'),
+          '',
+        );
+        if (telefoneLimpo.length < 10 || telefoneLimpo.length > 11) {
+          _telefoneErro = 'Telefone deve ter 10 ou 11 dígitos';
+        } else {
+          _telefoneErro = null;
+        }
+      } else {
+        _telefoneErro = null;
+      }
+
       _senhaErro =
           senhaController.text.isEmpty
               ? 'Informe a senha'
@@ -404,7 +451,7 @@ class _CadastroState extends State<Cadastro> {
                       senhaController.text.length > 20
                   ? 'Senha deve ter entre 6 e 20 caracteres'
                   : null);
-      
+
       // Validação de CEP
       if (cepController.text.isEmpty) {
         _cepErro = 'Informe o CEP';
@@ -427,6 +474,7 @@ class _CadastroState extends State<Cadastro> {
     if (_nomeErro != null ||
         _emailErro != null ||
         _cpfErro != null ||
+        _telefoneErro != null ||
         _senhaErro != null ||
         _cepErro != null ||
         _estadoErro != null ||
@@ -444,9 +492,16 @@ class _CadastroState extends State<Cadastro> {
         'nome': nomeController.text.trim(), // Nome limpo (sem espaços extras)
         'email': emailController.text.trim(), // Email limpo
         'rawPassword': senhaController.text, // Senha como digitada
-        'cpf': removeCpfFormat(
-          cpfController.text,
-        ), // CPF DESFORMATADO (sem pontos e traço)
+        'cpf':
+            cpfController.text.trim().isEmpty
+                ? null
+                : removeCpfFormat(cpfController.text), // CPF opcional
+        'telefone':
+            telefoneController.text.trim().isEmpty
+                ? null
+                : removePhoneFormat(
+                  telefoneController.text,
+                ), // TELEFONE opcional
         'ativo': true, // Usuário ativo por padrão
         'cep': removeCepFormat(
           cepController.text,
@@ -474,15 +529,16 @@ class _CadastroState extends State<Cadastro> {
           await showDialog<void>(
             context: context,
             barrierDismissible: false,
-            builder: (_) => CustomPopup(
-              title: "Sucesso!",
-              message: "Cadastro realizado com sucesso!",
-              type: PopupType.success,
-              onConfirm: () {
-                Navigator.of(context).pop();
-                Navigator.pushReplacementNamed(context, '/login');
-              },
-            ),
+            builder:
+                (_) => CustomPopup(
+                  title: "Sucesso!",
+                  message: "Cadastro realizado com sucesso!",
+                  type: PopupType.success,
+                  onConfirm: () {
+                    Navigator.of(context).pop();
+                    Navigator.pushReplacementNamed(context, '/login');
+                  },
+                ),
           );
         }
       } else {
@@ -492,12 +548,13 @@ class _CadastroState extends State<Cadastro> {
           await showDialog<void>(
             context: context,
             barrierDismissible: false,
-            builder: (_) => CustomPopup(
-              title: "Erro!",
-              message: erro,
-              type: PopupType.error,
-              onConfirm: () => Navigator.of(context).pop(),
-            ),
+            builder:
+                (_) => CustomPopup(
+                  title: "Erro!",
+                  message: erro,
+                  type: PopupType.error,
+                  onConfirm: () => Navigator.of(context).pop(),
+                ),
           );
         }
       }
@@ -585,7 +642,18 @@ class _CadastroState extends State<Cadastro> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const SizedBox(height: 4),
-                    Text('Nome completo', style: labelStyle),
+                    RichText(
+                      text: TextSpan(
+                        text: 'Nome completo',
+                        style: labelStyle,
+                        children: const [
+                          TextSpan(
+                            text: ' *',
+                            style: TextStyle(color: Colors.red),
+                          ),
+                        ],
+                      ),
+                    ),
                     const SizedBox(height: 8),
                     Center(
                       child: SizedBox(
@@ -601,35 +669,18 @@ class _CadastroState extends State<Cadastro> {
                       ),
                     ),
                     const SizedBox(height: fieldSpacing),
-                    Text('CPF', style: labelStyle),
-                    const SizedBox(height: 8),
-                    Center(
-                      child: SizedBox(
-                        width: 400,
-                        child: TextField(
-                          controller: cpfController,
-                          style: inputStyle,
-                          keyboardType: TextInputType.number,
-                          inputFormatters: [CpfInputFormatter()],
-                          onChanged: (value) {
-                            final cpfLimpo = value.replaceAll(RegExp(r'[^0-9]'), '');
-                            if (cpfLimpo.length >= 11) {
-                              _validarCpf();
-                            } else if (cpfLimpo.isNotEmpty) {
-                              setState(() => _cpfErro = 'CPF deve ter 11 dígitos');
-                            } else {
-                              setState(() => _cpfErro = null);
-                            }
-                          },
-                          decoration: fieldDecoration(
-                            '___.___.___-__',
-                            erro: _cpfErro,
+                    RichText(
+                      text: TextSpan(
+                        text: 'E-mail',
+                        style: labelStyle,
+                        children: const [
+                          TextSpan(
+                            text: ' *',
+                            style: TextStyle(color: Colors.red),
                           ),
-                        ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: fieldSpacing),
-                    Text('E-mail', style: labelStyle),
                     const SizedBox(height: 8),
                     Center(
                       child: SizedBox(
@@ -653,7 +704,69 @@ class _CadastroState extends State<Cadastro> {
                       ),
                     ),
                     const SizedBox(height: fieldSpacing),
-                    Text('Senha', style: labelStyle),
+                    Text('Telefone', style: labelStyle),
+                    const SizedBox(height: 8),
+                    Center(
+                      child: SizedBox(
+                        width: 400,
+                        child: TextField(
+                          controller: telefoneController,
+                          style: inputStyle,
+                          keyboardType: TextInputType.phone,
+                          inputFormatters: [TelefoneInputFormatter()],
+                          decoration: fieldDecoration(
+                            '(00) 00000-0000',
+                            erro: _telefoneErro,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: fieldSpacing),
+                    Text('CPF', style: labelStyle),
+                    const SizedBox(height: 8),
+                    Center(
+                      child: SizedBox(
+                        width: 400,
+                        child: TextField(
+                          controller: cpfController,
+                          style: inputStyle,
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [CpfInputFormatter()],
+                          onChanged: (value) {
+                            final cpfLimpo = value.replaceAll(
+                              RegExp(r'[^0-9]'),
+                              '',
+                            );
+                            if (cpfLimpo.length >= 11) {
+                              _validarCpf();
+                            } else if (cpfLimpo.isNotEmpty) {
+                              setState(
+                                () => _cpfErro = 'CPF deve ter 11 dígitos',
+                              );
+                            } else {
+                              setState(() => _cpfErro = null);
+                            }
+                          },
+                          decoration: fieldDecoration(
+                            '___.___.___-__',
+                            erro: _cpfErro,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: fieldSpacing),
+                    RichText(
+                      text: TextSpan(
+                        text: 'Senha',
+                        style: labelStyle,
+                        children: const [
+                          TextSpan(
+                            text: ' *',
+                            style: TextStyle(color: Colors.red),
+                          ),
+                        ],
+                      ),
+                    ),
                     const SizedBox(height: 8),
                     Center(
                       child: SizedBox(
@@ -693,7 +806,18 @@ class _CadastroState extends State<Cadastro> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const SizedBox(height: 4),
-                    Text('CEP', style: labelStyle),
+                    RichText(
+                      text: TextSpan(
+                        text: 'CEP',
+                        style: labelStyle,
+                        children: const [
+                          TextSpan(
+                            text: ' *',
+                            style: TextStyle(color: Colors.red),
+                          ),
+                        ],
+                      ),
+                    ),
                     const SizedBox(height: 8),
                     Center(
                       child: SizedBox(
@@ -704,7 +828,10 @@ class _CadastroState extends State<Cadastro> {
                           keyboardType: TextInputType.number,
                           inputFormatters: [CepInputFormatter()],
                           onChanged: (value) {
-                            final cepLimpo = value.replaceAll(RegExp(r'[^0-9]'), '');
+                            final cepLimpo = value.replaceAll(
+                              RegExp(r'[^0-9]'),
+                              '',
+                            );
                             if (cepLimpo.length >= 8) {
                               _buscarCep();
                             } else if (cepLimpo.isNotEmpty) {
@@ -727,7 +854,18 @@ class _CadastroState extends State<Cadastro> {
                       ),
                     ),
                     const SizedBox(height: fieldSpacing),
-                    Text('Estado', style: labelStyle),
+                    RichText(
+                      text: TextSpan(
+                        text: 'Estado',
+                        style: labelStyle,
+                        children: const [
+                          TextSpan(
+                            text: ' *',
+                            style: TextStyle(color: Colors.red),
+                          ),
+                        ],
+                      ),
+                    ),
                     const SizedBox(height: 8),
                     Center(
                       child: SizedBox(
@@ -743,7 +881,18 @@ class _CadastroState extends State<Cadastro> {
                       ),
                     ),
                     const SizedBox(height: fieldSpacing),
-                    Text('Cidade', style: labelStyle),
+                    RichText(
+                      text: TextSpan(
+                        text: 'Cidade',
+                        style: labelStyle,
+                        children: const [
+                          TextSpan(
+                            text: ' *',
+                            style: TextStyle(color: Colors.red),
+                          ),
+                        ],
+                      ),
+                    ),
                     const SizedBox(height: 8),
                     Center(
                       child: SizedBox(
@@ -759,7 +908,18 @@ class _CadastroState extends State<Cadastro> {
                       ),
                     ),
                     const SizedBox(height: fieldSpacing),
-                    Text('Bairro', style: labelStyle),
+                    RichText(
+                      text: TextSpan(
+                        text: 'Bairro',
+                        style: labelStyle,
+                        children: const [
+                          TextSpan(
+                            text: ' *',
+                            style: TextStyle(color: Colors.red),
+                          ),
+                        ],
+                      ),
+                    ),
                     const SizedBox(height: 8),
                     Center(
                       child: SizedBox(
@@ -775,7 +935,18 @@ class _CadastroState extends State<Cadastro> {
                       ),
                     ),
                     const SizedBox(height: fieldSpacing),
-                    Text('Logradouro', style: labelStyle),
+                    RichText(
+                      text: TextSpan(
+                        text: 'Logradouro',
+                        style: labelStyle,
+                        children: const [
+                          TextSpan(
+                            text: ' *',
+                            style: TextStyle(color: Colors.red),
+                          ),
+                        ],
+                      ),
+                    ),
                     const SizedBox(height: 8),
                     Center(
                       child: SizedBox(
@@ -791,7 +962,18 @@ class _CadastroState extends State<Cadastro> {
                       ),
                     ),
                     const SizedBox(height: fieldSpacing),
-                    Text('Número', style: labelStyle),
+                    RichText(
+                      text: TextSpan(
+                        text: 'Número',
+                        style: labelStyle,
+                        children: const [
+                          TextSpan(
+                            text: ' *',
+                            style: TextStyle(color: Colors.red),
+                          ),
+                        ],
+                      ),
+                    ),
                     const SizedBox(height: 8),
                     Center(
                       child: SizedBox(
@@ -800,7 +982,9 @@ class _CadastroState extends State<Cadastro> {
                           controller: numeroController,
                           style: inputStyle,
                           keyboardType: TextInputType.number,
-                          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                          ],
                           decoration: fieldDecoration(
                             'Digite o número',
                             erro: _numeroErro,
