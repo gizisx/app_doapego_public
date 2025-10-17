@@ -95,9 +95,8 @@ class _TermosState extends State<Termos> {
                 ],
               ),
             ),
-            SizedBox(height: scaleWidth(32)),
 
-            SizedBox(height: scaleWidth(24)),
+            SizedBox(height: scaleWidth(48)),
 
             Container(
               width: double.infinity,

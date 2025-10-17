@@ -412,7 +412,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                       ),
                     ],
                   ),
-                  SizedBox(height: verticalSpacingLarge * 0.02),
+                  SizedBox(height: verticalSpacingLarge * 0.4),
                 ],
               ),
             ),

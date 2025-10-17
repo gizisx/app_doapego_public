@@ -203,6 +203,32 @@ class _CriarDoacaoPageState extends State<Doar> {
     }
   }
 
+  Future<void> _trocarFotoPrincipal() async {
+    final ImagePicker picker = ImagePicker();
+    final XFile? novaImagem = await picker.pickImage(
+      source: ImageSource.gallery,
+    );
+
+    if (novaImagem != null) {
+      setState(() {
+        imagemPrincipal = novaImagem;
+      });
+    }
+  }
+
+  Future<void> _trocarFotoExtra(int index) async {
+    final ImagePicker picker = ImagePicker();
+    final XFile? novaImagem = await picker.pickImage(
+      source: ImageSource.gallery,
+    );
+
+    if (novaImagem != null) {
+      setState(() {
+        fotosExtras[index] = novaImagem;
+      });
+    }
+  }
+
   void _tornarFotoPrincipal(int index) {
     setState(() {
       // Se já existe uma imagem principal, coloca ela no início das extras
@@ -572,9 +598,7 @@ class _CriarDoacaoPageState extends State<Doar> {
               border: Border.all(color: Colors.grey, width: 1.5),
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(
-                10.5,
-              ), // ✅ RAIO UM POUCO MENOR QUE A BORDA
+              borderRadius: BorderRadius.circular(10.5),
               child: FutureBuilder<Uint8List>(
                 future: foto.readAsBytes(),
                 builder: (context, snapshot) {
@@ -595,12 +619,12 @@ class _CriarDoacaoPageState extends State<Doar> {
             ),
           ),
 
-          // ✅ BOTÃO EDITAR (LÁPIS)
+          // ✅ BOTÃO EDITAR (LÁPIS) - AGORA COM FUNÇÃO DE TROCAR
           Positioned(
             top: 6,
             left: 6,
             child: GestureDetector(
-              onTap: onTap,
+              onTap: onTap, // ✅ AGORA USA A FUNÇÃO onTap QUE VAMOS CONFIGURAR
               child: Container(
                 width: 24,
                 height: 24,
@@ -778,28 +802,32 @@ class _CriarDoacaoPageState extends State<Doar> {
                                             ),
                                           ),
                                         ),
-                                        // ✅ LÁPIS NO QUADRADÃO TAMBÉM
+                                        // ✅ LÁPIS NO QUADRADÃO - AGORA COM FUNÇÃO DE TROCAR
                                         Positioned(
                                           top: 8,
                                           left: 8,
-                                          child: Container(
-                                            width: 28,
-                                            height: 28,
-                                            decoration: const BoxDecoration(
-                                              shape: BoxShape.circle,
-                                              color: Colors.white,
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: Colors.black26,
-                                                  blurRadius: 4,
-                                                  offset: Offset(0, 2),
-                                                ),
-                                              ],
-                                            ),
-                                            child: const Icon(
-                                              Icons.edit,
-                                              size: 16,
-                                              color: Colors.black,
+                                          child: GestureDetector(
+                                            onTap:
+                                                _trocarFotoPrincipal, // ✅ TROCA A FOTO PRINCIPAL
+                                            child: Container(
+                                              width: 28,
+                                              height: 28,
+                                              decoration: const BoxDecoration(
+                                                shape: BoxShape.circle,
+                                                color: Colors.white,
+                                                boxShadow: [
+                                                  BoxShadow(
+                                                    color: Colors.black26,
+                                                    blurRadius: 4,
+                                                    offset: Offset(0, 2),
+                                                  ),
+                                                ],
+                                              ),
+                                              child: const Icon(
+                                                Icons.edit,
+                                                size: 16,
+                                                color: Colors.black,
+                                              ),
                                             ),
                                           ),
                                         ),
@@ -849,24 +877,27 @@ class _CriarDoacaoPageState extends State<Doar> {
                         scrollDirection: Axis.horizontal,
                         child: Row(
                           children: [
-                            // ✅ IMAGEM PRINCIPAL SEMPRE COMO PRIMEIRA NOS QUADRADINHOS
+                            // ✅ IMAGEM PRINCIPAL - AGORA COM FUNÇÃO DE TROCAR
                             if (imagemPrincipal != null)
                               _buildFotoItem(
                                 imagemPrincipal!,
                                 isPrincipal: true,
                                 onTap:
-                                    _selecionarImagem, // ✅ Abre galeria para trocar a principal
+                                    _trocarFotoPrincipal, // ✅ TROCA A FOTO PRINCIPAL
                                 onRemove: _removerImagemPrincipal,
                               ),
 
-                            // ✅ FOTOS EXTRAS
+                            // ✅ FOTOS EXTRAS - AGORA COM FUNÇÃO DE TROCAR
                             ...fotosExtras.asMap().entries.map((entry) {
                               final index = entry.key;
                               final foto = entry.value;
                               return _buildFotoItem(
                                 foto,
                                 isPrincipal: false,
-                                onTap: () => _tornarFotoPrincipal(index),
+                                onTap:
+                                    () => _trocarFotoExtra(
+                                      index,
+                                    ), // ✅ TROCA A FOTO EXTRA
                                 onRemove: () => _removerFotoExtra(index),
                               );
                             }),
@@ -880,9 +911,7 @@ class _CriarDoacaoPageState extends State<Doar> {
                                 margin: const EdgeInsets.only(right: 12),
                                 decoration: BoxDecoration(
                                   color: Colors.white,
-                                  borderRadius: BorderRadius.circular(
-                                    12,
-                                  ), // ✅ MESMO RAIO DAS FOTOS
+                                  borderRadius: BorderRadius.circular(12),
                                   border: Border.all(
                                     color: Colors.grey,
                                     width: 1.5,
@@ -891,7 +920,7 @@ class _CriarDoacaoPageState extends State<Doar> {
                                 child: const Center(
                                   child: Icon(
                                     Icons.add,
-                                    size: 32,
+                                    size: 28,
                                     color: AppColors.cinzaClaro,
                                   ),
                                 ),
