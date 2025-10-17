@@ -113,34 +113,24 @@ class _VerDoacaoPageState extends State<VerDoacao> {
   }
 
   // 🔽 NOVO MÉTODO: Mostrar popup quando não pode editar
-  void _mostrarPopupNaoPodeEditar(String status) {
+  void _mostrarPopupNaoPodeEditar(String status, {bool isCancelar = false}) {
     String mensagem = '';
-    String titulo = '';
+    String titulo = 'Ops!';
 
-    switch (status) {
-      case 'COLETADA':
-        titulo = 'Doação concluída!';
-        mensagem = 'Esta doação foi coletada e não pode mais ser editada.';
-        break;
-      case 'APROVADA':
-        titulo = 'Doação concluída!';
-        mensagem = 'Esta doação foi aprovada e não pode mais ser editada.';
-        break;
-      case 'RECUSADA':
-        titulo = 'Doação recusada!';
-        mensagem = 'Esta doação foi recusada e não pode mais ser editada.';
-        break;
-      case 'PENDENTE':
-        titulo = 'Doação pendente!';
-        mensagem = 'Esta doação está pendente e não pode mais ser editada.';
-        break;
-      case 'CANCELADA':
-        titulo = 'Doação cancelada!';
-        mensagem = 'Esta doação foi cancelada e não pode mais ser editada.';
-        break;
-      default:
-        titulo = 'Edição não disponível!';
-        mensagem = 'Esta doação não pode ser editada no seu status atual.';
+    if (status == 'COLETADA' ||
+        status == 'APROVADA' ||
+        status == 'RECUSADA' ||
+        status == 'PENDENTE' ||
+        status == 'CANCELADA') {
+      mensagem =
+          isCancelar
+              ? "Esta doação não pode ser cancelada no seu status atual."
+              : "Esta doação não pode ser editada no seu status atual.";
+    } else {
+      mensagem =
+          isCancelar
+              ? "Esta doação não pode ser cancelada no seu status atual."
+              : "Esta doação não pode ser editada no seu status atual.";
     }
 
     showDialog(
@@ -150,7 +140,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
           (_) => CustomPopup(
             title: titulo,
             message: mensagem,
-            type: status == 'COLETADA' ? PopupType.success : PopupType.error,
+            type: PopupType.error,
             onConfirm: () => Navigator.of(context).pop(),
           ),
     );
@@ -159,7 +149,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
   // 🔽 MÉTODO ATUALIZADO: Agora verifica se pode editar antes de navegar
   Future<void> _navegarParaEdicao(DonationData donation) async {
     if (!_podeEditarDoacao(donation.status)) {
-      _mostrarPopupNaoPodeEditar(donation.status);
+      _mostrarPopupNaoPodeEditar(donation.status); // Para edição
       return;
     }
 
@@ -303,18 +293,10 @@ class _VerDoacaoPageState extends State<VerDoacao> {
   ) async {
     // 🔽 VERIFICA SE PODE CANCELAR (apenas análises e pendentes)
     if (statusAtual != 'ANALISE') {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder:
-            (_) => CustomPopup(
-              title: "Ops!",
-              message:
-                  "Esta doação não pode ser cancelada no seu status atual.",
-              type: PopupType.error,
-              onConfirm: () => Navigator.of(context).pop(),
-            ),
-      );
+      _mostrarPopupNaoPodeEditar(
+        statusAtual,
+        isCancelar: true,
+      ); // Para cancelamento
       return;
     }
 

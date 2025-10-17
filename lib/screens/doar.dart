@@ -174,6 +174,10 @@ class _CriarDoacaoPageState extends State<Doar> {
 
     if (imagem != null) {
       setState(() {
+        // Se já existe uma imagem principal, coloca ela no início das extras
+        if (imagemPrincipal != null) {
+          fotosExtras.insert(0, imagemPrincipal!);
+        }
         imagemPrincipal = imagem;
         imagemErro = null;
       });
@@ -188,24 +192,28 @@ class _CriarDoacaoPageState extends State<Doar> {
 
     if (novaImagem != null) {
       setState(() {
-        fotosExtras.add(novaImagem);
+        // Se não tem imagem principal, a primeira foto adicionada vira principal
+        if (imagemPrincipal == null) {
+          imagemPrincipal = novaImagem;
+        } else {
+          // Se já tem principal, adiciona nas extras
+          fotosExtras.add(novaImagem);
+        }
       });
     }
   }
 
   void _tornarFotoPrincipal(int index) {
-    if (index < fotosExtras.length) {
-      setState(() {
-        // Se já existe uma imagem principal, coloca ela nas extras
-        if (imagemPrincipal != null) {
-          fotosExtras.insert(0, imagemPrincipal!);
-        }
-        // Torna a foto selecionada como principal
-        imagemPrincipal = fotosExtras[index];
-        // Remove a foto das extras
-        fotosExtras.removeAt(index);
-      });
-    }
+    setState(() {
+      // Se já existe uma imagem principal, coloca ela no início das extras
+      if (imagemPrincipal != null) {
+        fotosExtras.insert(0, imagemPrincipal!);
+      }
+      // Torna a foto selecionada como principal
+      imagemPrincipal = fotosExtras[index];
+      // Remove a foto das extras
+      fotosExtras.removeAt(index);
+    });
   }
 
   void _removerImagemPrincipal() {
@@ -551,82 +559,84 @@ class _CriarDoacaoPageState extends State<Doar> {
     required VoidCallback onTap,
     required VoidCallback onRemove,
   }) {
-    return GestureDetector(
-      onTap: onTap,
+    return Container(
+      margin: const EdgeInsets.only(right: 12),
       child: Stack(
         children: [
+          // ✅ CONTAINER PRINCIPAL COM BORDA
           Container(
-            margin: const EdgeInsets.only(right: 12),
             width: 100,
             height: 100,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: isPrincipal ? AppColors.laranjaClaro : Colors.grey,
-                width: isPrincipal ? 3 : 1,
-              ),
+              border: Border.all(color: Colors.grey, width: 1.5),
             ),
-            child: FutureBuilder<Uint8List>(
-              future: foto.readAsBytes(),
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.done &&
-                    snapshot.hasData) {
-                  return ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Image.memory(snapshot.data!, fit: BoxFit.cover),
-                  );
-                } else {
-                  return const Center(
-                    child: CircularProgressIndicator(
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        AppColors.cinzaClaro,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(
+                10.5,
+              ), // ✅ RAIO UM POUCO MENOR QUE A BORDA
+              child: FutureBuilder<Uint8List>(
+                future: foto.readAsBytes(),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.done &&
+                      snapshot.hasData) {
+                    return Image.memory(snapshot.data!, fit: BoxFit.cover);
+                  } else {
+                    return const Center(
+                      child: CircularProgressIndicator(
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          AppColors.cinzaClaro,
+                        ),
                       ),
-                    ),
-                  );
-                }
-              },
+                    );
+                  }
+                },
+              ),
             ),
           ),
 
-          // Badge "Principal" se for a imagem principal
-          if (isPrincipal)
-            Positioned(
-              top: 4,
-              left: 4,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: AppColors.laranjaClaro,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: Text(
-                  'Principal',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ),
-
-          // Botão remover
+          // ✅ BOTÃO EDITAR (LÁPIS)
           Positioned(
-            top: 4,
-            right: 4,
+            top: 6,
+            left: 6,
             child: GestureDetector(
-              onTap: onRemove,
+              onTap: onTap,
               child: Container(
-                width: 20,
-                height: 20,
+                width: 24,
+                height: 24,
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
                   color: Colors.white,
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black26,
-                      blurRadius: 2,
-                      offset: Offset(0, 1),
+                      blurRadius: 3,
+                      offset: Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: const Icon(Icons.edit, size: 14, color: Colors.black),
+              ),
+            ),
+          ),
+
+          // ✅ BOTÃO REMOVER
+          Positioned(
+            top: 6,
+            right: 6,
+            child: GestureDetector(
+              onTap: onRemove,
+              child: Container(
+                width: 24,
+                height: 24,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black26,
+                      blurRadius: 3,
+                      offset: Offset(0, 2),
                     ),
                   ],
                 ),
@@ -719,34 +729,72 @@ class _CriarDoacaoPageState extends State<Doar> {
                             onTap: _selecionarImagem,
                             child:
                                 imagemPrincipal != null
-                                    ? Container(
-                                      width: 152,
-                                      height: 152,
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(16),
-                                        border: Border.all(
-                                          color: AppColors.cinzaClaro,
-                                          width: 2,
+                                    ? Stack(
+                                      children: [
+                                        Container(
+                                          width: 152,
+                                          height: 152,
+                                          decoration: BoxDecoration(
+                                            color: Colors.white,
+                                            borderRadius: BorderRadius.circular(
+                                              16,
+                                            ),
+                                            border: Border.all(
+                                              color: AppColors.cinzaClaro,
+                                              width: 2,
+                                            ),
+                                          ),
+                                          child: ClipRRect(
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
+                                            child: FutureBuilder<Uint8List>(
+                                              future:
+                                                  imagemPrincipal
+                                                      ?.readAsBytes(),
+                                              builder: (context, snapshot) {
+                                                if (snapshot.connectionState !=
+                                                    ConnectionState.done) {
+                                                  return const CircularProgressIndicator();
+                                                }
+                                                if (!snapshot.hasData) {
+                                                  return const Icon(
+                                                    Icons.error,
+                                                  );
+                                                }
+                                                return Image.memory(
+                                                  snapshot.data!,
+                                                );
+                                              },
+                                            ),
+                                          ),
                                         ),
-                                      ),
-                                      child: ClipRRect(
-                                        borderRadius: BorderRadius.circular(12),
-                                        child: FutureBuilder<Uint8List>(
-                                          future:
-                                              imagemPrincipal?.readAsBytes(),
-                                          builder: (context, snapshot) {
-                                            if (snapshot.connectionState !=
-                                                ConnectionState.done) {
-                                              return const CircularProgressIndicator();
-                                            }
-                                            if (!snapshot.hasData) {
-                                              return const Icon(Icons.error);
-                                            }
-                                            return Image.memory(snapshot.data!);
-                                          },
+                                        // ✅ LÁPIS NO QUADRADÃO TAMBÉM
+                                        Positioned(
+                                          top: 8,
+                                          left: 8,
+                                          child: Container(
+                                            width: 28,
+                                            height: 28,
+                                            decoration: const BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              color: Colors.white,
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: Colors.black26,
+                                                  blurRadius: 4,
+                                                  offset: Offset(0, 2),
+                                                ),
+                                              ],
+                                            ),
+                                            child: const Icon(
+                                              Icons.edit,
+                                              size: 16,
+                                              color: Colors.black,
+                                            ),
+                                          ),
                                         ),
-                                      ),
+                                      ],
                                     )
                                     : DottedBorder(
                                       color: Colors.grey.shade400,
@@ -792,19 +840,17 @@ class _CriarDoacaoPageState extends State<Doar> {
                         scrollDirection: Axis.horizontal,
                         child: Row(
                           children: [
-                            // Imagem principal (se existir)
+                            // ✅ IMAGEM PRINCIPAL SEMPRE COMO PRIMEIRA NOS QUADRADINHOS
                             if (imagemPrincipal != null)
                               _buildFotoItem(
                                 imagemPrincipal!,
                                 isPrincipal: true,
                                 onTap:
-                                    () => _tornarFotoPrincipal(
-                                      0,
-                                    ), // Permite clicar na principal também se quiser
+                                    _selecionarImagem, // ✅ Abre galeria para trocar a principal
                                 onRemove: _removerImagemPrincipal,
                               ),
 
-                            // Fotos extras
+                            // ✅ FOTOS EXTRAS
                             ...fotosExtras.asMap().entries.map((entry) {
                               final index = entry.key;
                               final foto = entry.value;
@@ -820,12 +866,14 @@ class _CriarDoacaoPageState extends State<Doar> {
                             GestureDetector(
                               onTap: _adicionarMaisFotos,
                               child: Container(
-                                width: 80,
-                                height: 80,
+                                width: 100,
+                                height: 100,
                                 margin: const EdgeInsets.only(right: 12),
                                 decoration: BoxDecoration(
                                   color: Colors.white,
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(
+                                    12,
+                                  ), // ✅ MESMO RAIO DAS FOTOS
                                   border: Border.all(
                                     color: Colors.grey,
                                     width: 1.5,
@@ -834,7 +882,7 @@ class _CriarDoacaoPageState extends State<Doar> {
                                 child: const Center(
                                   child: Icon(
                                     Icons.add,
-                                    size: 28,
+                                    size: 32,
                                     color: AppColors.cinzaClaro,
                                   ),
                                 ),
