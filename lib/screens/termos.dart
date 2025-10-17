@@ -27,7 +27,9 @@ class _TermosState extends State<Termos> {
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
     final baseWidth = 375.0;
+    final verticalSpacing = screenHeight * 0.02;
 
     double scaleWidth(double size) {
       double scale = screenWidth / baseWidth;
@@ -37,57 +39,64 @@ class _TermosState extends State<Termos> {
 
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0, // sem sombra
-        toolbarHeight: scaleWidth(102),
-        leadingWidth: scaleWidth(72),
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_ios_new,
-            color: AppColors.cinzaEscuro3,
-            size: scaleWidth(24),
-          ),
-          onPressed: () {
-            Navigator.pushReplacementNamed(context, '/configuracoes');
-          },
-        ),
-        titleSpacing: 0,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(height: 0),
-            Text(
-              'DOAPEGO',
-              style: TextStyle(
-                fontFamily: 'Nunito',
-                fontSize: scaleWidth(24),
-                fontWeight: FontWeight.bold,
-                color: AppColors.amareloClaro,
-              ),
-            ),
-          ],
-        ),
-        centerTitle: true,
-      ),
       body: SingleChildScrollView(
         padding: EdgeInsets.symmetric(horizontal: scaleWidth(24)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // Espaçamento extra para evitar efeito de sombra no topo
-            SizedBox(height: scaleWidth(32)),
+            SizedBox(height: verticalSpacing * 2),
 
-            Text(
-              'Termos e condições\nde uso',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: screenWidth < 360 ? 24 : 32,
-                fontWeight: FontWeight.w700,
-                color: AppColors.verdeEscuro1,
+            // Header com altura suficiente para 3 linhas do título
+            Container(
+              height: 80, // Aumentei a altura para garantir que caibam 3 linhas
+              child: Stack(
+                children: [
+                  // Seta à esquerda
+                  Align(
+                    alignment: Alignment.topLeft,
+                    child: IconButton(
+                      icon: const Icon(
+                        Icons.arrow_back_ios_new,
+                        color: AppColors.cinzaEscuro3,
+                        size: 24,
+                      ),
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                    ),
+                  ),
+
+                  // Título centralizado com quebra automática de linhas
+                  Align(
+                    alignment: Alignment.center,
+                    child: Container(
+                      width:
+                          MediaQuery.of(context).size.width *
+                          0.75, // Limita a largura para forçar a quebra
+                      child: Text(
+                        'Termos e condição de uso',
+                        style: TextStyle(
+                          fontSize:
+                              screenWidth *
+                              0.08, // Mantém o tamanho original da fonte
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.verdeEscuro1,
+                          fontFamily: 'Poppins',
+                          height: 1.1, // Controla o espaçamento entre linhas
+                        ),
+                        textAlign: TextAlign.center,
+                        maxLines: 3, // Permite até 3 linhas
+                        overflow:
+                            TextOverflow
+                                .visible, // Garante que o texto não seja cortado
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
+            SizedBox(height: scaleWidth(32)),
+
             SizedBox(height: scaleWidth(24)),
 
             Container(

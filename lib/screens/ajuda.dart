@@ -63,67 +63,44 @@ class _AjudaPageState extends State<AjudaPage> {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
+    final verticalSpacing = screenHeight * 0.02;
     return Scaffold(
       backgroundColor: Colors.white,
-
-      // AppBar com sombra sutil
-      appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(100),
-        child: Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.0),
-                blurRadius: 6,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: AppBar(
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            toolbarHeight: 100,
-            leadingWidth: 72,
-            automaticallyImplyLeading: false,
-            leading: IconButton(
-              icon: const Icon(
-                Icons.arrow_back_ios_new,
-                color: AppColors.cinzaEscuro3,
-                size: 24,
-              ),
-              onPressed: () {
-                Navigator.pushReplacementNamed(context, '/configuracoes');
-              },
-            ),
-            titleSpacing: 0,
-            title: const Text(
-              'DOAPEGO',
-              style: TextStyle(
-                fontFamily: 'Nunito',
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: AppColors.amareloClaro,
-              ),
-            ),
-            centerTitle: true,
-          ),
-        ),
-      ),
 
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 24.0),
         child: Column(
           children: [
-            const SizedBox(height: 8),
-            Text(
-              'Ajuda',
-              style: TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: MediaQuery.of(context).size.width < 360 ? 24 : 32,
-                fontWeight: FontWeight.w700,
-                color: AppColors.verdeEscuro1,
-              ),
+            SizedBox(height: verticalSpacing * 2),
+            Stack(
+              children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: IconButton(
+                    icon: const Icon(
+                      Icons.arrow_back_ios_new,
+                      color: AppColors.cinzaEscuro3,
+                      size: 24,
+                    ),
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                  ),
+                ),
+                Center(
+                  child: Text(
+                    'Ajuda',
+                    style: TextStyle(
+                      fontSize: screenWidth * 0.08,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.verdeEscuro1,
+                      fontFamily: 'Poppins',
+                    ),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 40),
 

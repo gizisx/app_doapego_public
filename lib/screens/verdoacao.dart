@@ -366,6 +366,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
     final screenWidth = MediaQuery.of(context).size.width;
+    final isSmallScreen = screenWidth < 360;
 
     // --- AJUSTES DE RESPONSIVIDADE PARA ESPAÇAMENTO ---
     final horizontalPadding = (screenWidth * 0.04).clamp(16.0, 48.0);
@@ -394,7 +395,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
               padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
               child: Column(
                 children: [
-                  SizedBox(height: verticalSpacingLarge),
+                  SizedBox(height: verticalSpacingLarge * 0.4),
                   Stack(
                     children: [
                       Align(
@@ -409,20 +410,9 @@ class _VerDoacaoPageState extends State<VerDoacao> {
                           },
                         ),
                       ),
-                      Center(
-                        child: Text(
-                          'DOAPEGO',
-                          style: TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                            fontFamily: 'Nunito',
-                            color: AppColors.amareloClaro,
-                          ),
-                        ),
-                      ),
                     ],
                   ),
-                  SizedBox(height: verticalSpacingLarge * 1.5),
+                  SizedBox(height: verticalSpacingLarge * 0.02),
                 ],
               ),
             ),

@@ -665,6 +665,7 @@ class _CriarDoacaoPageState extends State<Doar> {
     final screenHeight = MediaQuery.of(context).size.height;
     final horizontalPadding = screenWidth * 0.04;
     final verticalSpacing = screenHeight * 0.02;
+    final isSmallScreen = screenWidth < 360;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -674,36 +675,44 @@ class _CriarDoacaoPageState extends State<Doar> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const SizedBox(height: 16),
-              Stack(
-                children: [
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: IconButton(
-                      icon: const Icon(
-                        Icons.arrow_back_ios_new,
-                        color: AppColors.cinzaEscuro3,
-                        size: 24,
-                      ),
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
-                    ),
-                  ),
-                  const Center(
-                    child: Text(
-                      'DOAPEGO',
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'Nunito',
-                        color: AppColors.amareloClaro,
+              // Header com Stack - igual ao seu exemplo de referência
+              SizedBox(
+                height: 60, // Altura adequada para o header
+                child: Stack(
+                  children: [
+                    // Botão de voltar alinhado à esquerda
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: IconButton(
+                        icon: const Icon(
+                          Icons.arrow_back_ios_new,
+                          color: AppColors.cinzaEscuro3,
+                          size: 24,
+                        ),
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
                       ),
                     ),
-                  ),
-                ],
+                    // Título centralizado
+                    Center(
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 8.0),
+                        child: Text(
+                          'Doação',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: isSmallScreen ? 24 : 32,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.verdeEscuro1,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 40),
+              const SizedBox(height: 12),
               Form(
                 key: _formKey,
                 child: Container(

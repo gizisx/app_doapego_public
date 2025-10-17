@@ -1529,30 +1529,18 @@ class _EditarDoacaoState extends State<EditarDoacao> {
                               },
                             ),
                           ),
-                          const Center(
+                          Center(
                             child: Text(
-                              'DOAPEGO',
+                              'Editar doação',
                               style: TextStyle(
-                                fontSize: 24,
+                                fontSize: screenWidth * 0.08,
                                 fontWeight: FontWeight.bold,
-                                fontFamily: 'Nunito',
-                                color: AppColors.amareloClaro,
+                                color: AppColors.verdeEscuro1,
+                                fontFamily: 'Poppins',
                               ),
                             ),
                           ),
                         ],
-                      ),
-                      SizedBox(height: verticalSpacing * 1.5),
-                      Center(
-                        child: Text(
-                          'Editar doação',
-                          style: TextStyle(
-                            fontSize: screenWidth * 0.08,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.verdeEscuro1,
-                            fontFamily: 'Poppins',
-                          ),
-                        ),
                       ),
                       SizedBox(height: verticalSpacing * 3),
 

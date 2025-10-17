@@ -129,55 +129,11 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
     final isSmallScreen = screenWidth < 360;
+    final verticalSpacing = screenHeight * 0.02;
 
     return Scaffold(
       backgroundColor: Colors.white,
-      
-      // AppBar com sombra sutil
-      appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(100),
-        child: Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.0),
-                blurRadius: 6,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: AppBar(
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            toolbarHeight: 100,
-            leadingWidth: 72,
-            automaticallyImplyLeading: false,
-            leading: IconButton(
-              icon: const Icon(
-                Icons.arrow_back_ios_new,
-                color: AppColors.cinzaEscuro3,
-                size: 24,
-              ),
-              onPressed: () {
-                Navigator.pushReplacementNamed(context, '/meuperfil');
-              },
-            ),
-            titleSpacing: 0,
-            title: const Text(
-              'DOAPEGO',
-              style: TextStyle(
-                fontFamily: 'Nunito',
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: AppColors.amareloClaro,
-              ),
-            ),
-            centerTitle: true,
-          ),
-        ),
-      ),
-      
+
       body: SafeArea(
         // Usar SingleChildScrollView para garantir que o conteúdo seja rolável em telas pequenas.
         child: SingleChildScrollView(
@@ -190,22 +146,34 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
               child: Column(
                 children: [
                   // Header
-                  Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: isSmallScreen ? 8 : 16,
-                    ),
-                    child: Center(
-                      child: Text(
-                        'Configurações',
-                        style: TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: isSmallScreen ? 24 : 32,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.verdeEscuro1,
+                  SizedBox(height: verticalSpacing * 2),
+                  Stack(
+                    children: [
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: IconButton(
+                          icon: const Icon(
+                            Icons.arrow_back_ios_new,
+                            color: AppColors.cinzaEscuro3,
+                            size: 24,
+                          ),
+                          onPressed: () {
+                            Navigator.pop(context);
+                          },
                         ),
                       ),
-                    ),
+                      Center(
+                        child: Text(
+                          'Configurações',
+                          style: TextStyle(
+                            fontSize: screenWidth * 0.08,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.verdeEscuro1,
+                            fontFamily: 'Poppins',
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 48),
                   // Botões de configuração
