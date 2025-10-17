@@ -126,6 +126,13 @@ class DoapegoApp extends StatelessWidget {
           );
         }
 
+        if (settings.name == '/novasenha') {
+          return MaterialPageRoute(
+            builder: (context) => const NovaSenhaPage(),
+            settings: settings, // Passa os argumentos para a página
+          );
+        }
+
         if (settings.name == '/editarDoacao') {
           final args =
               settings.arguments as Map<String, dynamic>?; // pega os argumentos
@@ -150,7 +157,6 @@ class DoapegoApp extends StatelessWidget {
           '/termos': (context) => const Termos(),
           '/doar': (context) => const Doar(),
           '/recuperarsenha': (context) => RecuperacaoSenhaPage(),
-          '/novasenha': (context) => NovaSenhaPage(),
           '/ajuda': (context) => AjudaPage(),
           '/home': (context) => Home(),
           '/minhasdoacoes': (context) => MinhasDoacoes(),

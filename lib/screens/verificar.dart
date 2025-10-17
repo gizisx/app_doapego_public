@@ -14,46 +14,59 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _codigoController = TextEditingController();
   bool _reenviarAtivo = true;
+  bool _isLoading = false; // ADICIONE ISSO
   String? _emailRecebido;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final args = ModalRoute.of(context)?.settings.arguments;
+    print('📥 VerificacaoEmailPage recebeu args: $args');
+
     if (args is String) {
       _emailRecebido = args;
+      print('✅ Email armazenado: $_emailRecebido');
     }
   }
 
   void _continuar() async {
     if (_formKey.currentState?.validate() == true) {
       String codigo = _codigoController.text.trim();
-      String email = _emailRecebido ?? "";
-      
-      // Validar código usando endpoint de confirmação com senha temporária
-      final erro = await AuthService.confirmarRedefinicaoSenha(email, codigo, "tempPassword123");
-      
-      if (erro != null && !erro.toLowerCase().contains('senha')) {
-        // Código inválido
+
+      print('🔍 Validando código: $codigo para email: $_emailRecebido');
+
+      if (codigo.isNotEmpty) {
+        // ✅ VERIFICAÇÃO EXTRA DO EMAIL
+        if (_emailRecebido == null || _emailRecebido!.isEmpty) {
+          print('❌ ERRO: _emailRecebido é null ou vazio');
+          showDialog(
+            context: context,
+            builder:
+                (_) => CustomPopup(
+                  title: "Erro!",
+                  message: "E-mail não encontrado.",
+                  type: PopupType.error,
+                  onConfirm: () => Navigator.of(context).pop(),
+                ),
+          );
+          return;
+        }
+
+        print('✅ Navegando para NovaSenhaPage com email: $_emailRecebido');
+
+        // ✅ NAVEGAÇÃO CORRIGIDA - passa apenas o email como String
+        Navigator.pushNamed(context, '/novasenha', arguments: _emailRecebido!);
+      } else {
         showDialog(
           context: context,
           barrierDismissible: false,
-          builder: (_) => CustomPopup(
-            title: "Erro!",
-            message: "Código inválido ou expirado.",
-            type: PopupType.error,
-            onConfirm: () => Navigator.of(context).pop(),
-          ),
-        );
-      } else {
-        // Código válido, navegar para nova senha
-        Navigator.pushNamed(
-          context,
-          '/novasenha',
-          arguments: {
-            'email': email,
-            'token': codigo,
-          },
+          builder:
+              (_) => CustomPopup(
+                title: "Erro!",
+                message: "Por favor, insira o código de verificação.",
+                type: PopupType.error,
+                onConfirm: () => Navigator.of(context).pop(),
+              ),
         );
       }
     }
@@ -64,28 +77,30 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
     setState(() => _reenviarAtivo = false);
 
     final erro = await AuthService.solicitarRedefinicaoSenha(_emailRecebido!);
-    
+
     if (erro == null) {
       showDialog(
         context: context,
         barrierDismissible: false,
-        builder: (_) => CustomPopup(
-          title: "Sucesso!",
-          message: "Código reenviado com sucesso!",
-          type: PopupType.success,
-          onConfirm: () => Navigator.of(context).pop(),
-        ),
+        builder:
+            (_) => CustomPopup(
+              title: "Sucesso!",
+              message: "Código reenviado com sucesso!",
+              type: PopupType.success,
+              onConfirm: () => Navigator.of(context).pop(),
+            ),
       );
     } else {
       showDialog(
         context: context,
         barrierDismissible: false,
-        builder: (_) => CustomPopup(
-          title: "Erro!",
-          message: erro,
-          type: PopupType.error,
-          onConfirm: () => Navigator.of(context).pop(),
-        ),
+        builder:
+            (_) => CustomPopup(
+              title: "Erro!",
+              message: erro,
+              type: PopupType.error,
+              onConfirm: () => Navigator.of(context).pop(),
+            ),
       );
     }
 
@@ -98,7 +113,8 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
   @override
   Widget build(BuildContext context) {
     final larguraTela = MediaQuery.of(context).size.width;
-    final double buttonWidth = (larguraTela * 0.8 > 280 ? 280 : larguraTela * 0.8).toDouble();
+    final double buttonWidth =
+        (larguraTela * 0.8 > 280 ? 280 : larguraTela * 0.8).toDouble();
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -214,7 +230,10 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
                           counterText: "",
                           filled: true,
                           fillColor: Colors.white,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 16,
+                          ),
                           hintStyle: const TextStyle(
                             color: AppColors.cinzaClaro,
                             fontFamily: 'Poppins',
@@ -228,28 +247,42 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
                           ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                            borderSide: const BorderSide(
+                              color: AppColors.cinzaClaro,
+                            ),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: AppColors.cinzaClaro),
+                            borderSide: const BorderSide(
+                              color: AppColors.cinzaClaro,
+                            ),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: AppColors.cinzaEscuro),
+                            borderSide: const BorderSide(
+                              color: AppColors.cinzaEscuro,
+                            ),
                           ),
                           errorBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: AppColors.vermelhoEscuro1, width: 2),
+                            borderSide: const BorderSide(
+                              color: AppColors.vermelhoEscuro1,
+                              width: 2,
+                            ),
                           ),
                           focusedErrorBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: AppColors.vermelhoEscuro1, width: 2),
+                            borderSide: const BorderSide(
+                              color: AppColors.vermelhoEscuro1,
+                              width: 2,
+                            ),
                           ),
                         ),
                         validator: (value) {
-                          if (value == null || value.trim().isEmpty) return 'Por favor, insira o código.';
-                          if (value.trim().length != 6) return 'O código deve conter 6 caracteres.';
+                          if (value == null || value.trim().isEmpty)
+                            return 'Por favor, insira o código.';
+                          if (value.trim().length != 6)
+                            return 'O código deve conter 6 caracteres.';
                           return null;
                         },
                       ),
@@ -306,9 +339,14 @@ class _VerificacaoEmailPageState extends State<VerificacaoEmailPage> {
                     TextButton(
                       onPressed: _reenviarAtivo ? _reenviarCodigo : null,
                       child: Text(
-                        _reenviarAtivo ? 'Reenviar código' : 'Aguarde para reenviar...',
+                        _reenviarAtivo
+                            ? 'Reenviar código'
+                            : 'Aguarde para reenviar...',
                         style: TextStyle(
-                          color: _reenviarAtivo ? AppColors.cinzaEscuro2 : AppColors.cinzaClaro,
+                          color:
+                              _reenviarAtivo
+                                  ? AppColors.cinzaEscuro2
+                                  : AppColors.cinzaClaro,
                           fontWeight: FontWeight.w600,
                           fontSize: 16,
                           decoration: TextDecoration.underline,

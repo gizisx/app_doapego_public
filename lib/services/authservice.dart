@@ -65,7 +65,7 @@ class AuthService {
   static Future<String?> getUserEmail() async {
     final token = await getToken();
     if (token == null) return null;
-    
+
     try {
       final decoded = JwtDecoder.decode(token);
       return decoded['email'] as String?;
@@ -92,24 +92,20 @@ class AuthService {
       debugPrint('=== REDEFINIÇÃO SENHA DEBUG ===');
       debugPrint('URL: $baseUrl/redefinir-senha/solicitar');
       debugPrint('Email: $email');
-      debugPrint('Body: ${jsonEncode({'email': email, 'tipoUsuario': 'USUARIO'})}');
-      debugPrint('Headers: Content-Type: application/json');
-      
+
       final response = await http.post(
         Uri.parse('$baseUrl/redefinir-senha/solicitar'),
         headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'email': email,
-          'tipoUsuario': 'USUARIO'
-        }),
+        body: jsonEncode({'email': email, 'tipoUsuario': 'USUARIO'}),
       );
 
       debugPrint('Status Code: ${response.statusCode}');
       debugPrint('Response Body: ${response.body}');
       debugPrint('=== FIM DEBUG ===');
 
-      if (response.statusCode == 200) {
-        return null; // Sucesso
+      // ✅ ACEITA MÚLTIPLOS CÓDIGOS DE SUCESSO
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        return null; // Sucesso - qualquer código 2xx
       } else if (response.statusCode == 404) {
         return 'E-mail não encontrado.';
       } else if (response.statusCode == 500) {
@@ -121,7 +117,17 @@ class AuthService {
           return 'Erro interno do servidor. Tente novamente.';
         }
       } else {
-        return 'Erro ao solicitar redefinição de senha.';
+        // ✅ MELHOR TRATAMENTO PARA OUTROS STATUS CODES
+        try {
+          final errorData = jsonDecode(response.body);
+          final detail =
+              errorData['detail'] ??
+              errorData['message'] ??
+              'Erro ao solicitar redefinição de senha.';
+          return detail;
+        } catch (e) {
+          return 'Erro inesperado. Status: ${response.statusCode}';
+        }
       }
     } catch (e) {
       debugPrint('Erro na requisição: $e');
@@ -130,7 +136,11 @@ class AuthService {
   }
 
   // Confirmar redefinição de senha
-  static Future<String?> confirmarRedefinicaoSenha(String email, String token, String novaSenha) async {
+  static Future<String?> confirmarRedefinicaoSenha(
+    String email,
+    String token,
+    String novaSenha,
+  ) async {
     try {
       final response = await http.post(
         Uri.parse('$baseUrl/redefinir-senha/confirmar'),
@@ -139,11 +149,11 @@ class AuthService {
           'email': email,
           'token': token,
           'novaSenha': novaSenha,
-          'tipoUsuario': 'USUARIO'
+          'tipoUsuario': 'USUARIO',
         }),
       );
 
-      if (response.statusCode == 200) {
+      if (response.statusCode >= 200 && response.statusCode < 300) {
         return null; // Sucesso
       } else {
         return 'Token inválido ou expirado.';

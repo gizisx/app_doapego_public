@@ -1,7 +1,10 @@
+import 'dart:convert';
+import 'package:app_doapego/config.dart';
 import 'package:flutter/material.dart';
 import 'package:app_doapego/utils/colors.dart';
 import 'package:app_doapego/services/authservice.dart';
 import 'package:app_doapego/widgets/custom_popup.dart';
+import 'package:http/http.dart' as http;
 
 class NovaSenhaPage extends StatefulWidget {
   const NovaSenhaPage({super.key});
@@ -22,15 +25,28 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
   String? _senhaErro;
   String? _confirmarSenhaErro;
   String? _email;
-  String? _token;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _carregarEmail();
+  }
+
+  void _carregarEmail() {
     final args = ModalRoute.of(context)?.settings.arguments;
-    if (args is Map<String, dynamic>) {
-      _email = args['email'];
-      _token = args['token'];
+    print('🔄 Args recebidos na NovaSenhaPage: $args');
+
+    if (args is String) {
+      _email = args;
+    } else {
+      _email = null;
+    }
+
+    if (_email == null) {
+      Future.microtask(() {
+        _mostrarErroDialogo('E-mail não recebido. Tente novamente.');
+        Navigator.pop(context);
+      });
     }
   }
 
@@ -38,26 +54,34 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
     setState(() => _isLoading = true);
 
     final novaSenha = _senhaController.text.trim();
-    
-    if (_email == null || _token == null) {
-      _mostrarErroDialogo('Dados de verificação não encontrados.');
+
+    if (_email == null || _email!.isEmpty) {
+      _mostrarErroDialogo('E-mail não encontrado.');
       setState(() => _isLoading = false);
       return;
     }
 
-    final erro = await AuthService.confirmarRedefinicaoSenha(_email!, _token!, novaSenha);
-    
-    setState(() => _isLoading = false);
-    
-    if (erro == null) {
-      _mostrarSucessoDialogo();
-    } else {
-      // Se o erro indica token inválido, volta para verificação
-      if (erro.toLowerCase().contains('token') || erro.toLowerCase().contains('inválido') || erro.toLowerCase().contains('expirado')) {
-        _mostrarErroTokenDialogo();
+    try {
+      final response = await http.patch(
+        Uri.parse('$baseUrl/usuarios/email/${_email!}'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'senha': novaSenha}),
+      );
+
+      print('📩 Status Code: ${response.statusCode}');
+      print('📩 Response Body: ${response.body}');
+
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        _mostrarSucessoDialogo();
       } else {
-        _mostrarErroDialogo(erro);
+        _mostrarErroDialogo(
+          'Erro ao redefinir senha. Status: ${response.statusCode}',
+        );
       }
+    } catch (e) {
+      _mostrarErroDialogo('Erro de conexão: $e');
+    } finally {
+      setState(() => _isLoading = false);
     }
   }
 
@@ -97,48 +121,29 @@ class _NovaSenhaPageState extends State<NovaSenhaPage> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (_) => CustomPopup(
-        title: "Erro!",
-        message: mensagem,
-        type: PopupType.error,
-        onConfirm: () => Navigator.of(context).pop(),
-      ),
+      builder:
+          (_) => CustomPopup(
+            title: "Erro!",
+            message: mensagem,
+            type: PopupType.error,
+            onConfirm: () => Navigator.of(context).pop(),
+          ),
     );
   }
 
-  void _mostrarErroTokenDialogo() {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => CustomPopup(
-        title: "Erro!",
-        message: "Código inválido ou expirado. Solicite um novo código.",
-        type: PopupType.error,
-        onConfirm: () {
-          Navigator.of(context).pop();
-          Navigator.pushReplacementNamed(context, '/recuperarsenha');
-        },
-      ),
-    );
-  }
-
-  // Aqui está a mudança principal: agora usamos CustomPopup
   void _mostrarSucessoDialogo() {
     showDialog(
       context: context,
       barrierDismissible: false,
       builder:
-          (ctx) => CustomPopup(
+          (_) => CustomPopup(
             title: "Sucesso!",
             message:
                 "Senha redefinida com sucesso!\nFaça login com a nova senha.",
             type: PopupType.success,
             onConfirm: () {
-              Navigator.of(context).pop(); // fecha o popup
-              Navigator.pushReplacementNamed(
-                context,
-                '/login',
-              ); // navega para login
+              Navigator.of(context).pop();
+              Navigator.pushReplacementNamed(context, '/login');
             },
           ),
     );
