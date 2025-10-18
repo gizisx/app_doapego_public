@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:async';
 import 'package:app_doapego/config.dart';
 import 'package:flutter/material.dart';
 import 'package:app_doapego/utils/colors.dart';
@@ -8,7 +9,6 @@ import 'package:http/http.dart' as http;
 
 class VerificarENovaSenhaPage extends StatefulWidget {
   const VerificarENovaSenhaPage({super.key});
-
   @override
   _VerificarENovaSenhaPageState createState() =>
       _VerificarENovaSenhaPageState();
@@ -31,16 +31,48 @@ class _VerificarENovaSenhaPageState extends State<VerificarENovaSenhaPage> {
   String? _senhaErro;
   String? _confirmarSenhaErro;
 
+  int _timerSegundos = 30;
+  late Timer _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _iniciarTimer();
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
+  void _iniciarTimer() {
+    _timer = Timer.periodic(Duration(seconds: 1), (timer) {
+      if (_timerSegundos > 0) {
+        setState(() {
+          _timerSegundos--;
+        });
+      } else {
+        setState(() {
+          _reenviarAtivo = true;
+        });
+        timer.cancel();
+      }
+    });
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final args = ModalRoute.of(context)?.settings.arguments;
     if (args is String) {
       _emailRecebido = args;
+      debugPrint('Email recebido na página de verificação: $_emailRecebido');
     }
   }
 
   Future<void> _redefinirSenha() async {
+    // Reset dos erros
     setState(() {
       _codigoErro = null;
       _senhaErro = null;
@@ -57,15 +89,15 @@ class _VerificarENovaSenhaPageState extends State<VerificarENovaSenhaPage> {
       return;
     }
     if (codigo.length != 6) {
-      setState(() => _codigoErro = 'O código deve conter 6 caracteres.');
+      setState(() => _codigoErro = 'O código deve conter 6 dígitos.');
       return;
     }
     if (senha.isEmpty) {
       setState(() => _senhaErro = 'Por favor, insira a senha.');
       return;
     }
-    if (senha.length < 6 || senha.length > 20) {
-      setState(() => _senhaErro = 'A senha deve ter entre 6 e 20 caracteres.');
+    if (senha.length < 6) {
+      setState(() => _senhaErro = 'A senha deve ter no mínimo 6 caracteres.');
       return;
     }
     if (confirmar.isEmpty) {
@@ -88,91 +120,88 @@ class _VerificarENovaSenhaPageState extends State<VerificarENovaSenhaPage> {
     setState(() => _isLoading = true);
 
     try {
-      final response = await http.patch(
-        Uri.parse('$baseUrl/usuarios/email/${_emailRecebido!}'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'senha': senha, 'codigo': codigo}),
+      // ✅ CHAMADA CORRETA - usando o AuthService
+      final erro = await AuthService.confirmarRedefinicaoSenha(
+        _emailRecebido!,
+        codigo,
+        senha,
       );
 
-      if (response.statusCode >= 200 && response.statusCode < 300) {
+      if (erro == null) {
+        // ✅ SUCESSO - mostra mensagem e vai para login
         _mostrarSucessoDialogo();
-      } else if (response.statusCode == 400) {
-        setState(() => _codigoErro = 'Código inválido.');
       } else {
-        _mostrarErroDialogo('Erro ao redefinir senha. Tente novamente.');
+        // ❌ ERRO - mostra a mensagem que vem do AuthService
+        setState(() => _codigoErro = erro);
       }
     } catch (e) {
+      debugPrint('Erro ao redefinir senha: $e');
       _mostrarErroDialogo('Erro de conexão. Tente novamente.');
     } finally {
       setState(() => _isLoading = false);
     }
   }
 
+  // ✅ MÉTODO CORRIGIDO - para reenviar código
   Future<void> _reenviarCodigo() async {
     if (!_reenviarAtivo || _emailRecebido == null) return;
-    setState(() => _reenviarAtivo = false);
+
+    setState(() {
+      _reenviarAtivo = false;
+      _timerSegundos = 30;
+    });
+
+    _iniciarTimer();
 
     final erro = await AuthService.solicitarRedefinicaoSenha(_emailRecebido!);
 
     if (erro == null) {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder:
-            (_) => CustomPopup(
-              title: "Sucesso!",
-              message: "Código reenviado com sucesso!",
-              type: PopupType.success,
-              onConfirm: () => Navigator.of(context).pop(),
-            ),
+      _mostrarDialogo(
+        title: "Código reenviado!",
+        message: "Um novo código foi enviado para seu e-mail.",
+        isSuccess: true,
       );
     } else {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder:
-            (_) => CustomPopup(
-              title: "Erro!",
-              message: erro,
-              type: PopupType.error,
-              onConfirm: () => Navigator.of(context).pop(),
-            ),
+      // Mesmo em caso de erro, mostra mensagem genérica por segurança
+      _mostrarDialogo(
+        title: "Código reenviado",
+        message: "Se o e-mail estiver cadastrado, você receberá o código.",
+        isSuccess: true,
       );
     }
-
-    Future.delayed(const Duration(seconds: 30), () {
-      if (mounted) setState(() => _reenviarAtivo = true);
-    });
   }
 
   void _mostrarErroDialogo(String mensagem) {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder:
-          (_) => CustomPopup(
-            title: "Erro!",
-            message: mensagem,
-            type: PopupType.error,
-            onConfirm: () => Navigator.of(context).pop(),
-          ),
-    );
+    _mostrarDialogo(title: "Erro!", message: mensagem, isSuccess: false);
   }
 
   void _mostrarSucessoDialogo() {
+    _mostrarDialogo(
+      title: "Sucesso!",
+      message: "Senha redefinida com sucesso!\nFaça login com a nova senha.",
+      isSuccess: true,
+      onConfirm: () {
+        Navigator.of(context).pop();
+        Navigator.pushReplacementNamed(context, '/login');
+      },
+    );
+  }
+
+  void _mostrarDialogo({
+    required String title,
+    required String message,
+    required bool isSuccess,
+    VoidCallback? onConfirm,
+  }) {
     showDialog(
       context: context,
       barrierDismissible: false,
       builder:
           (_) => CustomPopup(
-            title: "Sucesso!",
-            message:
-                "Senha redefinida com sucesso!\nFaça login com a nova senha.",
-            type: PopupType.success,
-            onConfirm: () {
-              Navigator.of(context).pop();
-              Navigator.pushReplacementNamed(context, '/login');
-            },
+            title: title,
+            message: message,
+            type: isSuccess ? PopupType.success : PopupType.error,
+            onConfirm: onConfirm ?? () => Navigator.of(context).pop(),
           ),
     );
   }

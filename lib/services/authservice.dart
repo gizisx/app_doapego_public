@@ -103,27 +103,18 @@ class AuthService {
       debugPrint('Response Body: ${response.body}');
       debugPrint('=== FIM DEBUG ===');
 
-      // ✅ ACEITA MÚLTIPLOS CÓDIGOS DE SUCESSO
       if (response.statusCode >= 200 && response.statusCode < 300) {
-        return null; // Sucesso - qualquer código 2xx
+        // NO CONTENT - como definido no backend
+        return null; // Sucesso
       } else if (response.statusCode == 404) {
         return 'E-mail não encontrado.';
-      } else if (response.statusCode == 500) {
-        try {
-          final errorData = jsonDecode(response.body);
-          final detail = errorData['detail'] ?? 'Erro interno do servidor.';
-          return detail;
-        } catch (e) {
-          return 'Erro interno do servidor. Tente novamente.';
-        }
       } else {
-        // ✅ MELHOR TRATAMENTO PARA OUTROS STATUS CODES
         try {
           final errorData = jsonDecode(response.body);
           final detail =
               errorData['detail'] ??
               errorData['message'] ??
-              'Erro ao solicitar redefinição de senha.';
+              'Erro ao solicitar redefinição.';
           return detail;
         } catch (e) {
           return 'Erro inesperado. Status: ${response.statusCode}';
@@ -135,13 +126,18 @@ class AuthService {
     }
   }
 
-  // Confirmar redefinição de senha
+  // Confirmar redefinição de senha - CORRETO
   static Future<String?> confirmarRedefinicaoSenha(
     String email,
     String token,
     String novaSenha,
   ) async {
     try {
+      debugPrint('=== CONFIRMAR REDEFINIÇÃO DEBUG ===');
+      debugPrint('URL: $baseUrl/redefinir-senha/confirmar');
+      debugPrint('Email: $email');
+      debugPrint('Token: $token');
+
       final response = await http.post(
         Uri.parse('$baseUrl/redefinir-senha/confirmar'),
         headers: {'Content-Type': 'application/json'},
@@ -153,13 +149,20 @@ class AuthService {
         }),
       );
 
+      debugPrint('Status Code: ${response.statusCode}');
+      debugPrint('Response Body: ${response.body}');
+      debugPrint('=== FIM DEBUG ===');
+
+      // ✅ VERIFICAÇÃO SIMPLES E DIRETA:
       if (response.statusCode >= 200 && response.statusCode < 300) {
-        return null; // Sucesso
+        return null; // ✅ SUCESSO - senha redefinida
       } else {
-        return 'Token inválido ou expirado.';
+        // ❌ QUALQUER OUTRO STATUS (400, 500, etc.)
+        return 'Código inválido ou expirado. Solicite um novo código.';
       }
     } catch (e) {
-      return 'Não foi possível conectar ao servidor.';
+      debugPrint('Erro na requisição: $e');
+      return 'Não foi possível conectar ao servidor. Verifique sua conexão.';
     }
   }
 

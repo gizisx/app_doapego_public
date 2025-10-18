@@ -74,7 +74,7 @@ class _TermosState extends State<Termos> {
                           MediaQuery.of(context).size.width *
                           0.75, // Limita a largura para forçar a quebra
                       child: Text(
-                        'Termos e condição de uso',
+                        'Termos e Condições de uso',
                         style: TextStyle(
                           fontSize:
                               screenWidth *

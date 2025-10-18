@@ -45,33 +45,39 @@ class _RecuperacaoSenhaPageState extends State<RecuperacaoSenhaPage> {
 
     if (_formKey.currentState!.validate()) {
       String email = _emailController.text.trim();
-      
+
       final erro = await AuthService.solicitarRedefinicaoSenha(email);
-      
+
       if (erro == null) {
         showDialog(
           context: context,
           barrierDismissible: false,
-          builder: (_) => CustomPopup(
-            title: "Sucesso!",
-            message: "Código de verificação enviado para seu e-mail.",
-            type: PopupType.success,
-            onConfirm: () {
-              Navigator.of(context).pop();
-              Navigator.pushNamed(context, '/verificar', arguments: email);
-            },
-          ),
+          builder:
+              (_) => CustomPopup(
+                title: "Sucesso!",
+                message: "Código de verificação enviado para seu e-mail.",
+                type: PopupType.success,
+                onConfirm: () {
+                  Navigator.of(context).pop();
+                  Navigator.pushNamed(
+                    context,
+                    '/verificar',
+                    arguments: email, // Passa o email como argumento
+                  );
+                },
+              ),
         );
       } else {
         showDialog(
           context: context,
           barrierDismissible: false,
-          builder: (_) => CustomPopup(
-            title: "Erro!",
-            message: erro,
-            type: PopupType.error,
-            onConfirm: () => Navigator.of(context).pop(),
-          ),
+          builder:
+              (_) => CustomPopup(
+                title: "Erro!",
+                message: erro,
+                type: PopupType.error,
+                onConfirm: () => Navigator.of(context).pop(),
+              ),
         );
       }
     }
@@ -81,7 +87,8 @@ class _RecuperacaoSenhaPageState extends State<RecuperacaoSenhaPage> {
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
     final screenWidth = MediaQuery.of(context).size.width;
-    final double buttonWidth = (screenWidth * 0.8 > 280 ? 280 : screenWidth * 0.8).toDouble();
+    final double buttonWidth =
+        (screenWidth * 0.8 > 280 ? 280 : screenWidth * 0.8).toDouble();
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -203,15 +210,23 @@ class _RecuperacaoSenhaPageState extends State<RecuperacaoSenhaPage> {
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: AppColors.cinzaEscuro),
+                      borderSide: const BorderSide(
+                        color: AppColors.cinzaEscuro,
+                      ),
                     ),
                     errorBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(color: AppColors.vermelhoEscuro1, width: 2),
+                      borderSide: BorderSide(
+                        color: AppColors.vermelhoEscuro1,
+                        width: 2,
+                      ),
                     ),
                     focusedErrorBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(color: AppColors.vermelhoEscuro1, width: 2),
+                      borderSide: BorderSide(
+                        color: AppColors.vermelhoEscuro1,
+                        width: 2,
+                      ),
                     ),
                     filled: true,
                     fillColor: Colors.white,
