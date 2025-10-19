@@ -367,6 +367,7 @@ class _VerDoacaoPageState extends State<VerDoacao> {
     final screenHeight = MediaQuery.of(context).size.height;
     final screenWidth = MediaQuery.of(context).size.width;
     final isSmallScreen = screenWidth < 360;
+    final verticalSpacing = screenHeight * 0.02;
 
     // --- AJUSTES DE RESPONSIVIDADE PARA ESPAÇAMENTO ---
     final horizontalPadding = (screenWidth * 0.04).clamp(16.0, 48.0);
@@ -390,32 +391,58 @@ class _VerDoacaoPageState extends State<VerDoacao> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Seção fixa no topo (seta e logo)
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-              child: Column(
+            SizedBox(height: verticalSpacing * 2),
+
+            // Header com altura suficiente para 3 linhas do título
+            Container(
+              height: 80, // Aumentei a altura para garantir que caibam 3 linhas
+              child: Stack(
                 children: [
-                  SizedBox(height: verticalSpacingLarge * 0.4),
-                  Stack(
-                    children: [
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: IconButton(
-                          icon: const Icon(
-                            Icons.arrow_back_ios_new,
-                            color: AppColors.cinzaEscuro3,
-                          ),
-                          onPressed: () {
-                            Navigator.pop(context);
-                          },
-                        ),
+                  // Seta à esquerda
+                  Align(
+                    alignment: Alignment.topLeft,
+                    child: IconButton(
+                      icon: const Icon(
+                        Icons.arrow_back_ios_new,
+                        color: AppColors.cinzaEscuro3,
+                        size: 24,
                       ),
-                    ],
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                    ),
                   ),
-                  SizedBox(height: verticalSpacingLarge * 0.4),
+
+                  // Título centralizado com quebra automática de linhas
+                  Align(
+                    alignment: Alignment.center,
+                    child: Container(
+                      width:
+                          MediaQuery.of(context).size.width *
+                          0.75, // Limita a largura para forçar a quebra
+                      child: Text(
+                        'Detalhes da Doação',
+                        style: TextStyle(
+                          fontSize:
+                              screenWidth *
+                              0.08, // Mantém o tamanho original da fonte
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.verdeEscuro1,
+                          fontFamily: 'Poppins',
+                          height: 1.1, // Controla o espaçamento entre linhas
+                        ),
+                        textAlign: TextAlign.center,
+                        maxLines: 3, // Permite até 3 linhas
+                        overflow:
+                            TextOverflow
+                                .visible, // Garante que o texto não seja cortado
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
+            SizedBox(height: verticalSpacing),
 
             // Conteúdo principal rolável (o quadrado da doação)
             Expanded(
